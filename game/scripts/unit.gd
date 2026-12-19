@@ -1,0 +1,141 @@
+class_name Unit
+extends Node2D
+## Eine Einheit auf dem Schlachtfeld (Gefährte oder Gegner).
+## Werte kommen aus data/units.json, gezeichnet wird mit Platzhalter-Formen.
+
+const STAT_KEYS := ["staerke", "magie", "geschick", "tempo", "verteidigung", "resistenz", "bewegung"]
+
+var uid := 0
+var template_id := ""
+var display_name := ""
+var short_name := ""
+var class_label := ""
+var team := "spieler"
+var max_hp := 1
+var hp := 1
+var stats: Dictionary = {}
+var armor := "leder"
+var weapon: Dictionary = {}
+var abilities: Array = []
+var ai_mode := "angriff"
+var is_leader := false
+var is_boss := false
+var look: Dictionary = {}
+var cell := Vector2i.ZERO
+var ct := 0
+var alive := true
+var active := false:
+	set(value):
+		active = value
+		queue_redraw()
+var _t := 0.0
+
+
+func setup(id: int, tpl_id: String, tpl: Dictionary, team_name: String) -> void:
+	uid = id
+	template_id = tpl_id
+	team = team_name
+	display_name = str(tpl.get("name", tpl_id))
+	short_name = str(tpl.get("kurzname", display_name))
+	class_label = str(tpl.get("klasse", ""))
+	for k in STAT_KEYS:
+		stats[k] = int(tpl.get(k, 0))
+	max_hp = int(tpl.get("lp", 10))
+	hp = max_hp
+	armor = str(tpl.get("ruestung", "leder"))
+	weapon = Data.weapons.get(str(tpl.get("waffe", "")), {}).duplicate()
+	abilities = tpl.get("faehigkeiten", []).duplicate()
+	ai_mode = str(tpl.get("ki", "angriff"))
+	is_leader = bool(tpl.get("anfuehrer", false))
+	is_boss = bool(tpl.get("boss", false))
+	look = tpl.get("aussehen", {})
+
+
+func stat(key: String) -> int:
+	return int(stats.get(key, 0))
+
+
+func _process(delta: float) -> void:
+	if active:
+		_t += delta
+		queue_redraw()
+
+
+func _col(key: String, fallback: String) -> Color:
+	return Color(str(look.get(key, fallback)))
+
+
+func _draw() -> void:
+	var ring := Color("6fa8dc") if team == "spieler" else Color("d0453a")
+	var ring_w := 2.0
+	if active:
+		ring = ring.lerp(Color.WHITE, 0.25 + 0.25 * sin(_t * 5.0))
+		ring_w = 4.0
+	# Schatten und Teamring als flache Ellipse
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, 22.0, Color(0, 0, 0, 0.4))
+	draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 40, ring, ring_w, true)
+	var s := float(look.get("groesse", 1.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
+	var body := _col("koerper", "#3a3a40")
+	var accent := _col("akzent", "#7a1f2b")
+	var skin := _col("haut", "#e0c8b0")
+	# Beine, Rumpf, Schärpe
+	draw_rect(Rect2(-7, -12, 5, 12), body.darkened(0.4))
+	draw_rect(Rect2(2, -12, 5, 12), body.darkened(0.4))
+	draw_colored_polygon(PackedVector2Array([Vector2(-11, -10), Vector2(11, -10), Vector2(8, -32), Vector2(-8, -32)]), body)
+	draw_colored_polygon(PackedVector2Array([Vector2(-8, -32), Vector2(-3, -32), Vector2(6, -10), Vector2(1, -10)]), accent)
+	# Kopf
+	var head := Vector2(0, -40)
+	if look.has("haar"):
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-9, -2), head + Vector2(0, -11), head + Vector2(9, -2), head + Vector2(10, 18), head + Vector2(-10, 18)]), _col("haar", "#000000"))
+	if str(look.get("kopf", "mensch")) == "goblin":
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-6, -3), head + Vector2(-19, -9), head + Vector2(-6, 3)]), skin)
+		draw_colored_polygon(PackedVector2Array([head + Vector2(6, -3), head + Vector2(6, 3), head + Vector2(19, -9)]), skin)
+	draw_circle(head, 8.0, skin)
+	if look.has("haar"):
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-9, -1), head + Vector2(-6, -9), head + Vector2(0, -11), head + Vector2(6, -9), head + Vector2(9, -1), head + Vector2(2, -5), head + Vector2(-4, -4)]), _col("haar", "#000000"))
+	if look.has("augen"):
+		draw_circle(head + Vector2(-3, 0), 1.4, _col("augen", "#ffffff"))
+		draw_circle(head + Vector2(3, 0), 1.4, _col("augen", "#ffffff"))
+	_draw_weapon()
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Lebensbalken
+	var top := -58.0 * s
+	var ratio := clampf(float(hp) / float(max_hp), 0.0, 1.0)
+	draw_rect(Rect2(-18, top, 36, 6), Color(0, 0, 0, 0.8))
+	draw_rect(Rect2(-17, top + 1, 34.0 * ratio, 4), Color("c0392b").lerp(Color("7fbf4d"), ratio))
+	if is_boss:
+		draw_colored_polygon(PackedVector2Array([Vector2(-7, top - 2), Vector2(-7, top - 10), Vector2(-3, top - 6), Vector2(0, top - 12), Vector2(3, top - 6), Vector2(7, top - 10), Vector2(7, top - 2)]), Color("c8a15a"))
+	if is_leader:
+		draw_colored_polygon(PackedVector2Array([Vector2(0, top - 11), Vector2(5, top - 6), Vector2(0, top - 1), Vector2(-5, top - 6)]), Color("b3122a"))
+
+
+func _draw_weapon() -> void:
+	var steel := Color("c9ccd1")
+	var wood := Color("6b4a2b")
+	var hilt := Color("8a6d3b")
+	match str(weapon.get("klasse", "")):
+		"schwert":
+			draw_line(Vector2(11, -20), Vector2(19, -46), steel, 2.5)
+			draw_line(Vector2(7, -23), Vector2(15, -20), hilt, 2.0)
+			if int(weapon.get("schlaege", 1)) >= 2:
+				draw_line(Vector2(-11, -20), Vector2(-19, -46), steel, 2.5)
+				draw_line(Vector2(-7, -23), Vector2(-15, -20), hilt, 2.0)
+		"speer":
+			draw_line(Vector2(13, -4), Vector2(15, -60), wood, 2.5)
+			draw_colored_polygon(PackedVector2Array([Vector2(12, -58), Vector2(18, -58), Vector2(15.5, -69)]), steel)
+		"bogen":
+			var c := Vector2(10, -26)
+			draw_arc(c, 16.0, -1.25, 1.25, 16, wood, 2.5)
+			draw_line(c + Vector2(cos(-1.25), sin(-1.25)) * 16.0, c + Vector2(cos(1.25), sin(1.25)) * 16.0, Color(0.85, 0.85, 0.8, 0.8), 1.0)
+		"axt":
+			draw_line(Vector2(12, -8), Vector2(15, -48), wood, 3.0)
+			draw_colored_polygon(PackedVector2Array([Vector2(15, -46), Vector2(26, -52), Vector2(27, -36), Vector2(15, -39)]), steel)
+		"keule":
+			draw_line(Vector2(12, -8), Vector2(15, -40), wood, 3.5)
+			var h := Vector2(15.5, -45)
+			for a in 6:
+				var d := Vector2.RIGHT.rotated(a * TAU / 6.0)
+				draw_line(h + d * 5.0, h + d * 9.0, steel, 2.0)
+			draw_circle(h, 6.0, Color("5a5048"))

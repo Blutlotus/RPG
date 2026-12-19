@@ -1,0 +1,15 @@
+{
+  "_hinweis": "Fähigkeiten. Blutmagie nutzt Magie gegen Resistenz und ignoriert Rüstungsklassen. lp_kosten = eigene Lebenspunkte, lebensraub = Anteil des Schadens, der geheilt wird.",
+  "blutdorn": {
+    "name": "Blutdorn",
+    "beschreibung": "Seldanna formt aus ihrem eigenen Blut einen Dorn und schleudert ihn auf ein Ziel.",
+    "lp_kosten": 4, "macht": 7, "treffer": 90, "krit": 5,
+    "reichweite_min": 1, "reichweite_max": 3, "schlaege": 1, "lebensraub": 0.0
+  },
+  "aderlass": {
+    "name": "Aderlass",
+    "beschreibung": "Ein Biss im Nahkampf. Die Hälfte des Schadens heilt Seldanna.",
+    "lp_kosten": 0, "macht": 2, "treffer": 80, "krit": 0,
+    "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "lebensraub": 0.5
+  }
+}

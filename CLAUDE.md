@@ -21,3 +21,16 @@ Weltkarte: `docs/karte_nymbrea.webp`.
 
 ## Git
 - Änderungen werden **direkt auf `main`** committet und gepusht, ohne Branches und Pull Requests (Wunsch des Inhabers).
+
+## Projektaufbau
+- `game/` ist das Godot-Projekt (`project.godot`), `docs/` das GDD, `tools/` Hilfsskripte.
+- `game/data/` enthält alle Spielwerte als JSON (Regeln, Waffen, Fähigkeiten, Einheiten, Karten).
+- `game/scripts/`: `battle.gd` (Kampfablauf, Initiative), `combat_rules.gd` (Formeln), `enemy_ai.gd`, `unit.gd`, `map_view.gd`, `hud.gd`, `prop.gd`, `data.gd` (Autoload „Data“).
+
+## Testen und Ausliefern
+- Der Inhaber spielt **im Browser**, ohne Godot. Nach jeder spielrelevanten Änderung neu exportieren und das Artifact aktualisieren.
+- Godot 4.8 liegt in Cloud-Sitzungen unter `/opt/godot/` (falls nicht: von den GitHub-Releases laden, Prüfsumme prüfen; für den Web-Export die Vorlagen `web_nothreads_*.zip` nach `~/.local/share/godot/export_templates/4.8.stable/` entpacken).
+- Regeltests: `godot --headless --path game res://tests/tests.tscn`
+- Automatische Testkämpfe (KI gegen KI): `godot --headless --path game -- --autoplay --seed=1`
+- Web-Export (führt auch die Tests aus): `tools/export_web.sh`. Ergebnis in `build/web/` (nicht im Repository).
+- Spielbare Version: Artifact „Blutblüte – Kampf-Prototyp“, Slug `15b8c446-997c-4bae-90e9-2747f796bed4`. Aktualisieren mit `publish_files` (alle Dateien aus `build/web/`). `.pck` wird vom Server nicht ausgeliefert, deshalb packt `export_web.sh` die Spieldaten als `index.pck.js`.

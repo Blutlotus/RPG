@@ -1,0 +1,31 @@
+{
+  "name": "Hinterhalt am Kortum-Pfad",
+  "beschreibung": "Auf dem Weg von Berm nach Kortum gerät Seldannas kleine Söldnertruppe am Fluss in einen Hinterhalt. Goblins halten die Übergänge – angeführt von einem Häuptling, der auf dem Hügel lauert.",
+  "_karte_hinweis": "Zeilen von hinten (oben) nach vorne (unten). Zeichen siehe rules.json → gelaende.",
+  "karte": [
+    "f..h..ff..rr",
+    "f.hh...f...r",
+    "..h..p...f..",
+    "....pp..ff..",
+    "ww.wwbwwww.w",
+    "..f..p..f...",
+    ".ff..p...h..",
+    "....pp..hh..",
+    "r..pp...h..f",
+    "rr.p..f....f",
+    "...p.fff..r.",
+    "..p.......rr"
+  ],
+  "einheiten": [
+    { "vorlage": "seldanna",          "seite": "spieler", "pos": [4, 9] },
+    { "vorlage": "speertraeger",      "seite": "spieler", "pos": [3, 10] },
+    { "vorlage": "bogenschuetzin",    "seite": "spieler", "pos": [2, 11] },
+    { "vorlage": "axtkaempfer",       "seite": "spieler", "pos": [5, 9] },
+    { "vorlage": "goblin_haeuptling", "seite": "gegner",  "pos": [3, 1] },
+    { "vorlage": "goblin_spaeher",    "seite": "gegner",  "pos": [2, 2] },
+    { "vorlage": "goblin_krieger",    "seite": "gegner",  "pos": [6, 2] },
+    { "vorlage": "goblin_krieger",    "seite": "gegner",  "pos": [9, 3] },
+    { "vorlage": "goblin_schlaeger",  "seite": "gegner",  "pos": [5, 3] },
+    { "vorlage": "goblin_schlaeger",  "seite": "gegner",  "pos": [8, 1] }
+  ]
+}

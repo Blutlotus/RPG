@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.2 · Stand 19.12.2026
+> **Status:** Entwurf · Version 0.3 · Stand 19.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -139,7 +139,7 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 | Vampir: Biss | 💡 **Blutbund** (Parallele zum Buch): Seldanna kann ausgewählte Gefährten durch einen Biss an sich binden. Das bringt starke Boni und Fähigkeiten, aber auch Abhängigkeit und Konsequenzen in Beziehungen und Story. |
 | Söldnerin | Der Einstieg als Hauptfrau einer kleinen **Söldnerkompanie**. Aufträge, Sold und Ruf als Söldner bilden die frühe Wirtschaft, bevor es eine Burg gibt. |
 | Zwei Schwerter | Eigene Waffenklasse „Doppelklingen“: mehrere schwächere Treffer, gut gegen leichte Rüstung, schlecht gegen Platte |
-| Blutmagie | Zauber kosten **Lebenspunkte statt Mana**: mächtig, aber riskant bei Permadeath. Spätere Fähigkeiten können Blut von Gegnern ernten. |
+| Blutmagie | Im Prototyp: **Blutdorn** (Fernangriff, kostet 4 LP) und **Aderlass** (Biss, heilt die Hälfte des Schadens). Allgemein: Zauber kosten **Lebenspunkte statt Mana**: mächtig, aber riskant bei Permadeath. Spätere Fähigkeiten können Blut von Gegnern ernten. |
 | Kampfeslustig, aufbrausend | **Zorn-Leiste**: steigt, wenn sie trifft oder getroffen wird, und schaltet starke Angriffe frei. In Dialogen gibt es „aufbrausende“ Antwortoptionen mit eigenen Folgen. |
 | Aggressiv, aber geliebt | Herrschaftsentscheidungen wirken auf zwei Achsen: **Furcht** und **Zuneigung** des Volkes |
 | Kunstsammlerin | **Sammelsystem**: Kunstwerke finden, kaufen oder erbeuten und in der Burg ausstellen. Das bringt Ruf, Moral und Boni. |
@@ -177,6 +177,8 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 
 ### 7.2 Kampf ✅
 - Rundenbasiert auf einem **isometrischen Raster**, inspiriert von Fire Emblem und Final Fantasy Tactics
+- **Zugsystem: Initiative** wie bei Final Fantasy Tactics ✅. Jede Einheit sammelt Initiative nach ihrem Tempo-Wert und ist bei 100 am Zug. Bewegen und Handeln kostet 100, nur eines davon 80, nichts tun 60. Eine Leiste zeigt die kommenden Züge.
+- **Kampfvorschau** vor jedem Angriff: Schaden, Treffer- und Kritchance, Gegenangriff ✅ (im Prototyp)
 - **Permadeath:** Gefallene Gefährten sind für diesen Spielstand dauerhaft tot ✅
   - Stirbt Seldanna, ist das Spiel verloren.
   - 💡 Ist ein Gefährte für die Story wichtig, wird er „schwer verwundet“ und verlässt die Truppe dauerhaft, statt zu sterben.

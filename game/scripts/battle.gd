@@ -1,0 +1,713 @@
+extends Node2D
+## Steuert einen Kampf: Initiative (Zugreihenfolge nach Tempo), Eingaben,
+## Bewegung, Angriffe, Gegner-KI sowie Sieg und Niederlage.
+
+const MapView := preload("res://scripts/map_view.gd")
+const Prop := preload("res://scripts/prop.gd")
+const Hud := preload("res://scripts/hud.gd")
+
+const TW := 80.0
+const TH := 40.0
+const HEIGHT_PX := 12.0
+const MAP_PATH := "res://data/maps/hinterhalt.json"
+const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+const C_MOVE := Color(0.35, 0.6, 0.95, 0.35)
+const C_RANGE := Color(0.85, 0.2, 0.2, 0.18)
+const C_TARGET := Color(0.95, 0.15, 0.15, 0.55)
+
+var map_def: Dictionary = {}
+var width := 0
+var height := 0
+var tiles: Array = []
+var units: Array = []
+var current: Unit = null
+var state := "idle"
+var reach: Dictionary = {}
+var target_cells: Array = []
+var highlights: Dictionary = {}
+var preview_path: Array = []
+var hover_cell := Vector2i(-1, -1)
+var moved := false
+var acted := false
+var start_cell := Vector2i.ZERO
+var ability: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+var autoplay := false
+var fast := false
+var turns := 0
+var finished := false
+var fallen: Array = []
+var busy := false
+
+var map_view: Node2D
+var entities: Node2D
+var fx: Node2D
+var hud
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	autoplay = "--autoplay" in args
+	fast = autoplay
+	rng.randomize()
+	for a in args:
+		if a.begins_with("--seed="):
+			rng.seed = int(a.substr(7))
+	_load_map()
+	map_view = MapView.new()
+	map_view.battle = self
+	add_child(map_view)
+	entities = Node2D.new()
+	entities.y_sort_enabled = true
+	add_child(entities)
+	fx = Node2D.new()
+	fx.z_index = 50
+	add_child(fx)
+	hud = Hud.new()
+	add_child(hud)
+	hud.action_chosen.connect(_on_action)
+	hud.start_pressed.connect(_begin)
+	hud.restart_pressed.connect(func() -> void: get_tree().reload_current_scene())
+	_spawn_props()
+	_spawn_units()
+	_layout()
+	get_viewport().size_changed.connect(_layout)
+	hud.show_unit(units[0], terrain(units[0].cell))
+	hud.show_turn_order(_predict_order(10))
+	if autoplay:
+		_begin()
+	else:
+		hud.show_intro(map_def)
+
+
+# ---------------------------------------------------------------- Karte
+
+func _load_map() -> void:
+	map_def = Data.load_json(MAP_PATH)
+	tiles = map_def.get("karte", [])
+	height = tiles.size()
+	width = str(tiles[0]).length() if height > 0 else 0
+
+
+func _layout() -> void:
+	var vp := get_viewport_rect().size
+	var map_h := (width + height) * TH / 2.0 + 20.0
+	var origin := Vector2(vp.x / 2.0, maxf(100.0, (vp.y - map_h) / 2.0 + 40.0))
+	map_view.position = origin
+	entities.position = origin
+	fx.position = origin
+
+
+func in_bounds(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < width and c.y < height
+
+
+func tile_char(c: Vector2i) -> String:
+	return str(tiles[c.y])[c.x]
+
+
+func terrain(c: Vector2i) -> Dictionary:
+	return Data.terrain(tile_char(c))
+
+
+func passable(c: Vector2i) -> bool:
+	return in_bounds(c) and bool(terrain(c).get("begehbar", false))
+
+
+func cell_ground(c: Vector2i) -> Vector2:
+	return Vector2((c.x - c.y) * TW / 2.0, (c.x + c.y) * TH / 2.0)
+
+
+func cell_pos(c: Vector2i) -> Vector2:
+	return cell_ground(c) - Vector2(0, float(terrain(c).get("hoehe", 0)) * HEIGHT_PX)
+
+
+func cell_at(local: Vector2) -> Vector2i:
+	var a := local.x / (TW / 2.0)
+	var b := local.y / (TH / 2.0)
+	return Vector2i(roundi((a + b) / 2.0), roundi((b - a) / 2.0))
+
+
+func _spawn_props() -> void:
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			var ch := tile_char(c)
+			if ch == "f" or ch == "r":
+				var p := Prop.new()
+				p.kind = "tree" if ch == "f" else "rock"
+				p.variant = (x * 3 + y * 5) % 7
+				p.tile_w = TW
+				p.tile_h = TH
+				p.position = cell_pos(c) - Vector2(0, 1)
+				entities.add_child(p)
+
+
+func _spawn_units() -> void:
+	var counts := {}
+	for e in map_def.get("einheiten", []):
+		counts[e.vorlage] = int(counts.get(e.vorlage, 0)) + 1
+	var seen := {}
+	var id := 0
+	for e in map_def.get("einheiten", []):
+		var tpl_id := str(e.vorlage)
+		var tpl: Dictionary = Data.unit_templates.get(tpl_id, {})
+		if tpl.is_empty():
+			push_error("Unbekannte Einheit: %s" % tpl_id)
+			continue
+		var u := Unit.new()
+		u.setup(id, tpl_id, tpl, str(e.seite))
+		id += 1
+		if int(counts[tpl_id]) > 1:
+			seen[tpl_id] = int(seen.get(tpl_id, 0)) + 1
+			var letter := "ABCDEFGH"[int(seen[tpl_id]) - 1]
+			u.display_name += " " + letter
+			u.short_name += " " + letter
+		u.cell = Vector2i(int(e.pos[0]), int(e.pos[1]))
+		u.position = cell_pos(u.cell)
+		entities.add_child(u)
+		units.append(u)
+
+
+# ---------------------------------------------------------------- Abfragen
+
+func alive_units() -> Array:
+	return units.filter(func(u: Unit) -> bool: return u.alive)
+
+
+func foes_of(u: Unit) -> Array:
+	return units.filter(func(o: Unit) -> bool: return o.alive and o.team != u.team)
+
+
+func unit_at(c: Vector2i) -> Unit:
+	for u in units:
+		if u.alive and u.cell == c:
+			return u
+	return null
+
+
+## Alle Felder, die eine Einheit in diesem Zug erreichen kann.
+func compute_reach(u: Unit) -> Dictionary:
+	var dist := {u.cell: 0}
+	var prev := {}
+	var open: Array = [u.cell]
+	var mov := u.stat("bewegung")
+	while not open.is_empty():
+		var bi := 0
+		for i in open.size():
+			if dist[open[i]] < dist[open[bi]]:
+				bi = i
+		var c: Vector2i = open[bi]
+		open.remove_at(bi)
+		for d in DIRS:
+			var n: Vector2i = c + d
+			if not passable(n):
+				continue
+			var occ := unit_at(n)
+			if occ != null and occ.team != u.team:
+				continue
+			var nc: int = dist[c] + int(terrain(n).get("bewegungskosten", 1))
+			if nc > mov:
+				continue
+			if not dist.has(n) or nc < dist[n]:
+				dist[n] = nc
+				prev[n] = c
+				open.append(n)
+	var cells: Array = []
+	for c in dist:
+		if c == u.cell or unit_at(c) == null:
+			cells.append(c)
+	return {"dist": dist, "prev": prev, "cells": cells}
+
+
+func path_to(r: Dictionary, target: Vector2i) -> Array:
+	var path: Array = []
+	var c := target
+	while r.prev.has(c):
+		path.push_front(c)
+		c = r.prev[c]
+	return path
+
+
+## Laufentfernung (ohne Einheiten) von allen Feldern zu den Quellfeldern.
+func distance_map(sources: Array) -> Dictionary:
+	var dist := {}
+	var open: Array = []
+	for s in sources:
+		dist[s] = 0
+		open.append(s)
+	while not open.is_empty():
+		var bi := 0
+		for i in open.size():
+			if dist[open[i]] < dist[open[bi]]:
+				bi = i
+		var c: Vector2i = open[bi]
+		open.remove_at(bi)
+		for d in DIRS:
+			var n: Vector2i = c + d
+			if not passable(n):
+				continue
+			var nc: int = dist[c] + int(terrain(n).get("bewegungskosten", 1))
+			if not dist.has(n) or nc < dist[n]:
+				dist[n] = nc
+				open.append(n)
+	return dist
+
+
+func source_for(u: Unit, ab: Dictionary) -> Dictionary:
+	return ab if not ab.is_empty() else u.weapon
+
+
+func targets_from(u: Unit, from: Vector2i, ab: Dictionary) -> Array:
+	var src := source_for(u, ab)
+	var out: Array = []
+	for f in foes_of(u):
+		if CombatRules.in_range(src, CombatRules.distance(from, f.cell)):
+			out.append(f)
+	return out
+
+
+func make_forecast(att: Unit, def: Unit, ab: Dictionary) -> Dictionary:
+	return CombatRules.forecast(att, terrain(att.cell), def, terrain(def.cell), ab, CombatRules.distance(att.cell, def.cell))
+
+
+# ---------------------------------------------------------------- Initiative
+
+func _ct_rules() -> Dictionary:
+	return Data.rules.get("initiative", {})
+
+
+func _sort_ready(list: Array, cts: Dictionary) -> void:
+	list.sort_custom(func(a: Unit, b: Unit) -> bool:
+		if cts[a] != cts[b]:
+			return cts[a] > cts[b]
+		if a.team != b.team:
+			return a.team == "spieler"
+		return a.uid < b.uid)
+
+
+func _pick_next() -> Unit:
+	var threshold := int(_ct_rules().get("schwelle", 100))
+	var alive := alive_units()
+	while true:
+		var cts := {}
+		var ready: Array = []
+		for u in alive:
+			cts[u] = u.ct
+			if u.ct >= threshold:
+				ready.append(u)
+		if not ready.is_empty():
+			_sort_ready(ready, cts)
+			return ready[0]
+		for u in alive:
+			u.ct += maxi(1, u.stat("tempo"))
+	return null
+
+
+## Sagt die nächsten Züge voraus (unter der Annahme, dass jeder voll handelt).
+func _predict_order(n: int) -> Array:
+	var threshold := int(_ct_rules().get("schwelle", 100))
+	var cost := int(_ct_rules().get("kosten_bewegen_und_handeln", 100))
+	var alive := alive_units()
+	var cts := {}
+	for u in alive:
+		cts[u] = u.ct
+	var out: Array = []
+	var guard := 0
+	while out.size() < n and guard < 100000 and not alive.is_empty():
+		guard += 1
+		var ready: Array = alive.filter(func(u: Unit) -> bool: return cts[u] >= threshold)
+		if not ready.is_empty():
+			_sort_ready(ready, cts)
+			out.append(ready[0])
+			cts[ready[0]] -= cost
+			continue
+		for u in alive:
+			cts[u] += maxi(1, u.stat("tempo"))
+	return out
+
+
+# ---------------------------------------------------------------- Ablauf
+
+func _begin() -> void:
+	hud.hide_overlay()
+	hud.add_log("[color=#d9b26a]Der Kampf beginnt.[/color]")
+	_next_turn.call_deferred()
+
+
+func _next_turn() -> void:
+	if finished or _check_end():
+		return
+	current = _pick_next()
+	current.active = true
+	moved = false
+	acted = false
+	start_cell = current.cell
+	turns += 1
+	hud.show_turn_order(_predict_order(10))
+	hud.show_unit(current, terrain(current.cell))
+	hud.hide_forecast()
+	map_view.queue_redraw()
+	if current.team == "spieler" and not autoplay:
+		_enter_move()
+	else:
+		hud.set_actions([], "%s ist am Zug …" % current.display_name)
+		await _ai_turn(current)
+		if not finished:
+			_end_turn()
+
+
+func _end_turn() -> void:
+	var r := _ct_rules()
+	var cost: int
+	if moved and acted:
+		cost = int(r.get("kosten_bewegen_und_handeln", 100))
+	elif moved or acted:
+		cost = int(r.get("kosten_nur_eins", 80))
+	else:
+		cost = int(r.get("kosten_nichts", 60))
+	if current != null:
+		current.ct -= cost
+		current.active = false
+	state = "idle"
+	_clear_marks()
+	hud.set_actions([], "")
+	if turns > 400:
+		_finish(false, "Der Kampf dauerte zu lange.")
+		return
+	_next_turn.call_deferred()
+
+
+func _check_end() -> bool:
+	if finished:
+		return true
+	var enemies := units.filter(func(u: Unit) -> bool: return u.alive and u.team == "gegner")
+	var leader_alive := units.any(func(u: Unit) -> bool: return u.alive and u.is_leader)
+	if enemies.is_empty():
+		_finish(true, "Alle Goblins sind besiegt.")
+		return true
+	if not leader_alive:
+		_finish(false, "Seldanna Blutblüte ist gefallen.")
+		return true
+	return false
+
+
+func _finish(victory: bool, reason: String) -> void:
+	finished = true
+	state = "idle"
+	_clear_marks()
+	hud.set_actions([], "")
+	var lost := "keine" if fallen.is_empty() else ", ".join(fallen)
+	var t := "%s\n\nZüge: %d\nGefallene Gefährten: %s" % [reason, turns, lost]
+	if autoplay:
+		print("ERGEBNIS: %s | Züge %d | Gefallen: %s" % ["SIEG" if victory else "NIEDERLAGE", turns, lost])
+		get_tree().quit()
+		return
+	hud.show_end(victory, t)
+
+
+# ---------------------------------------------------------------- Spielerzug
+
+func _player_actions() -> Array:
+	var acts: Array = []
+	acts.append({"id": "move", "label": "Bewegen", "enabled": not moved})
+	acts.append({"id": "attack", "label": "Angriff (%s)" % current.weapon.get("name", "Waffe"), "enabled": not acted and not targets_from(current, current.cell, {}).is_empty()})
+	for ab_id in current.abilities:
+		var ab: Dictionary = Data.abilities.get(ab_id, {}).duplicate()
+		ab["id"] = ab_id
+		var cost := int(ab.get("lp_kosten", 0))
+		var label := str(ab.get("name", ab_id))
+		if cost > 0:
+			label += " (−%d LP)" % cost
+		var ok: bool = not acted and current.hp > cost and not targets_from(current, current.cell, ab).is_empty()
+		acts.append({"id": "ability:" + ab_id, "label": label, "enabled": ok, "tooltip": str(ab.get("beschreibung", ""))})
+	if moved and not acted:
+		acts.append({"id": "undo", "label": "Bewegung zurücknehmen", "enabled": true})
+	acts.append({"id": "wait", "label": "Zug beenden", "enabled": true})
+	return acts
+
+
+func _refresh_actions(hint_text: String) -> void:
+	hud.set_actions(_player_actions(), hint_text)
+
+
+func _clear_marks() -> void:
+	highlights.clear()
+	preview_path.clear()
+	target_cells.clear()
+	map_view.queue_redraw()
+
+
+func _enter_move() -> void:
+	state = "move"
+	_clear_marks()
+	reach = compute_reach(current)
+	for c in reach.cells:
+		if c != current.cell:
+			highlights[c] = C_MOVE
+	_refresh_actions("[%s] Klicke auf ein blaues Feld, um dich zu bewegen – oder wähle eine Aktion." % current.display_name)
+
+
+func _enter_menu() -> void:
+	state = "menu"
+	_clear_marks()
+	_refresh_actions("[%s] Greife an, setze eine Fähigkeit ein oder beende den Zug." % current.display_name)
+
+
+func _enter_target(ab: Dictionary) -> void:
+	state = "target"
+	ability = ab
+	_clear_marks()
+	var src := source_for(current, ab)
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			if CombatRules.in_range(src, CombatRules.distance(current.cell, c)):
+				highlights[c] = C_RANGE
+	for f in targets_from(current, current.cell, ab):
+		highlights[f.cell] = C_TARGET
+		target_cells.append(f.cell)
+	_refresh_actions("[%s] Wähle ein rot markiertes Ziel. Rechtsklick: zurück." % current.display_name)
+	_on_hover()
+
+
+func _on_action(id: String) -> void:
+	if busy or finished or current == null or current.team != "spieler" or autoplay:
+		return
+	if id == "move" and not moved:
+		_enter_move()
+	elif id == "attack" and not acted:
+		_enter_target({})
+	elif id.begins_with("ability:") and not acted:
+		var ab_id := id.substr(8)
+		var ab: Dictionary = Data.abilities.get(ab_id, {}).duplicate()
+		ab["id"] = ab_id
+		_enter_target(ab)
+	elif id == "undo" and moved and not acted:
+		current.cell = start_cell
+		current.position = cell_pos(start_cell)
+		moved = false
+		_enter_move()
+	elif id == "wait":
+		_end_turn()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var c := cell_at(map_view.get_local_mouse_position())
+		if c != hover_cell:
+			hover_cell = c
+			_on_hover()
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			hover_cell = cell_at(map_view.get_local_mouse_position())
+			_on_hover()
+			_on_click(hover_cell)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_on_cancel()
+	elif event.is_action_pressed("ui_cancel"):
+		_on_cancel()
+
+
+func _on_hover() -> void:
+	if hud == null:
+		return
+	var u: Unit = unit_at(hover_cell) if in_bounds(hover_cell) else null
+	if u != null:
+		hud.show_unit(u, terrain(u.cell))
+	elif current != null:
+		hud.show_unit(current, terrain(current.cell))
+	preview_path.clear()
+	if state == "target" and u != null and u.team != current.team and target_cells.has(u.cell):
+		hud.show_forecast(current, u, make_forecast(current, u, ability), ability)
+	else:
+		hud.hide_forecast()
+	if state == "move" and reach.has("cells") and reach.cells.has(hover_cell):
+		preview_path = path_to(reach, hover_cell)
+	map_view.queue_redraw()
+
+
+func _on_click(c: Vector2i) -> void:
+	if busy or finished or current == null or current.team != "spieler" or autoplay:
+		return
+	if state == "move" and reach.cells.has(c) and c != current.cell:
+		_clear_marks()
+		await _move_unit(current, path_to(reach, c))
+		moved = true
+		_after_step()
+	elif state == "target" and target_cells.has(c):
+		var target := unit_at(c)
+		_clear_marks()
+		hud.hide_forecast()
+		await _perform_attack(current, target, ability)
+		acted = true
+		_after_step()
+
+
+func _on_cancel() -> void:
+	if busy or current == null or current.team != "spieler":
+		return
+	if state == "target":
+		if moved:
+			_enter_menu()
+		else:
+			_enter_move()
+		hud.hide_forecast()
+
+
+func _after_step() -> void:
+	if finished or _check_end():
+		return
+	if moved and acted:
+		_end_turn()
+	elif acted:
+		_enter_move()
+		hud.set_actions(_player_actions(), "[%s] Du kannst dich noch bewegen – oder den Zug beenden." % current.display_name)
+	else:
+		_enter_menu()
+
+
+# ---------------------------------------------------------------- KI-Zug
+
+func _ai_turn(u: Unit) -> void:
+	await _wait(0.35)
+	var p := EnemyAI.plan(self, u)
+	if p.cell != u.cell:
+		await _move_unit(u, path_to(p.reach, p.cell))
+		moved = true
+	if p.target != null and p.target.alive:
+		await _wait(0.2)
+		await _perform_attack(u, p.target, p.ability)
+		acted = true
+	await _wait(0.3)
+
+
+# ---------------------------------------------------------------- Aktionen
+
+func _wait(t: float) -> void:
+	if fast:
+		return
+	await get_tree().create_timer(t).timeout
+
+
+func _move_unit(u: Unit, path: Array) -> void:
+	if path.is_empty():
+		return
+	busy = true
+	u.cell = path[-1]
+	if fast:
+		u.position = cell_pos(u.cell)
+	else:
+		var tw := create_tween()
+		for c in path:
+			tw.tween_property(u, "position", cell_pos(c), 0.09)
+		await tw.finished
+	busy = false
+	hud.show_unit(u, terrain(u.cell))
+
+
+func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
+	busy = true
+	var f := make_forecast(att, def, ab)
+	var line: String
+	if not ab.is_empty():
+		var cost := int(ab.get("lp_kosten", 0))
+		line = "%s setzt [color=#e0485a]%s[/color] gegen %s ein" % [_name(att), ab.get("name", ""), _name(def)]
+		if cost > 0:
+			att.hp = maxi(1, att.hp - cost)
+			att.queue_redraw()
+			_float(att, "−%d LP" % cost, Color("e0485a"))
+			line += " (−%d LP)" % cost
+			await _wait(0.4)
+	else:
+		line = "%s greift %s an" % [_name(att), _name(def)]
+	var results: Array = await _strikes(att, def, f.atk)
+	line += ": " + ", ".join(results)
+	if def.alive and att.alive and f.def.get("can_counter", false):
+		var counter: Array = await _strikes(def, att, f.def)
+		line += " · Gegenangriff: " + ", ".join(counter)
+	hud.add_log(line + ".")
+	busy = false
+
+
+## Führt die Schläge eines Angriffs aus und gibt die Ergebnisse als Text zurück.
+func _strikes(a: Unit, d: Unit, s: Dictionary) -> Array:
+	var results: Array = []
+	for i in int(s.hits):
+		if not (a.alive and d.alive):
+			return results
+		await _lunge(a, d)
+		if rng.randi_range(1, 100) <= int(s.hit):
+			var dmg := int(s.damage)
+			var crit := rng.randi_range(1, 100) <= int(s.crit)
+			if crit:
+				dmg = int(dmg * float(Data.rules.get("kritisch_multiplikator", 2.0)))
+			d.hp = maxi(0, d.hp - dmg)
+			d.queue_redraw()
+			_float(d, ("Kritisch! −%d" if crit else "−%d") % dmg, Color("ffd34d") if crit else Color.WHITE)
+			results.append(("[color=#ffd34d]kritisch %d[/color]" if crit else "%d Schaden") % dmg)
+			if float(s.get("drain", 0.0)) > 0.0 and dmg > 0:
+				var heal := maxi(1, int(dmg * float(s.drain)))
+				a.hp = mini(a.max_hp, a.hp + heal)
+				a.queue_redraw()
+				_float(a, "+%d" % heal, Color("7fbf4d"))
+			if d.hp <= 0:
+				await _wait(0.3)
+				_kill(d)
+				return results
+		else:
+			_float(d, "Verfehlt", Color("a89a8a"))
+			results.append("verfehlt")
+		await _wait(0.4)
+	return results
+
+
+func _lunge(a: Unit, d: Unit) -> void:
+	if fast:
+		return
+	var home := cell_pos(a.cell)
+	var toward := home.lerp(cell_pos(d.cell), 0.3)
+	var tw := create_tween()
+	tw.tween_property(a, "position", toward, 0.08)
+	tw.tween_property(a, "position", home, 0.12)
+	await tw.finished
+
+
+func _kill(u: Unit) -> void:
+	u.alive = false
+	u.active = false
+	if u.team == "spieler":
+		fallen.append(u.display_name)
+		hud.add_log("[color=#e0485a]%s ist gefallen – für immer.[/color]" % u.display_name)
+	else:
+		hud.add_log("%s ist besiegt." % _name(u))
+	if fast:
+		u.visible = false
+	else:
+		var tw := create_tween()
+		tw.tween_property(u, "modulate:a", 0.0, 0.5)
+		tw.tween_callback(func() -> void: u.visible = false)
+
+
+func _name(u: Unit) -> String:
+	var col := "6fa8dc" if u.team == "spieler" else "d0453a"
+	return "[color=#%s]%s[/color]" % [col, u.display_name]
+
+
+func _float(u: Unit, text: String, color: Color) -> void:
+	if fast:
+		return
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 5)
+	l.position = u.position + Vector2(-30, -92)
+	fx.add_child(l)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y - 30.0, 0.9)
+	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	tw.chain().tween_callback(l.queue_free)

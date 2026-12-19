@@ -1,0 +1,11 @@
+{
+  "_hinweis": "Waffen. klasse = Waffendreieck, schadensart = gegen Rüstung, macht = Grundschaden, treffer/krit in Prozentpunkten, schlaege = Treffer pro Angriff.",
+  "doppelklingen": { "name": "Doppelklingen",  "klasse": "schwert", "schadensart": "hieb",  "macht": 4, "treffer": 85, "krit": 10, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 2 },
+  "speer":         { "name": "Eisenspeer",     "klasse": "speer",   "schadensart": "stich", "macht": 7, "treffer": 80, "krit": 0,  "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1 },
+  "langbogen":     { "name": "Langbogen",      "klasse": "bogen",   "schadensart": "stich", "macht": 6, "treffer": 85, "krit": 5,  "reichweite_min": 2, "reichweite_max": 3, "schlaege": 1 },
+  "streitaxt":     { "name": "Streitaxt",      "klasse": "axt",     "schadensart": "hieb",  "macht": 9, "treffer": 70, "krit": 5,  "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1 },
+  "rostspeer":     { "name": "Rostiger Speer", "klasse": "speer",   "schadensart": "stich", "macht": 5, "treffer": 75, "krit": 0,  "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1 },
+  "schartaxt":     { "name": "Schartige Axt",  "klasse": "axt",     "schadensart": "hieb",  "macht": 7, "treffer": 65, "krit": 5,  "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1 },
+  "kurzbogen":     { "name": "Kurzbogen",      "klasse": "bogen",   "schadensart": "stich", "macht": 4, "treffer": 80, "krit": 0,  "reichweite_min": 2, "reichweite_max": 2, "schlaege": 1 },
+  "stachelkeule":  { "name": "Stachelkeule",   "klasse": "keule",   "schadensart": "wucht", "macht": 8, "treffer": 70, "krit": 5,  "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1 }
+}

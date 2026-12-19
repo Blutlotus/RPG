@@ -1,0 +1,43 @@
+{
+  "_hinweis": "Grundregeln des Kampfsystems. Alle Zahlen dürfen verändert werden. Schlüssel, die mit _ beginnen, sind nur Erklärungen.",
+  "initiative": {
+    "_hinweis": "Jede Einheit bekommt pro Zeittakt so viele Punkte, wie ihr Tempo-Wert beträgt. Bei 'schwelle' ist sie am Zug. Danach werden je nach Handlung Punkte abgezogen.",
+    "schwelle": 100,
+    "kosten_bewegen_und_handeln": 100,
+    "kosten_nur_eins": 80,
+    "kosten_nichts": 60
+  },
+  "waffendreieck": {
+    "_hinweis": "Die Waffenklasse links schlägt die Klasse rechts.",
+    "schwert": "axt",
+    "axt": "speer",
+    "speer": "schwert"
+  },
+  "dreieck_bonus": {
+    "_hinweis": "Bonus bei Vorteil im Waffendreieck (bei Nachteil als Malus).",
+    "treffer": 15,
+    "schaden": 1
+  },
+  "kritisch_multiplikator": 2.0,
+  "ruestungsfaktoren": {
+    "_hinweis": "Schadensart gegen Rüstungsklasse. 1.0 = normal, über 1 = effektiv, unter 1 = schwach.",
+    "hieb":  { "stoff": 1.25, "leder": 1.1, "kette": 0.85, "platte": 0.7 },
+    "stich": { "stoff": 1.1,  "leder": 1.1, "kette": 1.0,  "platte": 0.85 },
+    "wucht": { "stoff": 1.0,  "leder": 1.0, "kette": 1.1,  "platte": 1.25 }
+  },
+  "gelaende": {
+    "_hinweis": "Ein Zeichen pro Feld in den Karten. Bewegungskosten, Ausweich- und Verteidigungsbonus für Einheiten auf diesem Feld.",
+    ".": { "name": "Wiese",  "begehbar": true,  "bewegungskosten": 1, "ausweichen": 0,  "verteidigung": 0 },
+    "p": { "name": "Weg",    "begehbar": true,  "bewegungskosten": 1, "ausweichen": 0,  "verteidigung": 0 },
+    "f": { "name": "Wald",   "begehbar": true,  "bewegungskosten": 2, "ausweichen": 20, "verteidigung": 1 },
+    "h": { "name": "Hügel",  "begehbar": true,  "bewegungskosten": 2, "ausweichen": 10, "verteidigung": 2, "hoehe": 1 },
+    "b": { "name": "Brücke", "begehbar": true,  "bewegungskosten": 1, "ausweichen": 0,  "verteidigung": 0 },
+    "r": { "name": "Fels",   "begehbar": false },
+    "w": { "name": "Fluss",  "begehbar": false }
+  },
+  "anzeigenamen": {
+    "hieb": "Hieb", "stich": "Stich", "wucht": "Wucht", "magie": "Blutmagie",
+    "stoff": "Stoff", "leder": "Leder", "kette": "Kettenhemd", "platte": "Plattenrüstung",
+    "schwert": "Schwert", "axt": "Axt", "speer": "Speer", "bogen": "Bogen", "keule": "Keule"
+  }
+}

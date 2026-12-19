@@ -1,0 +1,51 @@
+{
+  "_hinweis": "Einheiten-Vorlagen. Werte: lp, staerke, magie, geschick, tempo, verteidigung, resistenz, bewegung. ki: angriff (sucht den Kampf) oder wache (bleibt stehen, bis jemand in Reichweite kommt). Alle Gefährten außer Seldanna sind Platzhalter.",
+  "seldanna": {
+    "name": "Seldanna Blutblüte", "kurzname": "Seldanna", "klasse": "Söldnerin · Vampir",
+    "lp": 28, "staerke": 8, "magie": 7, "geschick": 11, "tempo": 10, "verteidigung": 5, "resistenz": 6, "bewegung": 5,
+    "ruestung": "leder", "waffe": "doppelklingen", "faehigkeiten": ["blutdorn", "aderlass"], "anfuehrer": true,
+    "aussehen": { "koerper": "#26201f", "akzent": "#8e1b26", "haut": "#eadbd0", "haar": "#d4381f", "augen": "#ff3b2f" }
+  },
+  "speertraeger": {
+    "name": "Speerträger", "kurzname": "Speerträger", "klasse": "Söldner (Platzhalter)",
+    "lp": 24, "staerke": 7, "magie": 0, "geschick": 7, "tempo": 7, "verteidigung": 7, "resistenz": 2, "bewegung": 4,
+    "ruestung": "kette", "waffe": "speer",
+    "aussehen": { "koerper": "#59616b", "akzent": "#3c4a5c", "haut": "#d9b99b", "haar": "#3b2a1e" }
+  },
+  "bogenschuetzin": {
+    "name": "Bogenschützin", "kurzname": "Bogenschützin", "klasse": "Söldnerin (Platzhalter)",
+    "lp": 19, "staerke": 6, "magie": 1, "geschick": 9, "tempo": 8, "verteidigung": 3, "resistenz": 4, "bewegung": 5,
+    "ruestung": "leder", "waffe": "langbogen",
+    "aussehen": { "koerper": "#3f4a33", "akzent": "#6b5a2e", "haut": "#e6c9ad", "haar": "#c9b27a" }
+  },
+  "axtkaempfer": {
+    "name": "Axtkämpfer", "kurzname": "Axtkämpfer", "klasse": "Söldner (Platzhalter)",
+    "lp": 30, "staerke": 10, "magie": 0, "geschick": 5, "tempo": 5, "verteidigung": 8, "resistenz": 1, "bewegung": 4,
+    "ruestung": "platte", "waffe": "streitaxt",
+    "aussehen": { "koerper": "#7d8288", "akzent": "#4a4f55", "haut": "#c9a184", "groesse": 1.1 }
+  },
+  "goblin_krieger": {
+    "name": "Goblin-Krieger", "kurzname": "Krieger", "klasse": "Goblin",
+    "lp": 18, "staerke": 6, "magie": 0, "geschick": 5, "tempo": 7, "verteidigung": 4, "resistenz": 0, "bewegung": 5,
+    "ruestung": "leder", "waffe": "rostspeer", "ki": "angriff",
+    "aussehen": { "koerper": "#4a3b2a", "akzent": "#2e2418", "haut": "#6f8f3a", "kopf": "goblin", "augen": "#f2d03b", "groesse": 0.85 }
+  },
+  "goblin_schlaeger": {
+    "name": "Goblin-Schläger", "kurzname": "Schläger", "klasse": "Goblin",
+    "lp": 22, "staerke": 8, "magie": 0, "geschick": 4, "tempo": 6, "verteidigung": 5, "resistenz": 0, "bewegung": 4,
+    "ruestung": "kette", "waffe": "schartaxt", "ki": "angriff",
+    "aussehen": { "koerper": "#5b5348", "akzent": "#3a2f25", "haut": "#5f7d32", "kopf": "goblin", "augen": "#f2d03b", "groesse": 0.95 }
+  },
+  "goblin_spaeher": {
+    "name": "Goblin-Späher", "kurzname": "Späher", "klasse": "Goblin",
+    "lp": 15, "staerke": 5, "magie": 0, "geschick": 7, "tempo": 8, "verteidigung": 2, "resistenz": 1, "bewegung": 5,
+    "ruestung": "stoff", "waffe": "kurzbogen", "ki": "angriff",
+    "aussehen": { "koerper": "#3d3a2a", "akzent": "#5c3a22", "haut": "#7a9a44", "kopf": "goblin", "augen": "#f2d03b", "groesse": 0.8 }
+  },
+  "goblin_haeuptling": {
+    "name": "Goblin-Häuptling", "kurzname": "Häuptling", "klasse": "Goblin · Anführer",
+    "lp": 32, "staerke": 10, "magie": 0, "geschick": 7, "tempo": 6, "verteidigung": 7, "resistenz": 2, "bewegung": 4,
+    "ruestung": "kette", "waffe": "stachelkeule", "ki": "wache", "boss": true,
+    "aussehen": { "koerper": "#3b2f2a", "akzent": "#7a1f1f", "haut": "#56722c", "kopf": "goblin", "augen": "#ff5a2a", "groesse": 1.05 }
+  }
+}

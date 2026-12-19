@@ -1,0 +1,5 @@
+# Von Godot automatisch erzeugt
+game/.godot/
+*.import
+# Exportierte Spielversionen (werden nicht ins Repository gelegt)
+build/
