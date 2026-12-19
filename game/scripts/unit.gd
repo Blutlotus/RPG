@@ -3,7 +3,7 @@ extends Node2D
 ## Eine Einheit auf dem Schlachtfeld (Gefährte oder Gegner).
 ## Werte kommen aus data/units.json, gezeichnet wird mit Platzhalter-Formen.
 
-const STAT_KEYS := ["staerke", "magie", "geschick", "tempo", "verteidigung", "resistenz", "bewegung"]
+const STAT_KEYS := ["staerke", "magie", "geschick", "tempo", "glueck", "verteidigung", "resistenz", "bewegung"]
 
 var uid := 0
 var template_id := ""
@@ -14,6 +14,9 @@ var team := "spieler"
 var max_hp := 1
 var hp := 1
 var stats: Dictionary = {}
+var level := 1
+var exp_points := 0
+var growth: Dictionary = {}
 var armor := "leder"
 var weapon: Dictionary = {}
 var abilities: Array = []
@@ -41,6 +44,9 @@ func setup(id: int, tpl_id: String, tpl: Dictionary, team_name: String) -> void:
 	for k in STAT_KEYS:
 		stats[k] = int(tpl.get(k, 0))
 	max_hp = int(tpl.get("lp", 10))
+	level = int(tpl.get("stufe", 1))
+	exp_points = int(tpl.get("exp", 0))
+	growth = tpl.get("wachstum", {}).duplicate()
 	hp = max_hp
 	armor = str(tpl.get("ruestung", "leder"))
 	weapon = Data.weapons.get(str(tpl.get("waffe", "")), {}).duplicate()

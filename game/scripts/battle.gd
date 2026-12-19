@@ -40,6 +40,7 @@ var fast := false
 var turns := 0
 var finished := false
 var fallen: Array = []
+var level_ups: Array = []
 var busy := false
 
 var map_view: Node2D
@@ -166,6 +167,8 @@ func _spawn_units() -> void:
 			var letter := "ABCDEFGH"[int(seen[tpl_id]) - 1]
 			u.display_name += " " + letter
 			u.short_name += " " + letter
+		if e.has("stufe"):
+			u.level = int(e.stufe)
 		u.cell = Vector2i(int(e.pos[0]), int(e.pos[1]))
 		u.position = cell_pos(u.cell)
 		entities.add_child(u)
@@ -423,8 +426,10 @@ func _finish(victory: bool, reason: String) -> void:
 	hud.set_actions([], "")
 	var lost := "keine" if fallen.is_empty() else ", ".join(fallen)
 	var t := "%s\n\nZüge: %d\nGefallene Gefährten: %s" % [reason, turns, lost]
+	if not level_ups.is_empty():
+		t += "\nStufenaufstiege: %s" % ", ".join(level_ups)
 	if autoplay:
-		print("ERGEBNIS: %s | Züge %d | Gefallen: %s" % ["SIEG" if victory else "NIEDERLAGE", turns, lost])
+		print("ERGEBNIS: %s | Züge %d | Gefallen: %s | Aufstiege: %s" % ["SIEG" if victory else "NIEDERLAGE", turns, lost, ", ".join(level_ups)])
 		get_tree().quit()
 		return
 	hud.show_end(victory, t)
@@ -659,18 +664,56 @@ func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
 			await _wait(0.4)
 	else:
 		line = "%s greift %s an" % [_name(att), _name(def)]
-	var results: Array = await _strikes(att, def, f.atk)
-	line += ": " + ", ".join(results)
+	var r1: Dictionary = await _strikes(att, def, f.atk)
+	line += ": " + ", ".join(r1.texts)
+	var r2 := {"texts": [], "damage": 0, "killed": false}
 	if def.alive and att.alive and f.def.get("can_counter", false):
-		var counter: Array = await _strikes(def, att, f.def)
-		line += " · Gegenangriff: " + ", ".join(counter)
+		r2 = await _strikes(def, att, f.def)
+		line += " · Gegenangriff: " + ", ".join(r2.texts)
 	hud.add_log(line + ".")
+	for u in [def, att]:
+		if not u.alive:
+			if u.team == "spieler":
+				hud.add_log("[color=#e0485a]%s ist gefallen – für immer.[/color]" % u.display_name)
+			else:
+				hud.add_log("%s ist besiegt." % _name(u))
+	# Erfahrung für beteiligte Spielereinheiten
+	if att.team == "spieler" and att.alive:
+		await _grant_exp(att, Progression.exp_for(att, def, int(r1.damage) > 0, bool(r1.killed)))
+	if def.team == "spieler" and def.alive:
+		await _grant_exp(def, Progression.exp_for(def, att, int(r2.damage) > 0, bool(r2.killed)))
 	busy = false
 
 
+func _grant_exp(u: Unit, amount: int) -> void:
+	if u.level >= Progression.max_level():
+		return
+	u.exp_points += amount
+	_float(u, "+%d EXP" % amount, Color("9fd0ff"))
+	await _wait(0.5)
+	while u.exp_points >= Progression.exp_needed() and u.level < Progression.max_level():
+		u.exp_points -= Progression.exp_needed()
+		var before := {}
+		for k in Progression.GROWTH_KEYS:
+			before[k] = u.max_hp if k == "lp" else u.stat(k)
+		var gains := Progression.roll_level_up(u, rng)
+		level_ups.append("%s → Stufe %d" % [u.display_name, u.level])
+		var up: Array = []
+		for k in gains:
+			up.append("%s +1" % Data.display_name(k))
+		hud.add_log("[color=#d9b26a]%s erreicht Stufe %d![/color] %s" % [u.display_name, u.level, ", ".join(up) if not up.is_empty() else "Keine Werte gestiegen."])
+		if not fast:
+			hud.show_level_up(u, before, gains)
+			await _wait(2.8)
+			hud.hide_level_up()
+	if u.level >= Progression.max_level():
+		u.exp_points = 0
+	hud.show_unit(u, terrain(u.cell))
+
+
 ## Führt die Schläge eines Angriffs aus und gibt die Ergebnisse als Text zurück.
-func _strikes(a: Unit, d: Unit, s: Dictionary) -> Array:
-	var results: Array = []
+func _strikes(a: Unit, d: Unit, s: Dictionary) -> Dictionary:
+	var results := {"texts": [], "damage": 0, "killed": false}
 	for i in int(s.hits):
 		if not (a.alive and d.alive):
 			return results
@@ -683,7 +726,8 @@ func _strikes(a: Unit, d: Unit, s: Dictionary) -> Array:
 			d.hp = maxi(0, d.hp - dmg)
 			d.queue_redraw()
 			_float(d, ("Kritisch! −%d" if crit else "−%d") % dmg, Color("ffd34d") if crit else Color.WHITE)
-			results.append(("[color=#ffd34d]kritisch %d[/color]" if crit else "%d Schaden") % dmg)
+			results.texts.append(("[color=#ffd34d]kritisch %d[/color]" if crit else "%d Schaden") % dmg)
+			results.damage += dmg
 			if float(s.get("drain", 0.0)) > 0.0 and dmg > 0:
 				var heal := maxi(1, int(dmg * float(s.drain)))
 				a.hp = mini(a.max_hp, a.hp + heal)
@@ -692,10 +736,11 @@ func _strikes(a: Unit, d: Unit, s: Dictionary) -> Array:
 			if d.hp <= 0:
 				await _wait(0.3)
 				_kill(d)
+				results.killed = true
 				return results
 		else:
 			_float(d, "Verfehlt", Color("a89a8a"))
-			results.append("verfehlt")
+			results.texts.append("verfehlt")
 		await _wait(0.4)
 	return results
 
@@ -716,9 +761,6 @@ func _kill(u: Unit) -> void:
 	u.active = false
 	if u.team == "spieler":
 		fallen.append(u.display_name)
-		hud.add_log("[color=#e0485a]%s ist gefallen – für immer.[/color]" % u.display_name)
-	else:
-		hud.add_log("%s ist besiegt." % _name(u))
 	if fast:
 		u.visible = false
 	else:

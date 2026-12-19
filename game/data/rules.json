@@ -19,6 +19,18 @@
     "schaden": 1
   },
   "kritisch_multiplikator": 2.0,
+  "erfahrung": {
+    "_hinweis": "EXP pro Kampf (nur Spielereinheiten). Stufenunterschied = Stufe des Gegners minus eigene Stufe.",
+    "schaden_basis": 10,
+    "schaden_pro_stufe": 1,
+    "besiegt_basis": 30,
+    "besiegt_pro_stufe": 3,
+    "boss_bonus": 40,
+    "ohne_schaden": 1,
+    "minimum": 1,
+    "fuer_stufenaufstieg": 100,
+    "hoechste_stufe": 20
+  },
   "ruestungsfaktoren": {
     "_hinweis": "Schadensart gegen Rüstungsklasse. 1.0 = normal, über 1 = effektiv, unter 1 = schwach.",
     "hieb":  { "stoff": 1.25, "leder": 1.1, "kette": 0.85, "platte": 0.7 },
@@ -36,7 +48,8 @@
     "w": { "name": "Fluss",  "begehbar": false }
   },
   "anzeigenamen": {
-    "hieb": "Hieb", "stich": "Stich", "wucht": "Wucht", "magie": "Blutmagie",
+    "lp": "LP", "staerke": "STÄ", "magie": "MAG", "geschick": "GES", "tempo": "TEM", "glueck": "GLÜ", "verteidigung": "VER", "resistenz": "RES",
+    "hieb": "Hieb", "stich": "Stich", "wucht": "Wucht",
     "stoff": "Stoff", "leder": "Leder", "kette": "Kettenhemd", "platte": "Plattenrüstung",
     "schwert": "Schwert", "axt": "Axt", "speer": "Speer", "bogen": "Bogen", "keule": "Keule"
   }

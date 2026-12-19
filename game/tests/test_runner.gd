@@ -13,6 +13,7 @@ func _ready() -> void:
 	_test_terrain_and_range()
 	_test_abilities()
 	_test_map()
+	_test_progression()
 	print("TESTS: %d Prüfungen, %d Fehler" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -64,12 +65,14 @@ func _test_damage() -> void:
 	eq(a.damage, 8, "Seldanna gegen Goblin-Krieger: Schaden")
 	eq(a.hits, 2, "Doppelklingen schlagen zweimal")
 	eq(a.triangle, -1, "Seldanna im Waffennachteil gegen Speer")
-	# 85 + 11*2 - 15 - 7*2 = 78
-	eq(a.hit, 78, "Seldanna gegen Goblin-Krieger: Treffer")
-	# Goblin-Krieger: (6 + 5 + 1) * 1.1 = 13, minus 5 = 8; Treffer 75 + 10 + 15 - 20 = 80
+	# 85 + (11*2 + 6/2) - 15 - (7*2 + 2) = 79
+	eq(a.hit, 79, "Seldanna gegen Goblin-Krieger: Treffer")
+	# 10 + 11/2 - Glück 2 = 13
+	eq(a.crit, 13, "Seldanna gegen Goblin-Krieger: Krit")
+	# Goblin-Krieger: (6 + 5 + 1) * 1.1 = 13, minus 5 = 8; Treffer 75 + (10 + 1) + 15 - (20 + 6) = 75
 	var d := CombatRules.strike(k, s, grass)
 	eq(d.damage, 8, "Goblin-Krieger gegen Seldanna: Schaden")
-	eq(d.hit, 80, "Goblin-Krieger gegen Seldanna: Treffer")
+	eq(d.hit, 75, "Goblin-Krieger gegen Seldanna: Treffer")
 	# Wucht ist effektiv gegen Platte: (10 + 8) * 1.25 = 22, minus 8 = 14
 	var h := make("goblin_haeuptling", "gegner")
 	var ax := make("axtkaempfer")
@@ -85,7 +88,7 @@ func _test_terrain_and_range() -> void:
 	var forest := Data.terrain("f")
 	var a := CombatRules.strike(s, k, forest)
 	eq(a.damage, 7, "Wald gibt +1 Verteidigung")
-	eq(a.hit, 58, "Wald gibt +20 Ausweichen")
+	eq(a.hit, 59, "Wald gibt +20 Ausweichen")
 	var bow := make("bogenschuetzin")
 	var fc := CombatRules.forecast(k, Data.terrain("."), bow, Data.terrain("."), {}, 1)
 	check(not fc.def.can_counter, "Bogen kann im Nahkampf nicht zurückschlagen")
@@ -123,3 +126,44 @@ func _test_map() -> void:
 		var ch := str(rows[c.y])[c.x]
 		check(bool(Data.terrain(ch).get("begehbar", false)), "Startfeld %s ist begehbar" % c)
 		check(Data.unit_templates.has(e.vorlage), "Vorlage '%s' existiert" % e.vorlage)
+
+
+func _test_progression() -> void:
+	var s := make("seldanna")
+	var k := make("goblin_krieger", "gegner")
+	var h := make("goblin_haeuptling", "gegner")
+	eq(s.level, 1, "Seldanna startet auf Stufe 1")
+	eq(k.level, 2, "Goblin-Krieger ist Stufe 2")
+	eq(Progression.exp_for(s, k, true, false), 11, "EXP für Schaden gegen höhere Stufe")
+	eq(Progression.exp_for(s, k, true, true), 33, "EXP für Besiegen")
+	eq(Progression.exp_for(s, k, false, false), 1, "EXP ohne Schaden")
+	eq(Progression.exp_for(s, h, true, true), 82, "EXP für Boss (30 + 4*3 + 40)")
+	check(s.growth.size() == 8, "Seldanna hat 8 Wachstumsraten")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	# Wachstum 100 %: alles steigt
+	var a := make("speertraeger")
+	for key in Progression.GROWTH_KEYS:
+		a.growth[key] = 100
+	var hp_before := a.max_hp
+	var str_before := a.stat("staerke")
+	var gains := Progression.roll_level_up(a, rng)
+	eq(gains.size(), 8, "Bei 100 % steigen alle Werte")
+	eq(a.level, 2, "Stufe steigt")
+	eq(a.max_hp, hp_before + 1, "LP steigen um 1")
+	eq(a.hp, a.max_hp, "Aktuelle LP steigen mit")
+	eq(a.stat("staerke"), str_before + 1, "Stärke steigt um 1")
+	# Wachstum 0 %: nichts steigt
+	var b := make("axtkaempfer")
+	for key in Progression.GROWTH_KEYS:
+		b.growth[key] = 0
+	eq(Progression.roll_level_up(b, rng).size(), 0, "Bei 0 % steigt nichts")
+	eq(b.level, 2, "Stufe steigt trotzdem")
+	# Statistik: Seldannas Tempo (65 %) steigt über viele Würfe etwa in 65 % der Fälle
+	var hits := 0
+	for i in 2000:
+		var t := make("seldanna")
+		if Progression.roll_level_up(t, rng).has("tempo"):
+			hits += 1
+		t.free()
+	check(hits > 1200 and hits < 1400, "Tempo-Wachstum etwa 65 %% (%d von 2000)" % hits)

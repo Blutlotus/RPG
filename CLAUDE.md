@@ -25,7 +25,7 @@ Weltkarte: `docs/karte_nymbrea.webp`.
 ## Projektaufbau
 - `game/` ist das Godot-Projekt (`project.godot`), `docs/` das GDD, `tools/` Hilfsskripte.
 - `game/data/` enthält alle Spielwerte als JSON (Regeln, Waffen, Fähigkeiten, Einheiten, Karten).
-- `game/scripts/`: `battle.gd` (Kampfablauf, Initiative), `combat_rules.gd` (Formeln), `enemy_ai.gd`, `unit.gd`, `map_view.gd`, `hud.gd`, `prop.gd`, `data.gd` (Autoload „Data“).
+- `game/scripts/`: `battle.gd` (Kampfablauf, Initiative), `combat_rules.gd` (Formeln), `enemy_ai.gd`, `progression.gd` (EXP, Stufenaufstieg), `unit.gd`, `map_view.gd`, `hud.gd`, `prop.gd`, `data.gd` (Autoload „Data“).
 
 ## Testen und Ausliefern
 - Der Inhaber spielt **im Browser**, ohne Godot. Nach jeder spielrelevanten Änderung neu exportieren und das Artifact aktualisieren.

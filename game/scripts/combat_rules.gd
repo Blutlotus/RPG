@@ -23,8 +23,14 @@ static func in_range(source: Dictionary, dist: int) -> bool:
 	return dist >= int(source.get("reichweite_min", 1)) and dist <= int(source.get("reichweite_max", 1))
 
 
+## Ausweichen = Tempo × 2 + Glück + Gelände
 static func avoid(unit: Unit, terrain: Dictionary) -> int:
-	return unit.stat("tempo") * 2 + int(terrain.get("ausweichen", 0))
+	return unit.stat("tempo") * 2 + unit.stat("glueck") + int(terrain.get("ausweichen", 0))
+
+
+## Treffer-Grundwert = Geschick × 2 + Glück / 2
+static func accuracy(unit: Unit) -> int:
+	return unit.stat("geschick") * 2 + int(unit.stat("glueck") / 2)
 
 
 ## Berechnet einen Angriff (Schaden pro Schlag, Treffer- und Kritchance).
@@ -35,7 +41,7 @@ static func strike(attacker: Unit, defender: Unit, defender_terrain: Dictionary,
 	if not ability.is_empty():
 		result.magic = true
 		result.damage = maxi(0, attacker.stat("magie") + int(ability.get("macht", 0)) - defender.stat("resistenz"))
-		result.hit = clampi(int(ability.get("treffer", 80)) + attacker.stat("geschick") * 2 - avoid(defender, defender_terrain), 0, 100)
+		result.hit = clampi(int(ability.get("treffer", 80)) + accuracy(attacker) - avoid(defender, defender_terrain), 0, 100)
 		crit_base = int(ability.get("krit", 0))
 		result.hits = int(ability.get("schlaege", 1))
 		result.drain = float(ability.get("lebensraub", 0.0))
@@ -49,10 +55,11 @@ static func strike(attacker: Unit, defender: Unit, defender_terrain: Dictionary,
 		result.triangle = tri
 		result.factor = factor
 		result.damage = maxi(0, int(floor(raw * factor)) - defender.stat("verteidigung") - int(defender_terrain.get("verteidigung", 0)))
-		result.hit = clampi(int(w.get("treffer", 80)) + attacker.stat("geschick") * 2 + tri * int(bonus.get("treffer", 0)) - avoid(defender, defender_terrain), 0, 100)
+		result.hit = clampi(int(w.get("treffer", 80)) + accuracy(attacker) + tri * int(bonus.get("treffer", 0)) - avoid(defender, defender_terrain), 0, 100)
 		crit_base = int(w.get("krit", 0))
 		result.hits = int(w.get("schlaege", 1))
-	result.crit = clampi(crit_base + int(attacker.stat("geschick") / 2) - int(defender.stat("geschick") / 2), 0, 100)
+	# Krit = Waffe + Geschick / 2 – Glück des Verteidigers
+	result.crit = clampi(crit_base + int(attacker.stat("geschick") / 2) - defender.stat("glueck"), 0, 100)
 	return result
 
 

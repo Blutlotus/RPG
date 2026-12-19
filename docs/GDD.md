@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.3 · Stand 19.12.2026
+> **Status:** Entwurf · Version 0.4 · Stand 19.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -201,12 +201,14 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - ❓ Gefährtenliste: Welche Figuren hast du schon im Kopf?
 
 ### 7.5 Fortschritt
-- **EXP und Level** ✅, mit **wachsenden Werten** ✅ (nächster großer Baustein nach dem Kampf-Prototyp)
-  - 💡 EXP für Treffer, mehr für das Besiegen eines Gegners, Bonus für Bosse; weniger EXP gegen deutlich schwächere Gegner
-  - 💡 Bei 100 EXP steigt die Einheit eine Stufe auf.
-  - 💡 **Wachstumsraten** pro Figur und Wert (wie bei Fire Emblem): Seldanna wächst z. B. stark in Tempo und Geschick, der Axtkämpfer in Stärke und Lebenspunkten. So bekommt jede Figur ein eigenes Profil.
-  - ❓ Sollen Stufenaufstiege **zufällig** (Wachstumsraten als Wahrscheinlichkeit, spannend, aber manchmal frustrierend), **fest** (planbar) oder **gemischt** sein (zufällig, aber mindestens 2 Werte steigen garantiert)?
-  - 💡 Höchststufe und Werte-Obergrenzen; später Klassenaufstiege
+- **EXP und Level** ✅ (im Prototyp umgesetzt)
+  - Acht Werte mit **Wachstumsraten** ✅: LP, Stärke, Magie, Geschick, Tempo, **Glück**, Verteidigung, Resistenz. Bewegung wächst nicht.
+  - **Stufenaufstieg wie bei Fire Emblem** ✅: Für jeden Wert wird gegen seine Wachstumsrate gewürfelt; bei Erfolg +1.
+  - Jede Figur hat ein eigenes Wachstumsprofil (z. B. Seldanna: Tempo 65 %, Geschick 60 %; Axtkämpfer: LP 95 %, Stärke 60 %). Werte in `game/data/units.json`.
+  - EXP pro Kampf (nur Spielereinheiten): 10 für Schaden, 30 für einen besiegten Gegner, +40 für Bosse, 1 ohne Schaden; ±1 bzw. ±3 pro Stufenunterschied. Bei 100 EXP folgt der Aufstieg. Werte in `game/data/rules.json → erfahrung`.
+  - **Glück** ✅: erhöht Trefferchance (+Glück/2) und Ausweichen (+Glück) und senkt die Chance, kritisch getroffen zu werden (−Glück).
+  - 💡 Höchststufe 20 (eingestellt), Werte-Obergrenzen und Klassenaufstiege später
+  - ❓ Später: Wie werden Gegner mit höherer Stufe stärker? (automatisch über Wachstumsraten oder von Hand festgelegt)
 - **Skillbäume** pro Charakter ✅, 💡 mit einem persönlichen Zweig je benanntem Gefährten
 - **Fähigkeiten** im und außerhalb des Kampfes ✅
 

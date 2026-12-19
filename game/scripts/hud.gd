@@ -25,6 +25,7 @@ var hint: Label
 var log_box: RichTextLabel
 var lines: Array = []
 var overlay: Control
+var level_panel: PanelContainer
 
 
 func _ready() -> void:
@@ -209,8 +210,12 @@ func show_unit(u: Unit, terrain: Dictionary) -> void:
 	var col := team_color(u).to_html(false)
 	var w := u.weapon
 	var t := "[b][color=#%s]%s[/color][/b]\n[color=#a89a8a]%s[/color]\n" % [col, u.display_name, u.class_label]
-	t += "Lebenspunkte: [b]%d / %d[/b]   Initiative: %d\n" % [u.hp, u.max_hp, u.ct]
-	t += "STÄ %d · MAG %d · GES %d · TEM %d\nVER %d · RES %d · BEW %d\n" % [u.stat("staerke"), u.stat("magie"), u.stat("geschick"), u.stat("tempo"), u.stat("verteidigung"), u.stat("resistenz"), u.stat("bewegung")]
+	t += "Stufe [b]%d[/b]" % u.level
+	if u.team == "spieler":
+		t += " · EXP %d / %d" % [u.exp_points, Progression.exp_needed()]
+	t += "   Initiative: %d\n" % u.ct
+	t += "Lebenspunkte: [b]%d / %d[/b]\n" % [u.hp, u.max_hp]
+	t += "STÄ %d · MAG %d · GES %d · TEM %d\nGLÜ %d · VER %d · RES %d · BEW %d\n" % [u.stat("staerke"), u.stat("magie"), u.stat("geschick"), u.stat("tempo"), u.stat("glueck"), u.stat("verteidigung"), u.stat("resistenz"), u.stat("bewegung")]
 	t += "Rüstung: %s\n" % Data.display_name(u.armor)
 	t += "Waffe: [b]%s[/b] (%s, %s)\n" % [w.get("name", "–"), Data.display_name(str(w.get("klasse", ""))), Data.display_name(str(w.get("schadensart", "")))]
 	t += "  Macht %d · Treffer %d · Krit %d · Reichweite %s" % [int(w.get("macht", 0)), int(w.get("treffer", 0)), int(w.get("krit", 0)), _range_text(w)]
@@ -295,6 +300,53 @@ func set_actions(actions: Array, hint_text: String) -> void:
 		action_box.add_child(b)
 
 
+## Fenster beim Stufenaufstieg: alle acht Werte, gestiegene in Gold mit +1.
+func show_level_up(u: Unit, before: Dictionary, gains: Dictionary) -> void:
+	hide_level_up()
+	level_panel = _panel()
+	var sb: StyleBoxFlat = level_panel.get_theme_stylebox("panel").duplicate()
+	sb.border_color = C_GOLD
+	sb.set_content_margin_all(16)
+	level_panel.add_theme_stylebox_override("panel", sb)
+	level_panel.anchor_left = 0.5
+	level_panel.anchor_right = 0.5
+	level_panel.anchor_top = 0.5
+	level_panel.anchor_bottom = 0.5
+	level_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	level_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	root.add_child(level_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	level_panel.add_child(v)
+	var title := _label("Stufenaufstieg!", 26, C_GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var sub := _label("%s erreicht Stufe %d" % [u.display_name, u.level], 16, C_TEXT)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(sub)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(grid)
+	for k in Progression.GROWTH_KEYS:
+		var up := int(gains.get(k, 0)) > 0
+		var value := int(before.get(k, 0)) + int(gains.get(k, 0))
+		var l := _label("%s  %d%s" % [Data.display_name(k), value, "  +1" if up else ""], 17, C_GOLD if up else C_DIM)
+		l.custom_minimum_size = Vector2(120, 0)
+		grid.add_child(l)
+	if gains.is_empty():
+		var none := _label("Diesmal ist kein Wert gestiegen.", 14, C_DIM)
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(none)
+
+
+func hide_level_up() -> void:
+	if level_panel != null:
+		level_panel.queue_free()
+		level_panel = null
+
+
 func add_log(text: String) -> void:
 	lines.append(text)
 	while lines.size() > 6:
@@ -335,6 +387,7 @@ func show_intro(map_def: Dictionary) -> void:
 	t += "[b]Initiative:[/b] Jede Einheit sammelt laufend Initiative – je höher ihr Tempo, desto schneller. Bei 100 ist sie am Zug. Bewegen [i]und[/i] handeln kostet 100, nur eines davon 80, nichts tun 60 – wer weniger tut, ist früher wieder dran. Die Leiste oben zeigt die kommenden Züge.\n\n"
 	t += "[b]Steuerung:[/b] Klicke auf ein blaues Feld, um dich zu bewegen. Wähle rechts [i]Angriff[/i] oder eine Fähigkeit und klicke dann auf ein rot markiertes Ziel. Fahre mit der Maus über Einheiten, um ihre Werte zu sehen – bei Gegnern zeigen orange Felder ihre Gefahrenzone. Rechtsklick oder Esc bricht ab.\n\n"
 	t += "[b]Gelände:[/b] Wald und Hügel geben Ausweichen und Verteidigung, kosten aber mehr Bewegung. Hieb ist stark gegen leichte Rüstung, Wucht gegen Platte. Schwert schlägt Axt, Axt schlägt Speer, Speer schlägt Schwert.\n\n"
+	t += "[b]Erfahrung:[/b] Gefährten sammeln EXP im Kampf. Bei 100 EXP steigen sie eine Stufe auf, und jeder Wert hat eine eigene Chance, um 1 zu wachsen.\n\n"
 	t += "[color=#a89a8a]Prototyp mit Platzhaltergrafik. Alle Gefährten außer Seldanna sind Platzhalter.[/color]"
 	_overlay(str(map_def.get("name", "Kampf")), t, "Kampf beginnen", start_pressed)
 
