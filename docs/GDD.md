@@ -1,0 +1,297 @@
+# Game Design Document – „Blutblüte“ (Arbeitstitel)
+
+> **Status:** Entwurf · Version 0.2 · Stand 19.12.2026
+> **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
+
+---
+
+## 1. Überblick
+
+| | |
+|---|---|
+| **Genre** | Singleplayer-Taktik-RPG mit Herrschafts- und Aufbauelementen |
+| **Ton** | Dark Fantasy ✅ |
+| **Perspektive** | Isometrisch, 2D ✅ |
+| **Engine** | Godot 4 (neueste stabile Version), GDScript ✅ |
+| **Plattform** | PC (Windows/Linux/Mac) 💡 |
+| **Welt** | Nymbrea, die Welt aus dem Roman des Autors ✅ |
+| **Protagonistin** | Seldanna Blutblüte ✅ |
+
+**Kurzbeschreibung (Pitch) 💡**
+Man spielt den Aufstieg der Seldanna Blutblüte: einer adligen Tochter, die einst zum Vampir gewandelt wurde und seitdem unerkannt als Söldnerin unter den Menschen lebt. Sie ist überzeugt, dass ihr die Baronie zusteht, und erkämpft sich in der Grafschaft Jolore ihre Herrschaft, mit Kortum als Ziel. Sie sammelt einen Kreis loyaler Gefährten um sich, baut eine Burg zum Machtzentrum aus und führt ihre Truppe durch taktische Rundenkämpfe, in denen jeder Tod endgültig ist. Währenddessen geschieht im Hintergrund das, wovon der Roman erzählt: Dämonenkulte, Goblins und dunkle Magie breiten sich in Nymbrea aus.
+
+**Arbeitstitel 💡:** „Blutblüte“. Ein Platzhalter, der jederzeit geändert werden kann.
+
+---
+
+## 2. Design-Säulen 💡
+
+An diesen vier Grundsätzen wird jede Entscheidung gemessen:
+
+1. **Jeder Kampf zählt.** Taktische Rundenkämpfe mit Gewicht. Wer fällt, bleibt tot, also muss man Verluste spüren und Entscheidungen bedenken.
+2. **Herrschaft wird verdient.** Ruf, Ressourcen, Burg und Truppe wachsen sichtbar mit den Taten der Spielerin oder des Spielers.
+3. **Menschen statt Figuren.** Benannte Gefährten mit Persönlichkeit, Beziehungen untereinander (Supports) und eigenen Geschichten.
+4. **Die Welt hat Zähne.** Dark Fantasy: Macht hat ihren Preis, besonders Blutmagie und dunkle Magie.
+
+---
+
+## 3. Bezug zum Roman ✅
+
+- Das Spiel spielt **parallel** zu den Ereignissen des Buches.
+- Es erzählt **nicht** die Handlung des Buches nach.
+- **Norn und Natalie Blackthorn treten nicht selbst auf.**
+- 💡 **Parallelen und Echos**: Die Ereignisse des Buches wirken in die Welt hinein, ohne dass man sie miterlebt. Beispiele:
+  - Gerüchte in Tavernen, z. B. über einen einfachen Söldner, den der König in den Adelsstand erhoben hat
+  - Zunehmende Goblinüberfälle und Spuren von Dämonenkulten in Seldannas Gebiet
+  - Briefe, Bekanntmachungen und Kodexeinträge, die Orte wie Hanera oder das Haus Blackthorn erwähnen
+  - Thematische Spiegelung: Bindung, Macht durch Blut, Aufstieg in den Adel
+- ❓ Was darf das Spiel auf keinen Fall vorwegnehmen (Spoiler, mögliche Fortsetzungen)?
+
+---
+
+## 4. Die Welt: Nymbrea
+
+### 4.1 Geografie
+Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
+
+**Auf der Karte erkennbare Orte** (Schreibweise bitte prüfen):
+
+| Ort | Lage (grob) | Bemerkung |
+|---|---|---|
+| **Berm** | Westen, südlich der Wüste | ✅ **Hauptstadt der Grafschaft Jolore**, Sitz von Gräfin Ophelia Windhold; Startregion |
+| **Kortum** | Nordöstlich von Berm, Wüstenrand | ✅ **Seldannas späterer Sitz** (Ziel ihres Aufstiegs) |
+| Nijash | Westliche Wüste | |
+| Merkalm | Südöstlich von Berm | |
+| Lether | Zentrum, am großen Fluss | |
+| Hanera | Zentrum-Ost, nahe Bartorwald | Hauptstadt von Dorun (aus dem Buch) |
+| Bartorwald / Bartor | Südlich von Hanera | |
+| Kilael | Zentrum | |
+| Durandar, Kantre-Wald | Nördlich von Hanera | |
+| Imeras | Östlich von Hanera | |
+| Narjan, Vinrae, Kestron | Zentral-Nord | |
+| Unart, Finstar | Nordosten | |
+| Marlvin, Herante, Ingunai | Norden | |
+| Krentar, Lekog | Süden | |
+| Berlans | Südosten | |
+
+### 4.1a Grafschaft Jolore ✅
+- **Hauptstadt:** Berm
+- **Herrscherin:** Gräfin Ophelia Windhold
+- **Seldannas Ziel:** die Baronie um **Kortum**, die sie als ihr rechtmäßiges Erbe betrachtet
+
+❓ **Offene Fragen zur Geografie:**
+- Zu welchem Reich gehört Jolore? Ebenfalls zu Dorun, unter demselben König wie im Buch?
+- Welche weiteren Baronien oder Lehen gehören zu Jolore?
+- Wer herrscht derzeit über Kortum?
+- Gibt es Regionen, die für das Spiel tabu sind, weil sie im Buch eine Rolle spielen?
+
+### 4.2 Völker
+| Volk | Rolle im Spiel | Status |
+|---|---|---|
+| Menschen | Hauptvolk, Verbündete und Gegner | ✅ |
+| Vampire | Adel, Verbündete und Gegner; Seldanna selbst ist eine | ✅ |
+| Dämonen | Bedrohung, Gegner, Quelle dunkler Magie | ✅ |
+| Goblins | Gegner, evtl. auch Händler oder Verbündete 💡 | ✅ |
+| Vesperiden | Eigenes Volk, **vorerst zurückgestellt** | ⏸ später |
+
+### 4.3 Magie
+- **Blutmagie** ✅: selten, Familienmagie der Blutblüten
+- **Dunkle Magie** ✅: verbunden mit Dämonen
+- ❓ Welche weiteren Magiearten gibt es?
+- ❓ Wie funktioniert Magie in Nymbrea grundsätzlich: angeboren, erlernt, an Götter gebunden?
+- ❓ Was kostet Blutmagie? Eigenes Blut, fremdes Blut, Lebenszeit?
+
+### 4.4 Gesellschaft und Alltag ❓
+- Adelsränge (König → Graf → Baron …?)
+- Währung
+- Religion und Götter
+- Technologiestand (Armbrüste? Schießpulver?)
+
+---
+
+## 5. Protagonistin: Seldanna Blutblüte ✅
+
+### 5.1 Steckbrief
+- **Alter:** 85 Jahre
+- **Wesen:** **Vampir**, von den Menschen unentdeckt ✅
+- **Herkunft:** einst Tochter einer Adelsfamilie, dann zum Vampir gewandelt ✅
+- **Heute:** lebt als **Söldnerin** unter den Menschen ✅
+- **Antrieb:** Sie ist überzeugt, dass ihr die Baronie zusteht (Kortum) ✅
+- **Aussehen:** feuerrote, lange, glatte Haare; feuerrote, schräg gestellte Augen, die manche katzenhaft nennen
+- **Kleidung:** meist funktionelle Lederrüstung mit viel Bewegungsfreiheit; bei Hofe schwarze oder rote Kleider
+- **Kampf:** herausragende Schwertkämpferin mit zwei Schwertern
+- **Magie:** Blutmagie, Familienerbe und Namensgeberin der Blutblüten
+- **Wesen:** kampfeslustig und aufbrausend; regiert aggressiv, aber nicht tyrannisch, und ihre Leute lieben sie
+- **Gegenpol:** sehr loyal, liebt den Frieden ihres Zuhauses und die Natur
+- **Leidenschaften:** Kunstsammlerin (vor allem Statuen und Schmuck aus allen Ländern), sehr eitel und auf ihre Schönheit bedacht
+
+❓ **Offen zu Seldannas Vergangenheit:**
+- Wer hat sie gewandelt, und warum?
+- Was geschah mit ihrer Familie und der Baronie? Wurden sie gestürzt, ausgelöscht, enteignet?
+- In welchem Alter wurde sie gewandelt? Wie alt wirkt sie heute?
+- Weiß irgendjemand von ihrem Geheimnis?
+
+### 5.2 Übersetzung ins Gameplay 💡
+| Charakterzug | Mechanik-Idee |
+|---|---|
+| **Unentdeckter Vampir** | **Verdacht-System:** Offene Blutmagie, Trinken vor Zeugen oder auffälliges Verhalten (z. B. Meiden der Sonne) erhöhen den Verdacht in einer Region. Zu viel Verdacht führt zu Jägern, Rufverlust oder Story-Konsequenzen. Im Kampf ist mehr Macht möglich, wenn man das Risiko eingeht. |
+| Vampir: Blutdurst | **Blutdurst-Leiste:** Seldanna muss sich nähren (Gegner, Tiere, Freiwillige, Blutkonserven aus der Burg). Hungrig wird sie stärker, aber unberechenbarer; satt ist sie ausgeglichen. |
+| Vampir: Biss | 💡 **Blutbund** (Parallele zum Buch): Seldanna kann ausgewählte Gefährten durch einen Biss an sich binden. Das bringt starke Boni und Fähigkeiten, aber auch Abhängigkeit und Konsequenzen in Beziehungen und Story. |
+| Söldnerin | Der Einstieg als Hauptfrau einer kleinen **Söldnerkompanie**. Aufträge, Sold und Ruf als Söldner bilden die frühe Wirtschaft, bevor es eine Burg gibt. |
+| Zwei Schwerter | Eigene Waffenklasse „Doppelklingen“: mehrere schwächere Treffer, gut gegen leichte Rüstung, schlecht gegen Platte |
+| Blutmagie | Zauber kosten **Lebenspunkte statt Mana**: mächtig, aber riskant bei Permadeath. Spätere Fähigkeiten können Blut von Gegnern ernten. |
+| Kampfeslustig, aufbrausend | **Zorn-Leiste**: steigt, wenn sie trifft oder getroffen wird, und schaltet starke Angriffe frei. In Dialogen gibt es „aufbrausende“ Antwortoptionen mit eigenen Folgen. |
+| Aggressiv, aber geliebt | Herrschaftsentscheidungen wirken auf zwei Achsen: **Furcht** und **Zuneigung** des Volkes |
+| Kunstsammlerin | **Sammelsystem**: Kunstwerke finden, kaufen oder erbeuten und in der Burg ausstellen. Das bringt Ruf, Moral und Boni. |
+| Eitel | Kosmetische Ausrüstung und Kleider für höfische Szenen. Höfische Kleidung beeinflusst Verhandlungen. |
+| Liebt Natur und Frieden | Ruhige Momente in der Burg, Gespräche mit Gefährten, Gärten als Burgausbau |
+
+---
+
+## 6. Handlung
+
+### 6.1 Rahmen ✅
+Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor sie die gefestigte, geliebte Baronin aus dem Steckbrief ist.
+
+### 6.2 Grobstruktur 💡 (nur Vorschlag, bitte frei verwerfen)
+- **Ausgangslage ✅:** Seldanna lebt unerkannt als Söldnerin in der Grafschaft Jolore (Berm). Sie hält sich für die rechtmäßige Erbin der Baronie Kortum.
+- **Prolog 💡:** ein Söldnerauftrag in oder um Berm, der sie auf eine Spur zu Kortum bringt. Ein Ereignis zwingt sie zum Handeln (❓ welches?).
+- **Akt 1, Fuß fassen 💡:** Aufbau der eigenen Söldnerkompanie, erste Gefährten, Aufträge für Gräfin Ophelia Windhold, um sich Ansehen zu verdienen
+- **Akt 2, Macht ausbauen 💡:** Anspruch auf Kortum (erkämpft, verliehen oder beides), Kortum als Sitz und Burg zum Ausbauen; Ruf bei Fraktionen, Bündnisse, Rivalen in der Nachbarschaft; Goblins und Kultisten tauchen vermehrt auf (Echo des Buches)
+- **Akt 3, Die Prüfung:** Eine große Bedrohung, die mit der Dämonenhandlung des Buches verbunden ist, stellt alles auf die Probe.
+- **Epilog:** Seldanna als Baronin. Der Zustand ihres Reiches spiegelt die Entscheidungen der Spielerin oder des Spielers.
+
+❓ Gibt es einen Antagonisten oder eine Rivalin? 💡 Naheliegend wäre der derzeitige Herr von Kortum, oder wer auch immer Seldannas Familie die Baronie genommen hat. Auch ihr Erschaffer (der Vampir, der sie gewandelt hat) wäre ein starker Kandidat.
+❓ Wie steht Gräfin Ophelia Windhold zu Seldanna: Gönnerin, Hindernis oder beides?
+
+---
+
+## 7. Gameplay-Systeme
+
+### 7.1 Overworld
+- Isometrische, **frei begehbare** Gebiete (Städte, Wälder, Dungeons, Umland) ✅
+- Interaktion mit NPCs, Truhen, Türen und Objekten
+- Fähigkeiten außerhalb des Kampfes (z. B. Schlösser knacken, Spuren lesen, Einschüchtern) ✅
+- 💡 Reisekarte zwischen Regionen (auf Basis der Weltkarte), dort finden Zufallsevents statt
+- 💡 Kampfbeginn: zuerst Wechsel in eine **eigene Kampfkarte**, später evtl. Kampf direkt auf der Overworld
+
+### 7.2 Kampf ✅
+- Rundenbasiert auf einem **isometrischen Raster**, inspiriert von Fire Emblem und Final Fantasy Tactics
+- **Permadeath:** Gefallene Gefährten sind für diesen Spielstand dauerhaft tot ✅
+  - Stirbt Seldanna, ist das Spiel verloren.
+  - 💡 Ist ein Gefährte für die Story wichtig, wird er „schwer verwundet“ und verlässt die Truppe dauerhaft, statt zu sterben.
+- 💡 Höhenstufen, Deckung, Blickrichtung (Angriffe von hinten oder der Flanke sind stärker)
+- 💡 Statuseffekte: Blutung, Gift, Brand, Furcht, Betäubung …
+- 💡 Siegbedingungen: alle besiegen, Anführer besiegen, überleben, entkommen, eskortieren
+
+### 7.3 Effektivitäten 💡
+- **Waffe gegen Rüstung:** Schadensarten Hieb, Stich und Wucht gegen die Rüstungsklassen Stoff, Leder, Kette und Platte
+- **Waffe gegen Waffe:** ein Waffendreieck (z. B. Schwert > Axt > Speer > Schwert); Bögen sind stark gegen fliegende Gegner
+- **Magie gegen Magie:** Schulen mit Stärken und Schwächen (abhängig von 4.3 ❓)
+- **Gegen Völker:** z. B. Silber gegen Vampire, Weihe gegen Dämonen
+- Alle Werte liegen in bearbeitbaren Tabellen und lassen sich ohne Programmierung anpassen.
+
+### 7.4 Gefährten und Truppe ✅
+- Breiter Cast **benannter Einheiten** mit Persönlichkeit, Hintergrund und **Supports** (Beziehungen untereinander mit Gesprächen und Kampfboni)
+- **Generische Einheiten** können angeworben werden, spätestens nach Aufstieg in höhere Adelsränge
+- 💡 Klassen mit Aufstiegen (z. B. Söldner → Klingenmeister)
+- ❓ Gefährtenliste: Welche Figuren hast du schon im Kopf?
+
+### 7.5 Fortschritt
+- **EXP und Level** ✅
+- **Skillbäume** pro Charakter ✅, 💡 mit einem persönlichen Zweig je benanntem Gefährten
+- **Fähigkeiten** im und außerhalb des Kampfes ✅
+
+### 7.6 Gegenstände
+- **Inventar** ✅. 💡 Jede Einheit trägt wenige Plätze bei sich, der Rest liegt im Tross oder im Lager.
+- **Ausrüstung** ✅: Waffen, Rüstung, Schmuck (passt zu Seldanna)
+- **Waffenhaltbarkeit** ✅, 💡 mit Reparatur in der Schmiede oder durch Handwerker in der Truppe
+- **Lager** ✅ in der Burg
+- **Handel** ✅. 💡 Preise hängen vom Ruf und von Ereignissen ab (Krieg → teures Eisen).
+
+### 7.7 Burg und Herrschaft ✅
+- Eine Burg wird erworben und **schrittweise ausgebaut**, ohne freien Bau: Gebäude werden auf festen Plätzen errichtet und verbessert.
+- 💡 Gebäude-Ideen: Schmiede, Kaserne, Lazarett, Lager, Ställe, Kapelle, Bibliothek, Galerie (Kunstsammlung), Gärten, Kerker, Blutsanktum (Blutmagie)
+- **Ressourcenmanagement** ✅: 💡 Gold, Nahrung, Holz, Stein, Eisen, evtl. eine seltene Ressource wie „Blutkristalle“
+- Unterhalt für Truppe und Burg
+
+### 7.8 Ruf und Beziehungen ✅
+- **NPC-Beziehungen**: Zuneigung oder Abneigung einzelner Figuren
+- **Ruf** bei Fraktionen und Regionen. 💡 Für das eigene Volk gibt es zusätzlich die Achsen Furcht und Zuneigung.
+
+### 7.9 Missionen ✅
+- Hauptquests (Story), Nebenquests, Gefährtenquests, Aufträge von Fraktionen
+
+### 7.10 Zufallsevents ✅
+- Auf Reisen (Überfälle, Händler, Fundstücke), in der Burg (Streit, Krankheit, Besuch), in der Welt (Echos des Buches)
+
+### 7.11 Lernende Gegner ✅
+- Regelbasierte, **adaptive KI**, kein maschinelles Lernen:
+  - Gegner merken sich die bevorzugten Taktiken (z. B. viel Feuermagie → Feuerresistenz).
+  - Gegner erkennen Schlüsseleinheiten (Heiler, Seldanna) und konzentrieren sich darauf.
+  - Wiederkehrende Rivalen „erinnern“ sich an frühere Begegnungen.
+
+### 7.12 Weitere Systeme 💡
+- **Speichern und Laden** (früh einbauen); mehrere Spielstände; 💡 Ironman-Modus
+- **Tag-/Nacht-Zyklus**: Seldanna ist Vampir. Was Sonnenlicht in Nymbrea bewirkt, hängt von den Vampirregeln ab (❓ siehe Abschnitt 12).
+- **Kodex/Lexikon** mit Lore-Einträgen zu Nymbrea
+- **Journal** und Kartenansicht
+- **Schwierigkeitsgrade**
+- **Mehrsprachigkeit** Deutsch/Englisch von Anfang an
+- **Debug-Menü** für Tests
+
+---
+
+## 8. Vertical Slice (erstes spielbares Ziel) 💡
+
+**Ort:** Berm und Umgebung
+**Umfang:** ca. 1–2 Stunden Spielzeit
+- Prolog und Beginn von Akt 1
+- 1 Stadt (Berm), 1 Umlandgebiet, 1 kleiner Dungeon
+- Seldanna und 3–4 benannte Gefährten
+- 4–6 Kämpfe, darunter ein Bosskampf
+- Grundversionen aller Kernsysteme: Kampf, Inventar, Ausrüstung, EXP, ein kleiner Skillbaum, Handel, einige Quests, eine erste Burgstufe, Speichern
+
+---
+
+## 9. Technik ✅ / 💡
+- **Godot 4**, neueste stabile Version, **GDScript**
+- Isometrische TileMaps
+- **Datengetrieben:** Waffen, Gegner, Items, Klassen und Effektivitäten liegen in eigenen Datendateien und Tabellen, die ohne Code bearbeitet werden können.
+- Dialoge über ein Dialog-Plugin (z. B. *Dialogue Manager*), geschrieben fast wie ein Drehbuch
+- Versionsverwaltung mit Git und GitHub
+- Automatisierte Tests für Regeln (Schadensformeln, Effektivitäten)
+
+## 10. Grafik und Audio
+- Vorerst **Platzhalter** (frei lizenzierte isometrische Asset-Packs, z. B. von Kenney.nl oder itch.io; Lizenzen dokumentieren)
+- Später: eigene oder beauftragte Grafiken und Musik
+- ❓ Stilrichtung: Pixelart oder gemalt?
+
+---
+
+## 11. Rechtliches
+- ❓ Verlagsvertrag prüfen: Liegen Spiele- und Merchandisingrechte (Nebenrechte) beim Verlag?
+
+---
+
+## 12. Offene Fragen (gesammelt)
+
+**Beantwortet ✅**
+- Seldanna ist ein Vampir, unentdeckt unter den Menschen, einst adlige Tochter, heute Söldnerin.
+- Berm ist die Hauptstadt der Grafschaft Jolore unter Gräfin Ophelia Windhold; Kortum wird Seldannas Sitz.
+
+**Wichtig für die nächsten Schritte**
+1. **Vampirregeln in Nymbrea:** Was bewirkt Sonnenlicht? Wie oft müssen Vampire trinken? Was bewirkt der Biss (Bindung wie bei Natalie und Norn)? Wie entsteht ein Vampir?
+2. **Seldannas Vergangenheit:** Wer hat sie gewandelt? Was geschah mit ihrer Familie und Kortum? Wer herrscht dort heute?
+3. **Auslöser:** Welches Ereignis bringt die Handlung ins Rollen?
+4. **Blutmagie** und weitere Magiearten
+5. **Erste Gefährten** (3–4 für den Vertical Slice)
+6. **Antagonist bzw. Rivale**
+7. Zu welchem Reich gehört Jolore?
+
+**Später**
+- Fraktionen, Religion, Währung, Adelsränge
+- Spoiler-Grenzen zum Buch
+- Grafikstil
+- Vesperiden
+- Rechtliches (Nebenrechte)
