@@ -27,6 +27,8 @@ var reach: Dictionary = {}
 var target_cells: Array = []
 var highlights: Dictionary = {}
 var preview_path: Array = []
+var danger: Dictionary = {}
+var danger_unit: Unit = null
 var hover_cell := Vector2i(-1, -1)
 var moved := false
 var acted := false
@@ -268,6 +270,27 @@ func targets_from(u: Unit, from: Vector2i, ab: Dictionary) -> Array:
 	return out
 
 
+## Alle Felder, die eine Einheit im nächsten Zug angreifen kann
+## (Bewegung plus Reichweite von Waffe und Fähigkeiten).
+func danger_zone(u: Unit) -> Dictionary:
+	var sources: Array = [u.weapon]
+	for ab_id in u.abilities:
+		sources.append(Data.abilities.get(ab_id, {}))
+	var zone := {}
+	for c in compute_reach(u).cells:
+		for y in height:
+			for x in width:
+				var t := Vector2i(x, y)
+				if zone.has(t):
+					continue
+				var dist := CombatRules.distance(c, t)
+				for src in sources:
+					if CombatRules.in_range(src, dist):
+						zone[t] = true
+						break
+	return zone
+
+
 func make_forecast(att: Unit, def: Unit, ab: Dictionary) -> Dictionary:
 	return CombatRules.forecast(att, terrain(att.cell), def, terrain(def.cell), ab, CombatRules.distance(att.cell, def.cell))
 
@@ -434,6 +457,8 @@ func _refresh_actions(hint_text: String) -> void:
 
 func _clear_marks() -> void:
 	highlights.clear()
+	danger.clear()
+	danger_unit = null
 	preview_path.clear()
 	target_cells.clear()
 	map_view.queue_redraw()
@@ -519,6 +544,7 @@ func _on_hover() -> void:
 	elif current != null:
 		hud.show_unit(current, terrain(current.cell))
 	preview_path.clear()
+	_update_danger(u)
 	if state == "target" and u != null and u.team != current.team and target_cells.has(u.cell):
 		hud.show_forecast(current, u, make_forecast(current, u, ability), ability)
 	else:
@@ -526,6 +552,17 @@ func _on_hover() -> void:
 	if state == "move" and reach.has("cells") and reach.cells.has(hover_cell):
 		preview_path = path_to(reach, hover_cell)
 	map_view.queue_redraw()
+
+
+func _update_danger(u: Unit) -> void:
+	var show: bool = u != null and u.team == "gegner" and state != "target"
+	if not show:
+		danger.clear()
+		danger_unit = null
+		return
+	if u != danger_unit:
+		danger = danger_zone(u)
+		danger_unit = u
 
 
 func _on_click(c: Vector2i) -> void:

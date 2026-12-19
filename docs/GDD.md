@@ -178,6 +178,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 ### 7.2 Kampf ✅
 - Rundenbasiert auf einem **isometrischen Raster**, inspiriert von Fire Emblem und Final Fantasy Tactics
 - **Zugsystem: Initiative** wie bei Final Fantasy Tactics ✅. Jede Einheit sammelt Initiative nach ihrem Tempo-Wert und ist bei 100 am Zug. Bewegen und Handeln kostet 100, nur eines davon 80, nichts tun 60. Eine Leiste zeigt die kommenden Züge.
+- **Gefahrenzone**: Fährt man mit der Maus über einen Gegner, zeigen orange Felder, wo er im nächsten Zug angreifen kann ✅ (im Prototyp)
 - **Kampfvorschau** vor jedem Angriff: Schaden, Treffer- und Kritchance, Gegenangriff ✅ (im Prototyp)
 - **Permadeath:** Gefallene Gefährten sind für diesen Spielstand dauerhaft tot ✅
   - Stirbt Seldanna, ist das Spiel verloren.
@@ -200,7 +201,12 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - ❓ Gefährtenliste: Welche Figuren hast du schon im Kopf?
 
 ### 7.5 Fortschritt
-- **EXP und Level** ✅
+- **EXP und Level** ✅, mit **wachsenden Werten** ✅ (nächster großer Baustein nach dem Kampf-Prototyp)
+  - 💡 EXP für Treffer, mehr für das Besiegen eines Gegners, Bonus für Bosse; weniger EXP gegen deutlich schwächere Gegner
+  - 💡 Bei 100 EXP steigt die Einheit eine Stufe auf.
+  - 💡 **Wachstumsraten** pro Figur und Wert (wie bei Fire Emblem): Seldanna wächst z. B. stark in Tempo und Geschick, der Axtkämpfer in Stärke und Lebenspunkten. So bekommt jede Figur ein eigenes Profil.
+  - ❓ Sollen Stufenaufstiege **zufällig** (Wachstumsraten als Wahrscheinlichkeit, spannend, aber manchmal frustrierend), **fest** (planbar) oder **gemischt** sein (zufällig, aber mindestens 2 Werte steigen garantiert)?
+  - 💡 Höchststufe und Werte-Obergrenzen; später Klassenaufstiege
 - **Skillbäume** pro Charakter ✅, 💡 mit einem persönlichen Zweig je benanntem Gefährten
 - **Fähigkeiten** im und außerhalb des Kampfes ✅
 

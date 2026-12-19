@@ -71,6 +71,11 @@ func _draw() -> void:
 		var p := _diamond(b.cell_pos(c), 0.9)
 		draw_colored_polygon(p, col)
 		draw_polyline(_closed(p), Color(col.r, col.g, col.b, 0.9), 1.5)
+	# Gefahrenzone des Gegners unter der Maus
+	for c in b.danger:
+		var p := _diamond(b.cell_pos(c), 0.8)
+		draw_colored_polygon(p, Color(1.0, 0.5, 0.1, 0.2))
+		draw_polyline(_closed(p), Color(1.0, 0.55, 0.15, 0.75), 1.0)
 	for i in b.preview_path.size():
 		draw_circle(b.cell_pos(b.preview_path[i]), 3.5, Color(1, 1, 1, 0.75))
 	if b.current != null and b.current.alive:

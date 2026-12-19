@@ -222,6 +222,8 @@ func show_unit(u: Unit, terrain: Dictionary) -> void:
 		for a in u.abilities:
 			names.append(str(Data.abilities.get(a, {}).get("name", a)))
 		t += "Fähigkeiten: %s\n" % ", ".join(names)
+	if u.team == "gegner":
+		t += "[color=#ff9a3c]Orange Felder: Hier kann diese Einheit im nächsten Zug angreifen.[/color]\n"
 	t += "[color=#a89a8a]Gelände: %s" % terrain.get("name", "?")
 	if int(terrain.get("ausweichen", 0)) > 0 or int(terrain.get("verteidigung", 0)) > 0:
 		t += " (Ausweichen +%d, Verteidigung +%d)" % [int(terrain.get("ausweichen", 0)), int(terrain.get("verteidigung", 0))]
@@ -331,7 +333,7 @@ func show_intro(map_def: Dictionary) -> void:
 	var t := "[i]%s[/i]\n\n" % map_def.get("beschreibung", "")
 	t += "[b]Ziel:[/b] Besiege alle Goblins. [b]Niederlage:[/b] Seldanna fällt. [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n"
 	t += "[b]Initiative:[/b] Jede Einheit sammelt laufend Initiative – je höher ihr Tempo, desto schneller. Bei 100 ist sie am Zug. Bewegen [i]und[/i] handeln kostet 100, nur eines davon 80, nichts tun 60 – wer weniger tut, ist früher wieder dran. Die Leiste oben zeigt die kommenden Züge.\n\n"
-	t += "[b]Steuerung:[/b] Klicke auf ein blaues Feld, um dich zu bewegen. Wähle rechts [i]Angriff[/i] oder eine Fähigkeit und klicke dann auf ein rot markiertes Ziel. Fahre mit der Maus über Einheiten, um ihre Werte zu sehen. Rechtsklick oder Esc bricht ab.\n\n"
+	t += "[b]Steuerung:[/b] Klicke auf ein blaues Feld, um dich zu bewegen. Wähle rechts [i]Angriff[/i] oder eine Fähigkeit und klicke dann auf ein rot markiertes Ziel. Fahre mit der Maus über Einheiten, um ihre Werte zu sehen – bei Gegnern zeigen orange Felder ihre Gefahrenzone. Rechtsklick oder Esc bricht ab.\n\n"
 	t += "[b]Gelände:[/b] Wald und Hügel geben Ausweichen und Verteidigung, kosten aber mehr Bewegung. Hieb ist stark gegen leichte Rüstung, Wucht gegen Platte. Schwert schlägt Axt, Axt schlägt Speer, Speer schlägt Schwert.\n\n"
 	t += "[color=#a89a8a]Prototyp mit Platzhaltergrafik. Alle Gefährten außer Seldanna sind Platzhalter.[/color]"
 	_overlay(str(map_def.get("name", "Kampf")), t, "Kampf beginnen", start_pressed)
