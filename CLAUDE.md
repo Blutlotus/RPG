@@ -14,7 +14,7 @@ Weltkarte: `docs/karte_nymbrea.webp`.
 - Neue Entscheidungen des Inhabers werden zeitnah ins GDD übernommen (✅).
 
 ## Technik
-- **Godot 4**, neueste stabile Version, **GDScript**
+- **Godot 4.8** (Standard-Version, nicht .NET), **GDScript**. Ziel ist immer die neueste stabile Godot-Version. Vor größeren Arbeiten prüfen, ob es eine neuere gibt: `git ls-remote --tags https://github.com/godotengine/godot`
 - Datengetrieben: Spielwerte (Waffen, Gegner, Items, Effektivitäten …) liegen in eigenen Daten-/Ressourcendateien, nicht im Code, damit der Inhaber sie selbst bearbeiten kann.
 - Texte für Mehrsprachigkeit (DE/EN) vorbereiten, also nicht fest im Code verdrahten.
 - Platzhaltergrafiken nur mit freier Lizenz; Herkunft und Lizenz in `assets/CREDITS.md` vermerken.

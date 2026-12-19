@@ -12,7 +12,7 @@
 | **Genre** | Singleplayer-Taktik-RPG mit Herrschafts- und Aufbauelementen |
 | **Ton** | Dark Fantasy ✅ |
 | **Perspektive** | Isometrisch, 2D ✅ |
-| **Engine** | Godot 4 (neueste stabile Version), GDScript ✅ |
+| **Engine** | Godot 4.8 (neueste stabile Version), GDScript ✅ |
 | **Plattform** | PC (Windows/Linux/Mac) 💡 |
 | **Welt** | Nymbrea, die Welt aus dem Roman des Autors ✅ |
 | **Protagonistin** | Seldanna Blutblüte ✅ |
@@ -255,7 +255,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 ---
 
 ## 9. Technik ✅ / 💡
-- **Godot 4**, neueste stabile Version, **GDScript**
+- **Godot 4.8** (neueste stabile Version, Stand Dez. 2026), **GDScript**
 - Isometrische TileMaps
 - **Datengetrieben:** Waffen, Gegner, Items, Klassen und Effektivitäten liegen in eigenen Datendateien und Tabellen, die ohne Code bearbeitet werden können.
 - Dialoge über ein Dialog-Plugin (z. B. *Dialogue Manager*), geschrieben fast wie ein Drehbuch
