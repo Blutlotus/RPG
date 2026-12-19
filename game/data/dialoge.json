@@ -1,0 +1,102 @@
+{
+  "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
+
+  "stadttor": {
+    "start": { "sprecher": "", "text": "Das Tor von Berm. Hinter den Mauern liegt die Hauptstadt der Grafschaft Jolore, der Sitz von Gräfin Ophelia Windhold.\n\n[color=#a89a8a](Die Stadt ist im Prototyp noch nicht betretbar.)[/color]" }
+  },
+
+  "torwache": {
+    "start": {
+      "sprecher": "Torwache",
+      "text": "Die Söldnerin mit dem roten Haar. Wieder unterwegs? Seid vorsichtig – auf dem Pfad nach Kortum sollen Goblins lauern.",
+      "optionen": [
+        { "text": "Goblins? Endlich etwas, das sich zu ziehen lohnt.", "weiter": "spott" },
+        { "text": "Was genau hast du gehört?", "weiter": "info" },
+        { "text": "Geh mir aus dem Weg.", "ende": true }
+      ]
+    },
+    "spott": { "sprecher": "Torwache", "text": "Ihr lacht darüber. Die Händler, die es nicht zurückgeschafft haben, lachen nicht mehr." },
+    "info": { "sprecher": "Torwache", "text": "Hinter der Brücke, ein Stück weiter die Straße entlang Richtung Kortum. Sie kommen in der Dämmerung. Die Gräfin hat noch niemanden geschickt." }
+  },
+
+  "baeuerin": {
+    "start": {
+      "sprecher": "Bäuerin",
+      "text": "Ihr tragt Klingen – seid Ihr eine von den Söldnern? Bitte, hört mich an. Wegelagerer haben sich hinter dem Wald nördlich von hier verschanzt. Sie haben unsere Wintervorräte gestohlen.",
+      "optionen": [
+        { "text": "Und was springt für mich dabei heraus?", "weiter": "lohn" },
+        { "text": "Ich kümmere mich darum.", "weiter": "zusage" },
+        { "text": "Nicht mein Problem.", "ende": true }
+      ]
+    },
+    "lohn": {
+      "sprecher": "Bäuerin",
+      "text": "Nicht viel. Aber die Leute hier vergessen nicht, wer ihnen geholfen hat.",
+      "optionen": [
+        { "text": "Ein guter Ruf ist auch eine Währung. Ich gehe.", "weiter": "zusage" },
+        { "text": "Das reicht mir nicht.", "ende": true }
+      ]
+    },
+    "zusage": {
+      "sprecher": "Bäuerin",
+      "text": "Den Göttern sei Dank! Geht vom Hof aus nach Norden, an den Bäumen vorbei – dort ist eine Lichtung.",
+      "optionen": [ { "text": "Ende", "ende": true, "setze": "auftrag_wegelagerer" } ]
+    }
+  },
+  "baeuerin_warten": {
+    "start": { "sprecher": "Bäuerin", "text": "Die Lichtung liegt nördlich hinter dem Wald. Bitte beeilt Euch." }
+  },
+  "baeuerin_dank": {
+    "start": { "sprecher": "Bäuerin", "text": "Ihr habt es wirklich getan. Wir werden den Winter überstehen. Wenn Ihr jemals etwas braucht, Herrin – auf diesem Hof habt Ihr Freunde." }
+  },
+
+  "haendler": {
+    "start": {
+      "sprecher": "Fahrender Händler",
+      "text": "Waren? Später, später. Solange auf dem Pfad nach Kortum Goblins lauern, packe ich meinen Wagen nicht aus.\n\n[color=#a89a8a](Handel kommt in einer späteren Version.)[/color]"
+    }
+  },
+
+  "wegweiser": {
+    "start": { "sprecher": "", "text": "Ein verwitterter Wegweiser.\n\n→ Kortum\n← Berm" }
+  },
+
+  "wegelagerer": {
+    "start": {
+      "sprecher": "Wegelagerer",
+      "text": "Na sieh einer an. Eine Frau allein im Wald, mit hübschem Haar und teuren Klingen. Leg die Waffen hin, dann lassen wir dich vielleicht laufen.",
+      "optionen": [
+        { "text": "Ihr habt etwas, das einem Hof gehört. Gebt es zurück – oder sterbt.", "weiter": "kampf", "bedingung": "auftrag_wegelagerer" },
+        { "text": "Mein Haar gefällt dir? Komm näher und sieh es dir genau an.", "weiter": "kampf" },
+        { "text": "(Rückzug)", "ende": true, "zurueck": true }
+      ]
+    },
+    "kampf": {
+      "sprecher": "Wegelagerer",
+      "text": "Große Worte. Jungs – holt sie euch!",
+      "optionen": [ { "text": "Zum Kampf!", "kampf": "wegelagerer" } ]
+    }
+  },
+
+  "hinterhalt": {
+    "start": {
+      "sprecher": "",
+      "text": "Ein Pfeil zischt an Seldannas Wange vorbei. Aus dem Unterholz brechen Goblins hervor – kreischend, mit rostigen Speeren. Auf einem Hügel steht ihr Häuptling und brüllt Befehle.",
+      "optionen": [
+        { "text": "Endlich. Zu den Waffen!", "kampf": "hinterhalt" },
+        { "text": "(Rückzug)", "ende": true, "zurueck": true }
+      ]
+    }
+  },
+
+  "kortum_gesperrt": {
+    "start": { "sprecher": "Seldanna", "text": "Die Goblins lauern irgendwo an diesem Pfad. Erst räume ich sie aus dem Weg – dann Kortum.", "optionen": [ { "text": "Ende", "ende": true, "zurueck": true } ] }
+  },
+  "kortum_frei": {
+    "start": {
+      "sprecher": "Seldanna",
+      "text": "Kortum. Dort, hinter den Hügeln. Was mir gehört, hole ich mir zurück.\n\n[color=#a89a8a](Hier endet der Prototyp. Danke fürs Spielen!)[/color]",
+      "optionen": [ { "text": "Ende", "ende": true, "zurueck": true } ]
+    }
+  }
+}

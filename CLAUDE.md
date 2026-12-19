@@ -24,13 +24,15 @@ Weltkarte: `docs/karte_nymbrea.webp`.
 
 ## Projektaufbau
 - `game/` ist das Godot-Projekt (`project.godot`), `docs/` das GDD, `tools/` Hilfsskripte.
-- `game/data/` enthält alle Spielwerte als JSON (Regeln, Waffen, Fähigkeiten, Einheiten, Karten).
-- `game/scripts/`: `battle.gd` (Kampfablauf, Initiative), `combat_rules.gd` (Formeln), `enemy_ai.gd`, `progression.gd` (EXP, Stufenaufstieg), `unit.gd`, `map_view.gd`, `hud.gd`, `prop.gd`, `data.gd` (Autoload „Data“).
+- `game/data/` enthält alle Spielwerte als JSON: Regeln, Waffen, Fähigkeiten, Einheiten, Kampfkarten (`maps/`), Oberwelt-Gebiete (`orte/`), Gespräche (`dialoge.json`), Kampagnenstart (`kampagne.json`).
+- `game/scripts/`: `battle.gd` (Kampfablauf, Initiative), `combat_rules.gd` (Formeln), `enemy_ai.gd`, `progression.gd` (EXP, Stufenaufstieg), `unit.gd`, `map_view.gd`, `hud.gd`, `prop.gd`, `data.gd` (Autoload „Data“), `game_state.gd` (Autoload „Game“: Gruppe, Merker, Spielstände, Szenenwechsel), `overworld.gd` + `overworld_hud.gd` (Oberwelt, Gespräche, Menü), `main_menu.gd`, `save_menu.gd`, `ui_kit.gd` (gemeinsame UI-Bausteine).
+- Startszene ist das Hauptmenü. Spielstände: JSON unter `user://saves/` (im Browser: IndexedDB).
 
 ## Testen und Ausliefern
 - Der Inhaber spielt **im Browser**, ohne Godot. Nach jeder spielrelevanten Änderung neu exportieren und das Artifact aktualisieren.
 - Godot 4.8 liegt in Cloud-Sitzungen unter `/opt/godot/` (falls nicht: von den GitHub-Releases laden, Prüfsumme prüfen; für den Web-Export die Vorlagen `web_nothreads_*.zip` nach `~/.local/share/godot/export_templates/4.8.stable/` entpacken).
 - Regeltests: `godot --headless --path game res://tests/tests.tscn`
-- Automatische Testkämpfe (KI gegen KI): `godot --headless --path game -- --autoplay --seed=1`
+- Automatische Testkämpfe (KI gegen KI): `godot --headless --path game res://scenes/battle.tscn -- --autoplay --seed=1 --kampf=hinterhalt`
+- Kampf aus einem neuen Spielstand heraus (prüft Übernahme in die Gruppe): `godot --headless --path game res://tests/campaign_test.tscn -- --autoplay --seed=1 --test-kampf=wegelagerer`
 - Web-Export (führt auch die Tests aus): `tools/export_web.sh`. Ergebnis in `build/web/` (nicht im Repository).
-- Spielbare Version: Artifact „Blutblüte – Kampf-Prototyp“, Slug `15b8c446-997c-4bae-90e9-2747f796bed4`. Aktualisieren mit `publish_files` (alle Dateien aus `build/web/`). `.pck` wird vom Server nicht ausgeliefert, deshalb packt `export_web.sh` die Spieldaten als `index.pck.js`.
+- Spielbare Version: Artifact „Blutblüte – Prototyp“, Slug `15b8c446-997c-4bae-90e9-2747f796bed4`. Aktualisieren mit `publish_files` (geänderte Dateien aus `build/web/`, meist `index.html` und `index.pck.js`). `.pck` wird vom Server nicht ausgeliefert, deshalb packt `export_web.sh` die Spieldaten als `index.pck.js`.

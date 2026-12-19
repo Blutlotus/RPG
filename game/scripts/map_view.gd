@@ -5,6 +5,7 @@ extends Node2D
 const TILE_COLORS := {
 	".": "4a5631", "p": "75634a", "f": "36462b", "h": "6a5f3e",
 	"b": "203d4e", "r": "4a4842", "w": "1d3a4b",
+	"c": "8a7a3a", "B": "4b4640", "G": "4b4640", "H": "4a5631",
 }
 const EARTH := Color("3a2e24")
 const EDGE_DEPTH := 18.0
@@ -64,8 +65,14 @@ func _draw() -> void:
 				"p":
 					draw_circle(top + Vector2(-6, 2), 1.5, Color("8a7658"))
 					draw_circle(top + Vector2(8, -3), 1.2, Color("8a7658"))
+				"c":
+					for i in range(-2, 3):
+						var o := Vector2(i * 7.0, i * 3.5)
+						draw_line(top + o + Vector2(-9, -4.5), top + o + Vector2(9, 4.5), Color("a8954a"), 1.0)
 			draw_polyline(_closed(_diamond(top)), Color(0, 0, 0, 0.22), 1.0)
-	# Markierungen
+	# Markierungen (nur im Kampf vorhanden)
+	if not ("highlights" in b):
+		return
 	for c in b.highlights:
 		var col: Color = b.highlights[c]
 		var p := _diamond(b.cell_pos(c), 0.9)

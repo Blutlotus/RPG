@@ -9,7 +9,7 @@ const Hud := preload("res://scripts/hud.gd")
 const TW := 80.0
 const TH := 40.0
 const HEIGHT_PX := 12.0
-const MAP_PATH := "res://data/maps/hinterhalt.json"
+const DEFAULT_BATTLE := "hinterhalt"
 const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 const C_MOVE := Color(0.35, 0.6, 0.95, 0.35)
@@ -42,6 +42,7 @@ var finished := false
 var fallen: Array = []
 var level_ups: Array = []
 var busy := false
+var campaign := false
 
 var map_view: Node2D
 var entities: Node2D
@@ -53,6 +54,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	autoplay = "--autoplay" in args
 	fast = autoplay
+	campaign = Game.active and Game.pending_battle != ""
 	rng.randomize()
 	for a in args:
 		if a.begins_with("--seed="):
@@ -71,7 +73,6 @@ func _ready() -> void:
 	add_child(hud)
 	hud.action_chosen.connect(_on_action)
 	hud.start_pressed.connect(_begin)
-	hud.restart_pressed.connect(func() -> void: get_tree().reload_current_scene())
 	_spawn_props()
 	_spawn_units()
 	_layout()
@@ -87,7 +88,11 @@ func _ready() -> void:
 # ---------------------------------------------------------------- Karte
 
 func _load_map() -> void:
-	map_def = Data.load_json(MAP_PATH)
+	var id := Game.pending_battle if campaign else DEFAULT_BATTLE
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--kampf="):
+			id = a.substr(8)
+	map_def = Data.load_json("res://data/maps/%s.json" % id)
 	tiles = map_def.get("karte", [])
 	height = tiles.size()
 	width = str(tiles[0]).length() if height > 0 else 0
@@ -148,12 +153,41 @@ func _spawn_props() -> void:
 
 
 func _spawn_units() -> void:
+	var entries: Array = map_def.get("einheiten", []).duplicate()
+	if campaign:
+		# Die Spieler-Einträge der Karte sind Startfelder für die eigene Gruppe.
+		var slots: Array = entries.filter(func(e: Dictionary) -> bool: return str(e.seite) == "spieler")
+		entries = entries.filter(func(e: Dictionary) -> bool: return str(e.seite) != "spieler")
+		var free: Array = slots.duplicate()
+		var placed: Array = []
+		for d in Game.roster:
+			var slot: Variant = null
+			for s in free:
+				if str(s.vorlage) == str(d.vorlage):
+					slot = s
+					break
+			if slot != null:
+				free.erase(slot)
+				placed.append([d, slot])
+		for d in Game.roster:
+			if placed.any(func(p: Array) -> bool: return p[0] == d):
+				continue
+			if not free.is_empty():
+				placed.append([d, free.pop_front()])
+		var own: Array = []
+		for p in placed:
+			var e: Dictionary = p[1].duplicate()
+			e["vorlage"] = p[0].vorlage
+			e["_kader"] = Game.roster.find(p[0])
+			own.append(e)
+		own.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a._kader) < int(b._kader))
+		entries = own + entries
 	var counts := {}
-	for e in map_def.get("einheiten", []):
+	for e in entries:
 		counts[e.vorlage] = int(counts.get(e.vorlage, 0)) + 1
 	var seen := {}
 	var id := 0
-	for e in map_def.get("einheiten", []):
+	for e in entries:
 		var tpl_id := str(e.vorlage)
 		var tpl: Dictionary = Data.unit_templates.get(tpl_id, {})
 		if tpl.is_empty():
@@ -169,6 +203,8 @@ func _spawn_units() -> void:
 			u.short_name += " " + letter
 		if e.has("stufe"):
 			u.level = int(e.stufe)
+		if e.has("_kader"):
+			u.apply_saved(Game.roster[int(e._kader)])
 		u.cell = Vector2i(int(e.pos[0]), int(e.pos[1]))
 		u.position = cell_pos(u.cell)
 		entities.add_child(u)
@@ -411,7 +447,7 @@ func _check_end() -> bool:
 	var enemies := units.filter(func(u: Unit) -> bool: return u.alive and u.team == "gegner")
 	var leader_alive := units.any(func(u: Unit) -> bool: return u.alive and u.is_leader)
 	if enemies.is_empty():
-		_finish(true, "Alle Goblins sind besiegt.")
+		_finish(true, "Alle Gegner sind besiegt.")
 		return true
 	if not leader_alive:
 		_finish(false, "Seldanna Blutblüte ist gefallen.")
@@ -429,10 +465,32 @@ func _finish(victory: bool, reason: String) -> void:
 	if not level_ups.is_empty():
 		t += "\nStufenaufstiege: %s" % ", ".join(level_ups)
 	if autoplay:
+		if campaign and victory:
+			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
+			var info: Array = Game.roster.map(func(d: Dictionary) -> String: return "%s St.%d EXP %d" % [d.vorlage, int(d.stufe), int(d.exp)])
+			print("GRUPPE: %s | Flags: %s | Gefallen: %s" % [", ".join(info), Game.flags.keys(), Game.fallen])
 		print("ERGEBNIS: %s | Züge %d | Gefallen: %s | Aufstiege: %s" % ["SIEG" if victory else "NIEDERLAGE", turns, lost, ", ".join(level_ups)])
 		get_tree().quit()
 		return
-	hud.show_end(victory, t)
+	if campaign:
+		if victory:
+			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
+			if not fallen.is_empty():
+				t += "\n\n[color=#e0485a]Die Gefallenen kehren nicht zurück.[/color]"
+			hud.show_end(true, t, [["Weiter", func() -> void: Game.return_to_overworld()]])
+		else:
+			hud.show_end(false, t, [["Automatischen Spielstand laden", _load_auto], ["Hauptmenü", _to_menu]])
+	else:
+		hud.show_end(victory, t, [["Nochmal kämpfen", func() -> void: get_tree().reload_current_scene()]])
+
+
+func _load_auto() -> void:
+	if Game.load_game("auto"):
+		Game.return_to_overworld()
+
+
+func _to_menu() -> void:
+	Game.to_main_menu()
 
 
 # ---------------------------------------------------------------- Spielerzug

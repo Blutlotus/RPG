@@ -4,7 +4,6 @@ extends CanvasLayer
 
 signal action_chosen(id: String)
 signal start_pressed
-signal restart_pressed
 
 const C_BG := Color(0.075, 0.06, 0.07, 0.92)
 const C_BORDER := Color("6e1c26")
@@ -354,7 +353,8 @@ func add_log(text: String) -> void:
 	log_box.text = "\n".join(lines)
 
 
-func _overlay(title: String, body: String, button_text: String, sig: Signal) -> void:
+## buttons: Liste aus [Text, Callable].
+func _overlay(title: String, body: String, buttons: Array) -> void:
 	hide_overlay()
 	overlay = ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.65)
@@ -374,26 +374,32 @@ func _overlay(title: String, body: String, button_text: String, sig: Signal) -> 
 	r.text = body
 	r.add_theme_font_size_override("normal_font_size", 15)
 	v.add_child(r)
-	var b := _button(button_text)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.pressed.connect(func() -> void: sig.emit())
-	v.add_child(b)
-	b.grab_focus.call_deferred()
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	v.add_child(row)
+	for i in buttons.size():
+		var b := _button(str(buttons[i][0]))
+		b.custom_minimum_size.x = 280
+		b.pressed.connect(buttons[i][1])
+		row.add_child(b)
+		if i == 0:
+			UiKit.focus_later(b)
 
 
 func show_intro(map_def: Dictionary) -> void:
 	var t := "[i]%s[/i]\n\n" % map_def.get("beschreibung", "")
-	t += "[b]Ziel:[/b] Besiege alle Goblins. [b]Niederlage:[/b] Seldanna fällt. [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n"
+	t += "[b]Ziel:[/b] %s [b]Niederlage:[/b] Seldanna fällt. [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n" % str(map_def.get("ziel", "Besiege alle Gegner."))
 	t += "[b]Initiative:[/b] Jede Einheit sammelt laufend Initiative – je höher ihr Tempo, desto schneller. Bei 100 ist sie am Zug. Bewegen [i]und[/i] handeln kostet 100, nur eines davon 80, nichts tun 60 – wer weniger tut, ist früher wieder dran. Die Leiste oben zeigt die kommenden Züge.\n\n"
 	t += "[b]Steuerung:[/b] Klicke auf ein blaues Feld, um dich zu bewegen. Wähle rechts [i]Angriff[/i] oder eine Fähigkeit und klicke dann auf ein rot markiertes Ziel. Fahre mit der Maus über Einheiten, um ihre Werte zu sehen – bei Gegnern zeigen orange Felder ihre Gefahrenzone. Rechtsklick oder Esc bricht ab.\n\n"
 	t += "[b]Gelände:[/b] Wald und Hügel geben Ausweichen und Verteidigung, kosten aber mehr Bewegung. Hieb ist stark gegen leichte Rüstung, Wucht gegen Platte. Schwert schlägt Axt, Axt schlägt Speer, Speer schlägt Schwert.\n\n"
 	t += "[b]Erfahrung:[/b] Gefährten sammeln EXP im Kampf. Bei 100 EXP steigen sie eine Stufe auf, und jeder Wert hat eine eigene Chance, um 1 zu wachsen.\n\n"
 	t += "[color=#a89a8a]Prototyp mit Platzhaltergrafik. Alle Gefährten außer Seldanna sind Platzhalter.[/color]"
-	_overlay(str(map_def.get("name", "Kampf")), t, "Kampf beginnen", start_pressed)
+	_overlay(str(map_def.get("name", "Kampf")), t, [["Kampf beginnen", func() -> void: start_pressed.emit()]])
 
 
-func show_end(victory: bool, details: String) -> void:
-	_overlay("Sieg!" if victory else "Niederlage", details, "Nochmal kämpfen", restart_pressed)
+func show_end(victory: bool, details: String, buttons: Array) -> void:
+	_overlay("Sieg!" if victory else "Niederlage", details, buttons)
 
 
 func hide_overlay() -> void:

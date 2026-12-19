@@ -14,6 +14,8 @@ func _ready() -> void:
 	_test_abilities()
 	_test_map()
 	_test_progression()
+	_test_save_load()
+	_test_world_data()
 	print("TESTS: %d Prüfungen, %d Fehler" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -167,3 +169,105 @@ func _test_progression() -> void:
 			hits += 1
 		t.free()
 	check(hits > 1200 and hits < 1400, "Tempo-Wachstum etwa 65 %% (%d von 2000)" % hits)
+
+
+func _test_save_load() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	eq(Game.roster.size(), 4, "Neues Spiel: vier Gruppenmitglieder")
+	eq(str(Game.roster[0].vorlage), "seldanna", "Seldanna führt die Gruppe an")
+	# Kampfergebnis übernehmen: Seldanna steigt auf, der Speerträger fällt
+	var s := make("seldanna")
+	s.apply_saved(Game.roster[0])
+	Progression.apply_gains(s, {"tempo": 1})
+	s.exp_points = 42
+	var sp := make("speertraeger")
+	sp.apply_saved(Game.roster[1])
+	sp.alive = false
+	Game.finish_battle([s, sp], "test_sieg")
+	eq(Game.roster.size(), 3, "Gefallener Gefährte verlässt die Gruppe")
+	eq(int(Game.roster[0].stufe), 2, "Stufe wird übernommen")
+	eq(int(Game.roster[0].exp), 42, "EXP werden übernommen")
+	eq(int(Game.roster[0].werte.tempo), 11, "Gestiegene Werte werden übernommen")
+	check(Game.fallen.has("Speerträger"), "Gefallene werden vermerkt")
+	check(Game.has_flag("test_sieg"), "Sieg-Flag wird gesetzt")
+	check(Game.check("test_sieg") and Game.check("!gibt_es_nicht"), "Bedingungen mit und ohne !")
+	# Speichern und wieder laden
+	Game.position = Vector2(12.5, 7.25)
+	Game.play_time = 99.0
+	check(Game.save_game("test"), "Speichern klappt")
+	Game.new_game()
+	check(Game.load_game("test"), "Laden klappt")
+	eq(Game.roster.size(), 3, "Gruppe nach dem Laden")
+	eq(int(Game.roster[0].stufe), 2, "Stufe nach dem Laden")
+	eq(Game.position, Vector2(12.5, 7.25), "Position nach dem Laden")
+	check(Game.has_flag("test_sieg"), "Flags nach dem Laden")
+	check(Game.fallen.has("Speerträger"), "Gefallene nach dem Laden")
+	var u := make("seldanna")
+	u.apply_saved(Game.roster[0])
+	eq(u.stat("tempo"), 11, "Gespeicherte Werte gelten für die Einheit")
+	eq(u.hp, u.max_hp, "Lebenspunkte sind nach dem Kampf wieder voll")
+	Game.delete_slot("test")
+	check(Game.read_slot("test").is_empty(), "Spielstand löschen")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+func _test_world_data() -> void:
+	var c := Data.campaign
+	check(Data.location(str(c.start_ort)).has("karte"), "Startort existiert")
+	for id in c.start_gruppe:
+		check(Data.unit_templates.has(id), "Startgruppe: '%s' existiert" % id)
+	var loc := Data.location(str(c.start_ort))
+	var rows: Array = loc.karte
+	var over: Dictionary = loc.get("gelaende", {})
+	var walk := func(x: int, y: int) -> bool:
+		var ch := str(rows[y])[x]
+		var t: Dictionary = over[ch] if over.has(ch) else Data.terrain(ch)
+		return bool(t.get("begehbar", false))
+	check(walk.call(int(c.start_position[0]), int(c.start_position[1])), "Startposition ist begehbar")
+	var used_dialogs: Array = []
+	for f in loc.figuren:
+		var d: Variant = f.dialog
+		if d is Array:
+			for e in d:
+				used_dialogs.append(str(e.id))
+		else:
+			used_dialogs.append(str(d))
+	for t in loc.ausloeser:
+		var d: Variant = t.dialog
+		if d is Array:
+			for e in d:
+				used_dialogs.append(str(e.id))
+		else:
+			used_dialogs.append(str(d))
+	for id in used_dialogs:
+		check(Data.dialogues.has(id), "Dialog '%s' existiert" % id)
+	for id in Data.dialogues:
+		if id.begins_with("_"):
+			continue
+		var dlg: Dictionary = Data.dialogues[id]
+		check(dlg.has("start"), "Dialog '%s' hat einen Start" % id)
+		for node_id in dlg:
+			var node: Dictionary = dlg[node_id]
+			var opts: Array = node.get("optionen", [])
+			var targets: Array = []
+			if node.has("weiter"):
+				targets.append(node.weiter)
+			for o in opts:
+				if o.has("weiter"):
+					targets.append(o.weiter)
+				if o.has("kampf"):
+					check(FileAccess.file_exists("res://data/maps/%s.json" % o.kampf), "Kampf '%s' existiert" % o.kampf)
+			for tgt in targets:
+				check(dlg.has(tgt), "Dialog '%s': Knoten '%s' existiert" % [id, tgt])
+	for f in loc.figuren:
+		if not f.has("objekt"):
+			check(walk.call(int(f.pos[0]), int(f.pos[1])), "Figur '%s' steht auf begehbarem Feld" % f.id)
+	for m in ["hinterhalt", "wegelagerer"]:
+		var md := Data.load_json("res://data/maps/%s.json" % m)
+		check(md.has("sieg_flag"), "Kampf '%s' setzt ein Sieg-Flag" % m)
+		for e in md.einheiten:
+			var ch := str(md.karte[int(e.pos[1])])[int(e.pos[0])]
+			check(bool(Data.terrain(ch).get("begehbar", false)), "Kampf '%s': Startfeld %s begehbar" % [m, e.pos])
+			check(Data.unit_templates.has(e.vorlage), "Kampf '%s': Vorlage '%s' existiert" % [m, e.vorlage])

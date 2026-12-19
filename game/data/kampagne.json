@@ -1,0 +1,6 @@
+{
+  "_hinweis": "Startbedingungen für ein neues Spiel.",
+  "start_gruppe": ["seldanna", "speertraeger", "bogenschuetzin", "axtkaempfer"],
+  "start_ort": "berm_umland",
+  "start_position": [8, 22]
+}

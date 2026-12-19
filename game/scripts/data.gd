@@ -6,6 +6,9 @@ var rules: Dictionary = {}
 var weapons: Dictionary = {}
 var unit_templates: Dictionary = {}
 var abilities: Dictionary = {}
+var campaign: Dictionary = {}
+var dialogues: Dictionary = {}
+var _locations: Dictionary = {}
 
 
 func _init() -> void:
@@ -17,6 +20,18 @@ func reload() -> void:
 	weapons = load_json("res://data/weapons.json")
 	unit_templates = load_json("res://data/units.json")
 	abilities = load_json("res://data/abilities.json")
+	campaign = load_json("res://data/kampagne.json")
+	dialogues = load_json("res://data/dialoge.json")
+	_locations.clear()
+
+
+## Lädt die Daten eines Overworld-Orts aus data/orte/<id>.json.
+func location(id: String) -> Dictionary:
+	if id == "":
+		return {}
+	if not _locations.has(id):
+		_locations[id] = load_json("res://data/orte/%s.json" % id)
+	return _locations[id]
 
 
 func terrain(symbol: String) -> Dictionary:

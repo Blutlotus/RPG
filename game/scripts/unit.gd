@@ -17,6 +17,8 @@ var stats: Dictionary = {}
 var level := 1
 var exp_points := 0
 var growth: Dictionary = {}
+var roster_id := ""
+var show_status := true
 var armor := "leder"
 var weapon: Dictionary = {}
 var abilities: Array = []
@@ -57,6 +59,26 @@ func setup(id: int, tpl_id: String, tpl: Dictionary, team_name: String) -> void:
 	look = tpl.get("aussehen", {})
 
 
+## Übernimmt gespeicherte Werte (Stufe, EXP, LP, Werte) aus dem Spielstand.
+## Die Lebenspunkte sind danach wieder voll.
+func apply_saved(d: Dictionary) -> void:
+	roster_id = str(d.get("id", template_id))
+	level = int(d.get("stufe", level))
+	exp_points = int(d.get("exp", 0))
+	max_hp = int(d.get("lp", max_hp))
+	hp = max_hp
+	var werte: Dictionary = d.get("werte", {})
+	for k in werte:
+		stats[k] = int(werte[k])
+
+
+func to_saved() -> Dictionary:
+	var werte := {}
+	for k in STAT_KEYS:
+		werte[k] = stat(k)
+	return {"id": roster_id, "vorlage": template_id, "stufe": level, "exp": exp_points, "lp": max_hp, "werte": werte}
+
+
 func stat(key: String) -> int:
 	return int(stats.get(key, 0))
 
@@ -73,6 +95,8 @@ func _col(key: String, fallback: String) -> Color:
 
 func _draw() -> void:
 	var ring := Color("6fa8dc") if team == "spieler" else Color("d0453a")
+	if not show_status:
+		ring = Color("d0453a") if team == "gegner" else Color(0, 0, 0, 0)
 	var ring_w := 2.0
 	if active:
 		ring = ring.lerp(Color.WHITE, 0.25 + 0.25 * sin(_t * 5.0))
@@ -106,6 +130,8 @@ func _draw() -> void:
 		draw_circle(head + Vector2(3, 0), 1.4, _col("augen", "#ffffff"))
 	_draw_weapon()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not show_status:
+		return
 	# Lebensbalken
 	var top := -58.0 * s
 	var ratio := clampf(float(hp) / float(max_hp), 0.0, 1.0)

@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.4 · Stand 19.12.2026
+> **Status:** Entwurf · Version 0.5 · Stand 19.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -174,6 +174,14 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Fähigkeiten außerhalb des Kampfes (z. B. Schlösser knacken, Spuren lesen, Einschüchtern) ✅
 - 💡 Reisekarte zwischen Regionen (auf Basis der Weltkarte), dort finden Zufallsevents statt
 - 💡 Kampfbeginn: zuerst Wechsel in eine **eigene Kampfkarte**, später evtl. Kampf direkt auf der Overworld
+- **Stand im Prototyp** ✅ (Grundgerüst, Inhalte sind Platzhalter):
+  - Erstes Gebiet „Umland von Berm“: Stadtmauer und Tor, Straße Richtung Kortum, Fluss mit Brücke, Hof, Wald, Hügel.
+  - Steuerung: Klick (Wegfindung) oder WASD/Pfeiltasten; E/Leertaste spricht an; Esc öffnet das Menü. Die Gruppe folgt Seldanna.
+  - Gespräche mit Antwortmöglichkeiten; Antworten können **Merker** setzen (z. B. „Auftrag angenommen“) und Kämpfe starten.
+  - Betritt die Gruppe bestimmte Bereiche, startet ein Ereignis (Beispiel: Goblin-Hinterhalt an der Brücke, mit Möglichkeit zum Rückzug).
+  - Kampf → nach dem Sieg zurück in die Oberwelt; EXP, Stufen und Gefallene bleiben erhalten (Permadeath).
+  - Kleine Nebenaufgabe als Beispiel: Die Bäuerin bittet um Hilfe gegen Wegelagerer.
+  - Alle Gebiete, Figuren und Gespräche stehen in Datendateien (`game/data/orte/`, `game/data/dialoge.json`) und können ohne Programmierkenntnisse umgeschrieben werden. **Die jetzigen Texte sind Platzhalter** ❓ – Inhalt und Ton bestimmt der Autor.
 
 ### 7.2 Kampf ✅
 - Rundenbasiert auf einem **isometrischen Raster**, inspiriert von Fire Emblem und Final Fantasy Tactics
@@ -242,7 +250,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
   - Wiederkehrende Rivalen „erinnern“ sich an frühere Begegnungen.
 
 ### 7.12 Weitere Systeme 💡
-- **Speichern und Laden** (früh einbauen); mehrere Spielstände; 💡 Ironman-Modus
+- **Speichern und Laden** ✅ (im Prototyp): drei Speicherplätze plus ein automatischer Spielstand vor jedem Kampf; „Fortsetzen“ im Hauptmenü lädt den neuesten. Bei einer Niederlage kann der automatische Spielstand geladen werden. Im Browser liegen die Spielstände im Speicher des Browsers. 💡 Ironman-Modus
 - **Tag-/Nacht-Zyklus**: Seldanna ist Vampir. Was Sonnenlicht in Nymbrea bewirkt, hängt von den Vampirregeln ab (❓ siehe Abschnitt 12).
 - **Kodex/Lexikon** mit Lore-Einträgen zu Nymbrea
 - **Journal** und Kartenansicht
