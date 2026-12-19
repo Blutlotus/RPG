@@ -18,3 +18,6 @@ Weltkarte: `docs/karte_nymbrea.webp`.
 - Datengetrieben: Spielwerte (Waffen, Gegner, Items, Effektivitäten …) liegen in eigenen Daten-/Ressourcendateien, nicht im Code, damit der Inhaber sie selbst bearbeiten kann.
 - Texte für Mehrsprachigkeit (DE/EN) vorbereiten, also nicht fest im Code verdrahten.
 - Platzhaltergrafiken nur mit freier Lizenz; Herkunft und Lizenz in `assets/CREDITS.md` vermerken.
+
+## Git
+- Änderungen werden **direkt auf `main`** committet und gepusht, ohne Branches und Pull Requests (Wunsch des Inhabers).
