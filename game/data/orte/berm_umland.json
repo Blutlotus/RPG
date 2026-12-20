@@ -1,6 +1,6 @@
 {
   "name": "Umland von Berm",
-  "_hinweis": "Overworld-Ort. karte: ein Zeichen pro Feld (siehe gelaende). figuren: Personen und Objekte zum Ansprechen. ausloeser: Bereiche [x1, y1, x2, y2], die beim Betreten einen Dialog starten. Bedingungen: 'flag' = gesetzt, '!flag' = nicht gesetzt.",
+  "_hinweis": "Overworld-Ort. karte: ein Zeichen pro Feld (siehe gelaende). figuren: Personen und Objekte zum Ansprechen. ausloeser: Bereiche [x1, y1, x2, y2], die beim Betreten einen Dialog starten. Bedingungen: 'flag' = gesetzt, '!flag' = nicht gesetzt. ausloeser mit wechsel: Ausgang in ein anderes Gebiet (ort, pos).",
   "gelaende": {
     "_hinweis": "Begehbarkeit in der Overworld. Zeichen, die hier fehlen, gelten wie in rules.json.",
     "f": {
@@ -22,7 +22,7 @@
     },
     "G": {
       "name": "Stadttor von Berm",
-      "begehbar": false
+      "begehbar": true
     },
     "H": {
       "name": "Bauernhaus",
@@ -61,22 +61,9 @@
   ],
   "figuren": [
     {
-      "id": "stadttor",
-      "name": "Stadttor von Berm",
-      "objekt": "tor",
-      "pos": [
-        5,
-        22
-      ],
-      "dialog": "stadttor"
-    },
-    {
       "id": "torwache",
       "name": "Torwache",
-      "pos": [
-        6,
-        21
-      ],
+      "pos": [6, 21],
       "dialog": "torwache",
       "aussehen": {
         "koerper": "#5a5f66",
@@ -89,10 +76,7 @@
     {
       "id": "baeuerin",
       "name": "Bäuerin",
-      "pos": [
-        15,
-        18
-      ],
+      "pos": [15, 18],
       "dialog": [
         {
           "wenn": "wegelagerer_besiegt",
@@ -116,10 +100,7 @@
     {
       "id": "haendler",
       "name": "Fahrender Händler",
-      "pos": [
-        14,
-        13
-      ],
+      "pos": [14, 13],
       "dialog": "haendler",
       "aussehen": {
         "koerper": "#3d4a5a",
@@ -132,19 +113,13 @@
       "id": "wegweiser",
       "name": "Wegweiser",
       "objekt": "schild",
-      "pos": [
-        12,
-        15
-      ],
+      "pos": [12, 15],
       "dialog": "wegweiser"
     },
     {
       "id": "wegelagerer_anfuehrer",
       "name": "Wegelagerer",
-      "pos": [
-        6,
-        7
-      ],
+      "pos": [6, 7],
       "dialog": "wegelagerer",
       "versteckt_wenn": "wegelagerer_besiegt",
       "feind": true,
@@ -159,10 +134,7 @@
     {
       "id": "wegelagerer_2",
       "name": "Wegelagerer",
-      "pos": [
-        5,
-        8
-      ],
+      "pos": [5, 8],
       "dialog": "wegelagerer",
       "versteckt_wenn": "wegelagerer_besiegt",
       "feind": true,
@@ -177,10 +149,7 @@
     {
       "id": "wegelagerer_3",
       "name": "Wegelagerer",
-      "pos": [
-        7,
-        8
-      ],
+      "pos": [7, 8],
       "dialog": "wegelagerer",
       "versteckt_wenn": "wegelagerer_besiegt",
       "feind": true,
@@ -194,24 +163,22 @@
   ],
   "ausloeser": [
     {
+      "id": "nach_berm",
+      "bereich": [5, 22, 5, 22],
+      "wechsel": {
+        "ort": "berm",
+        "pos": [24, 4]
+      }
+    },
+    {
       "id": "hinterhalt",
-      "bereich": [
-        19,
-        5,
-        23,
-        10
-      ],
+      "bereich": [19, 5, 23, 10],
       "dialog": "hinterhalt",
       "bedingung": "!goblins_besiegt"
     },
     {
       "id": "nach_kortum",
-      "bereich": [
-        25,
-        1,
-        29,
-        3
-      ],
+      "bereich": [25, 1, 29, 3],
       "dialog": [
         {
           "wenn": "goblins_besiegt",

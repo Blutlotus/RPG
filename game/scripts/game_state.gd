@@ -72,6 +72,14 @@ func start_battle(battle_id: String) -> void:
 	get_tree().change_scene_to_file("res://scenes/battle.tscn")
 
 
+## Wechselt in ein anderes Overworld-Gebiet (z. B. durch ein Stadttor).
+func change_location(place: String, at: Vector2) -> void:
+	location = place
+	position = at
+	save_game("auto")
+	get_tree().change_scene_to_file("res://scenes/overworld.tscn")
+
+
 func return_to_overworld() -> void:
 	pending_battle = ""
 	get_tree().change_scene_to_file("res://scenes/overworld.tscn")

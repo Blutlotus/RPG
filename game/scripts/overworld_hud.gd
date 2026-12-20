@@ -19,6 +19,8 @@ var dialog_options: VBoxContainer
 var toast: Label
 var menu_layer: Control
 var dialog_open := false
+var area_map: Control
+var map_layer: Control
 
 
 func _ready() -> void:
@@ -35,7 +37,7 @@ func _ready() -> void:
 	pp.add_child(pv)
 	place_label = UiKit.label("", 18, UiKit.C_GOLD)
 	pv.add_child(place_label)
-	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · Esc: Menü", 12, UiKit.C_DIM))
+	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · M: Karte · Esc: Menü", 12, UiKit.C_DIM))
 
 	var mb := UiKit.button("Menü", 110)
 	mb.anchor_left = 1.0
@@ -46,6 +48,15 @@ func _ready() -> void:
 	mb.offset_bottom = 46
 	mb.pressed.connect(open_menu)
 	root.add_child(mb)
+	var kb := UiKit.button("Karte", 110)
+	kb.anchor_left = 1.0
+	kb.anchor_right = 1.0
+	kb.offset_left = -240
+	kb.offset_right = -130
+	kb.offset_top = 10
+	kb.offset_bottom = 46
+	kb.pressed.connect(toggle_map)
+	root.add_child(kb)
 
 	prompt_panel = UiKit.panel(UiKit.C_GOLD)
 	prompt_panel.anchor_left = 0.5
@@ -93,6 +104,41 @@ func _ready() -> void:
 	toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	toast.add_theme_constant_override("outline_size", 5)
 	root.add_child(toast)
+
+
+## Übersichtskarte des Gebiets (wird von der Overworld erzeugt).
+func set_area_map(m: Control) -> void:
+	area_map = m
+	map_layer = UiKit.dimmer()
+	map_layer.visible = false
+	root.add_child(map_layer)
+	var pc := UiKit.panel(UiKit.C_GOLD)
+	var center := UiKit.centered(pc)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_layer.add_child(center)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	pc.add_child(v)
+	v.add_child(UiKit.label("Karte", 20, UiKit.C_GOLD))
+	v.add_child(m)
+	var hint := UiKit.label("M, Esc oder Klick: schließen", 12, UiKit.C_DIM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(hint)
+	map_layer.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			toggle_map())
+
+
+func toggle_map() -> void:
+	if map_layer == null or dialog_open or menu_is_open():
+		return
+	map_layer.visible = not map_layer.visible
+	if map_layer.visible:
+		area_map.queue_redraw()
+
+
+func map_is_open() -> bool:
+	return map_layer != null and map_layer.visible
 
 
 func set_place(name: String) -> void:

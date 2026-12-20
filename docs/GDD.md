@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.5 · Stand 19.12.2026
+> **Status:** Entwurf · Version 0.6 · Stand 20.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -79,6 +79,13 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 - **Herrscherin:** Gräfin Ophelia Windhold
 - **Seldannas Ziel:** die Baronie um **Kortum**, die sie als ihr rechtmäßiges Erbe betrachtet
 
+**Die Stadt Berm** ✅
+- Große, **reiche Handelsstadt** mit einer **Festung im Zentrum** (Sitz der Gräfin).
+- Im **Südosten** fließt ein **Fluss** an der Stadt vorbei; dort liegt der **Flusshafen**.
+- Wichtigste Teile: **Schmiede, Taverne, Händlerviertel, Hafenviertel, Festung, Kräutergärten, mehrere kleine Tempel** für verschiedene Glauben, **Kasernen und Wachhäuser**.
+- Im Prototyp umgesetzt (Anordnung ist ein Vorschlag 💡): Stadttor im Nordosten (Richtung Umland und Kortum), dahinter Marktplatz und Händlerviertel mit Schmiede, Taverne, Tuchhändler, Juwelier und Gewürzhändler; Kaserne mit Übungsplatz und zwei Wachhäuser; Festung mit Bergfried in der Mitte; Tempelviertel im Westen; Wohnviertel und Kräutergärten im Süden; Hafenviertel mit Lagerhaus, Hafenmeisterei und Kai am Fluss im Südosten.
+- ❓ Haben Taverne, Schmiede usw. eigene Namen? Gibt es bekannte Persönlichkeiten in Berm (außer der Gräfin), die auftreten sollen?
+
 ❓ **Offene Fragen zur Geografie:**
 - Zu welchem Reich gehört Jolore? Ebenfalls zu Dorun, unter demselben König wie im Buch?
 - Welche weiteren Baronien oder Lehen gehören zu Jolore?
@@ -104,8 +111,16 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 ### 4.4 Gesellschaft und Alltag ❓
 - Adelsränge (König → Graf → Baron …?)
 - Währung
-- Religion und Götter
+- Religion und Götter: siehe 4.5
 - Technologiestand (Armbrüste? Schießpulver?)
+
+### 4.5 Götter und Glauben
+- **Redagros**, Gott der Bürde ✅
+- **Lynera**, Göttin der Magie ✅
+- **Berinte**, Göttin der Vernunft ✅
+- In Berm hat jeder der drei einen kleinen Tempel ✅
+- ❓ Gibt es weitere Götter? Wie stehen die Glaubensrichtungen zueinander, und wie zu Vampiren und Dämonen?
+- 💡 Spielidee: Priester (vor allem der Lynera) könnten Seldannas wahre Natur erahnen und auf den Verdacht-Wert (5.2) einwirken.
 
 ---
 
@@ -154,7 +169,7 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor sie die gefestigte, geliebte Baronin aus dem Steckbrief ist.
 
 ### 6.2 Grobstruktur 💡 (nur Vorschlag, bitte frei verwerfen)
-- **Ausgangslage ✅:** Seldanna lebt unerkannt als Söldnerin in der Grafschaft Jolore (Berm). Sie hält sich für die rechtmäßige Erbin der Baronie Kortum.
+- **Ausgangslage ✅:** Seldanna lebt unerkannt als Söldnerin in der Grafschaft Jolore. Sie ist **gerade erst nach Berm gekommen**, aus ihrer „Heimat“, einem **Dorf in der Nähe** (❓ Name und Lage des Dorfes? Lebte sie dort offen oder versteckt?). Sie hält sich für die rechtmäßige Erbin der Baronie Kortum.
 - **Prolog 💡:** ein Söldnerauftrag in oder um Berm, der sie auf eine Spur zu Kortum bringt. Ein Ereignis zwingt sie zum Handeln (❓ welches?).
 - **Akt 1, Fuß fassen 💡:** Aufbau der eigenen Söldnerkompanie, erste Gefährten, Aufträge für Gräfin Ophelia Windhold, um sich Ansehen zu verdienen
 - **Akt 2, Macht ausbauen 💡:** Anspruch auf Kortum (erkämpft, verliehen oder beides), Kortum als Sitz und Burg zum Ausbauen; Ruf bei Fraktionen, Bündnisse, Rivalen in der Nachbarschaft; Goblins und Kultisten tauchen vermehrt auf (Echo des Buches)
@@ -176,6 +191,11 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - 💡 Kampfbeginn: zuerst Wechsel in eine **eigene Kampfkarte**, später evtl. Kampf direkt auf der Overworld
 - **Stand im Prototyp** ✅ (Grundgerüst, Inhalte sind Platzhalter):
   - Erstes Gebiet „Umland von Berm“: Stadtmauer und Tor, Straße Richtung Kortum, Fluss mit Brücke, Hof, Wald, Hügel.
+  - **Stadt Berm** als eigenes, begehbares Gebiet (siehe 4.1a): durch das Stadttor erreichbar, Stadtviertel werden beim Betreten angezeigt.
+  - **Gebäude sind begehbar:** Beim Hineingehen verschwindet das Dach und die vorderen Wände werden niedrig, sodass man den Innenraum mit Möbeln und Personen sieht. Steht Seldanna hinter einem Gebäude, wird es durchscheinend. Manche Wohnhäuser sind verschlossen.
+  - **Stadtleben:** Bewohner laufen umher (Wachen auf Streife, Bürger, Hafenarbeiter, Kinder, Gärtner), Händler stehen an ihren Ständen. Viele sagen kurze Sätze in Sprechblasen; wichtige Personen haben ganze Gespräche (Wirt, Schmied, Hauptmann, Priester, Kräuterfrau, Hafenmeister, Juwelier, Festungswache).
+  - **Karte** (Taste M): Übersicht über das Gebiet mit Gebäuden, Vierteln, Ausgängen, wichtigen Personen und Seldannas Position.
+  - 💡 Später: Tag und Nacht mit Tagesablauf der Bewohner (abhängig von den Vampirregeln), Händler mit echtem Handel, Aufträge von Stadtbewohnern.
   - Steuerung: Klick (Wegfindung) oder WASD/Pfeiltasten; E/Leertaste spricht an; Esc öffnet das Menü. Die Gruppe folgt Seldanna.
   - Gespräche mit Antwortmöglichkeiten; Antworten können **Merker** setzen (z. B. „Auftrag angenommen“) und Kämpfe starten.
   - Betritt die Gruppe bestimmte Bereiche, startet ein Ereignis (Beispiel: Goblin-Hinterhalt an der Brücke, mit Möglichkeit zum Rückzug).
@@ -297,6 +317,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 **Beantwortet ✅**
 - Seldanna ist ein Vampir, unentdeckt unter den Menschen, einst adlige Tochter, heute Söldnerin.
 - Berm ist die Hauptstadt der Grafschaft Jolore unter Gräfin Ophelia Windhold; Kortum wird Seldannas Sitz.
+- Berm: reiche Handelsstadt, Festung im Zentrum, Fluss mit Hafen im Südosten; Götter Redagros, Lynera, Berinte; Seldanna ist gerade erst aus ihrem Heimatdorf nach Berm gekommen.
 
 **Wichtig für die nächsten Schritte**
 1. **Vampirregeln in Nymbrea:** Was bewirkt Sonnenlicht? Wie oft müssen Vampire trinken? Was bewirkt der Biss (Bindung wie bei Natalie und Norn)? Wie entsteht ein Vampir?

@@ -1,11 +1,22 @@
 extends Node2D
 ## Frei begehbare Overworld. Seldanna läuft per Klick (mit Wegfindung) oder
 ## mit WASD/Pfeiltasten, die Gefährten folgen ihr. Figuren lassen sich ansprechen,
-## Auslöser-Bereiche starten Dialoge, Dialoge können Kämpfe starten.
+## Auslöser-Bereiche starten Dialoge oder führen in ein anderes Gebiet, Dialoge
+## können Kämpfe starten. Gebäude sind begehbar, Stadtbewohner laufen umher.
 
 const MapView := preload("res://scripts/map_view.gd")
 const Prop := preload("res://scripts/prop.gd")
 const OwHud := preload("res://scripts/overworld_hud.gd")
+const Building := preload("res://scripts/building.gd")
+const AreaMap := preload("res://scripts/area_map.gd")
+
+## Deko, auf der man stehen kann
+const WALKABLE_DEKO := ["teppich"]
+const FLOOR := {"name": "Boden", "begehbar": true}
+## Farben für Stadtbewohner ohne eigenes Aussehen
+const PALETTE_BODY := ["#5a4a3a", "#3d4a5a", "#6b3a2a", "#4a5a3a", "#5a3a4a", "#6a6050", "#3a3a40", "#7a6a4a"]
+const PALETTE_SKIN := ["#e2c2a2", "#d6b394", "#c9a184", "#a87a5a", "#e8cdb4"]
+const PALETTE_HAIR := ["#2b1d14", "#5a3a1e", "#8a5a2b", "#c8b89a", "#1a1412", "#6a4a2a", "#9a9088"]
 
 const TW := 80.0
 const TH := 40.0
@@ -31,6 +42,15 @@ var solid := {}
 var inside := {}
 var last_outside := Vector2.ZERO
 var astar := AStarGrid2D.new()
+var buildings: Array = []
+var floor_over := {}
+var district := ""
+var ghost: Unit
+var rng := RandomNumberGenerator.new()
+var bark_t := 4.0
+var leaving := false
+var walk_phase := 0.0
+var area_map: Control
 
 var map_view: Node2D
 var entities: Node2D
@@ -49,6 +69,16 @@ func _ready() -> void:
 	tiles = loc.get("karte", [])
 	height = tiles.size()
 	width = str(tiles[0]).length()
+	rng.randomize()
+	for g in loc.get("gebaeude", []):
+		var r: Array = g.bereich
+		for y in range(int(r[1]), int(r[3]) + 1):
+			for x in range(int(r[0]), int(r[2]) + 1):
+				floor_over[Vector2i(x, y)] = str(g.get("boden", "i"))
+	if loc.has("stimmung"):
+		var cm := CanvasModulate.new()
+		cm.color = Color(str(loc.stimmung))
+		add_child(cm)
 	map_view = MapView.new()
 	map_view.battle = self
 	add_child(map_view)
@@ -56,6 +86,8 @@ func _ready() -> void:
 	entities.y_sort_enabled = true
 	add_child(entities)
 	_spawn_props()
+	_spawn_buildings()
+	_spawn_deko()
 	_spawn_figures()
 	_spawn_party()
 	_setup_astar()
@@ -67,6 +99,9 @@ func _ready() -> void:
 	add_child(hud)
 	hud.set_place(str(loc.get("name", "")))
 	hud.option_chosen.connect(_on_option)
+	area_map = AreaMap.new()
+	area_map.ow = self
+	hud.set_area_map(area_map)
 	pos = Game.position
 	if not can_stand(pos):
 		pos = _nearest_free(Vector2i(roundi(pos.x), roundi(pos.y)))
@@ -76,6 +111,7 @@ func _ready() -> void:
 	_place_party(true)
 	camera.position = player.position
 	camera.reset_smoothing()
+	_check_district(true)
 
 
 # ---------------------------------------------------------------- Karte
@@ -85,6 +121,8 @@ func in_bounds(c: Vector2i) -> bool:
 
 
 func tile_char(c: Vector2i) -> String:
+	if floor_over.has(c):
+		return floor_over[c]
 	return str(tiles[c.y])[c.x]
 
 
@@ -93,6 +131,8 @@ func terrain(c: Vector2i) -> Dictionary:
 	var over: Dictionary = loc.get("gelaende", {})
 	if over.has(ch):
 		return over[ch]
+	if floor_over.has(c):
+		return FLOOR
 	return Data.terrain(ch)
 
 
@@ -143,7 +183,9 @@ func _nearest_free(c: Vector2i) -> Vector2:
 
 
 func _spawn_props() -> void:
-	var kinds := {"f": "tree", "r": "rock", "B": "wall", "G": "gate", "H": "house"}
+	var kinds := {"f": "tree", "r": "rock", "B": "wall", "H": "house", "t": "baum", "T": "turm", "F": "festungsmauer"}
+	if not loc.get("tor_offen", false):
+		kinds["G"] = "gate"
 	for y in height:
 		for x in width:
 			var c := Vector2i(x, y)
@@ -158,9 +200,44 @@ func _spawn_props() -> void:
 				entities.add_child(p)
 
 
+func _spawn_buildings() -> void:
+	for g in loc.get("gebaeude", []):
+		var b := Building.new()
+		entities.add_child(b)
+		b.setup(g, entities)
+		for c in b.solid_cells():
+			solid[c] = true
+		buildings.append(b)
+		for m in g.get("moebel", []):
+			_add_deko(m)
+
+
+func _spawn_deko() -> void:
+	for d in loc.get("deko", []):
+		_add_deko(d)
+
+
+func _add_deko(d: Dictionary) -> void:
+	var c := Vector2i(int(d.pos[0]), int(d.pos[1]))
+	var p := Prop.new()
+	p.kind = str(d.art)
+	p.variant = (c.x * 3 + c.y * 5) % 7
+	p.tile_w = TW
+	p.tile_h = TH
+	if d.has("farbe"):
+		p.color = Color(str(d.farbe))
+	var flat: bool = str(d.art) in WALKABLE_DEKO
+	p.position = cell_pos(c) - Vector2(0, TH * 0.45 if flat else 1.0)
+	entities.add_child(p)
+	if not flat and not d.get("begehbar", false):
+		solid[c] = true
+
+
 func _spawn_figures() -> void:
 	for f in loc.get("figuren", []):
 		if f.has("versteckt_wenn") and Game.check(str(f.versteckt_wenn)):
+			continue
+		if f.has("nur_wenn") and not Game.check(str(f.nur_wenn)):
 			continue
 		var c := Vector2i(int(f.pos[0]), int(f.pos[1]))
 		var node: Node2D
@@ -171,16 +248,40 @@ func _spawn_figures() -> void:
 				node = p
 		else:
 			var u := Unit.new()
-			var tpl := {"name": f.get("name", ""), "aussehen": f.get("aussehen", {}), "waffe": f.get("waffe", "")}
+			var look: Dictionary = f.get("aussehen", {})
+			if look.is_empty() or look.has("zufall"):
+				look = _random_look(str(f.id), look)
+			var tpl := {"name": f.get("name", ""), "aussehen": look, "waffe": f.get("waffe", "")}
 			u.setup(-1, str(f.id), tpl, "gegner" if f.get("feind", false) else "npc")
 			u.show_status = false
 			node = u
+		var moving: bool = f.has("wandern") or f.has("route")
 		if node != null:
 			node.position = cell_pos(c)
 			entities.add_child(node)
-		if not f.has("objekt") or str(f.objekt) == "schild":
+		if not moving and (not f.has("objekt") or str(f.objekt) == "schild"):
 			solid[c] = true
-		figures.append({"data": f, "cell": c})
+		var pause: Array = f.get("pause", [1.5, 5.0])
+		figures.append({"data": f, "cell": c, "p": Vector2(c), "node": node, "moving": moving,
+			"path": [], "wait": rng.randf_range(0.0, 2.0), "route_i": 0, "phase": rng.randf() * TAU,
+			"speed": float(f.get("tempo", 1.5)), "pause": pause, "bubble": null})
+
+
+## Zufälliges, aber für jede Figur gleichbleibendes Aussehen.
+func _random_look(id: String, extra: Dictionary) -> Dictionary:
+	var h := absi(id.hash())
+	var look := {
+		"koerper": PALETTE_BODY[h % PALETTE_BODY.size()],
+		"akzent": PALETTE_BODY[(h / 7) % PALETTE_BODY.size()],
+		"haut": PALETTE_SKIN[(h / 13) % PALETTE_SKIN.size()],
+		"haar": PALETTE_HAIR[(h / 17) % PALETTE_HAIR.size()],
+	}
+	if (h / 5) % 3 == 0:
+		look["rock"] = true
+	for k in extra:
+		if k != "zufall":
+			look[k] = extra[k]
+	return look
 
 
 func _spawn_party() -> void:
@@ -194,6 +295,14 @@ func _spawn_party() -> void:
 		entities.add_child(u)
 		if i == 0:
 			player = u
+			# durchscheinende Kopie, damit Seldanna hinter Mauern sichtbar bleibt
+			ghost = Unit.new()
+			ghost.setup(-1, tpl_id, Data.unit_templates.get(tpl_id, {}), "spieler")
+			ghost.show_status = false
+			ghost.ghost = true
+			ghost.modulate.a = 0.32
+			ghost.z_index = 2
+			add_child(ghost)
 		else:
 			followers.append(u)
 
@@ -212,8 +321,13 @@ func _setup_astar() -> void:
 # ---------------------------------------------------------------- Bewegung
 
 func _process(delta: float) -> void:
-	if hud.dialog_open or hud.menu_is_open():
+	_update_buildings(delta)
+	if leaving or hud.dialog_open or hud.menu_is_open() or hud.map_is_open():
+		player.lift = 0.0
+		ghost.lift = 0.0
 		return
+	_update_npcs(delta)
+	_update_barks(delta)
 	var input := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if Input.is_key_pressed(KEY_A):
 		input.x -= 1
@@ -250,6 +364,14 @@ func _process(delta: float) -> void:
 		Game.position = pos
 		_place_party(false)
 		_check_triggers()
+		_check_district(false)
+		walk_phase += delta * 10.0
+	else:
+		walk_phase = 0.0
+	player.lift = absf(sin(walk_phase)) * 2.5
+	ghost.lift = player.lift
+	for i in followers.size():
+		followers[i].lift = absf(sin(walk_phase + 1.3 * (i + 1))) * 2.5 if moved else 0.0
 	_update_prompt()
 
 
@@ -282,6 +404,8 @@ func _place_party(snap: bool) -> void:
 		if snap and not can_stand(target):
 			target = pos
 		followers[i].position = world_pos(target)
+	if ghost != null:
+		ghost.position = player.position
 	if camera != null:
 		camera.position = player.position
 
@@ -305,17 +429,27 @@ func _walk_to(target: Vector2i) -> bool:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if hud.menu_is_open():
+		if hud.map_is_open():
+			hud.toggle_map()
+		elif hud.menu_is_open():
 			hud.close_menu()
 		elif not hud.dialog_open:
 			hud.open_menu()
 		get_viewport().set_input_as_handled()
 		return
-	if hud.dialog_open or hud.menu_is_open():
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_M, KEY_TAB]:
+		if not hud.dialog_open and not hud.menu_is_open():
+			hud.toggle_map()
+		get_viewport().set_input_as_handled()
+		return
+	if hud.dialog_open or hud.menu_is_open() or hud.map_is_open() or leaving:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
 		var f := _nearest_figure()
-		if not f.is_empty():
+		var exit := _nearby_exit()
+		if not exit.is_empty() and (f.is_empty() or _exit_distance(exit) <= f.p.distance_to(pos) + 0.05):
+			_leave(exit)
+		elif not f.is_empty():
 			_interact(f)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var mp := map_pos(map_view.get_local_mouse_position())
@@ -325,7 +459,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if fig.is_empty():
 			fig = _figure_at(c + Vector2i(1, 1))
 		if not fig.is_empty():
-			if Vector2(fig.cell).distance_to(pos) <= INTERACT_RANGE:
+			if fig.p.distance_to(pos) <= INTERACT_RANGE:
 				_interact(fig)
 			else:
 				var best := _best_neighbor(fig.cell)
@@ -338,9 +472,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _figure_at(c: Vector2i) -> Dictionary:
 	for f in figures:
-		if f.cell == c:
+		if f.cell == c and _talkable(f):
 			return f
 	return {}
+
+
+func _talkable(f: Dictionary) -> bool:
+	return f.data.has("dialog") or f.data.has("spruch")
 
 
 func _best_neighbor(c: Vector2i) -> Vector2i:
@@ -358,7 +496,9 @@ func _nearest_figure() -> Dictionary:
 	var best := {}
 	var best_d := INTERACT_RANGE
 	for f in figures:
-		var d := Vector2(f.cell).distance_to(pos)
+		if not _talkable(f):
+			continue
+		var d: float = f.p.distance_to(pos)
 		if d <= best_d:
 			best_d = d
 			best = f
@@ -367,11 +507,37 @@ func _nearest_figure() -> Dictionary:
 
 func _update_prompt() -> void:
 	var f := _nearest_figure()
-	if f.is_empty():
+	var exit := _nearby_exit()
+	if not exit.is_empty() and (f.is_empty() or _exit_distance(exit) <= f.p.distance_to(pos) + 0.05):
+		hud.show_prompt("E / Klick aufs Tor: Weiter nach %s" % Data.location(str(exit.wechsel.ort)).get("name", ""))
+	elif f.is_empty():
 		hud.show_prompt("")
 	else:
-		var verb := "Ansehen" if f.data.has("objekt") else "Sprechen mit"
+		var verb := "Ansehen" if f.data.has("objekt") else ("Sprechen mit" if f.data.has("dialog") else "Ansprechen")
 		hud.show_prompt("E / Klick: %s %s" % [verb, f.data.get("name", "")])
+
+
+func _leave(t: Dictionary) -> void:
+	if leaving:
+		return
+	leaving = true
+	path.clear()
+	var w: Dictionary = t.wechsel
+	Game.change_location.call_deferred(str(w.ort), Vector2(float(w.pos[0]), float(w.pos[1])))
+
+
+func _nearby_exit() -> Dictionary:
+	for t in loc.get("ausloeser", []):
+		if t.has("wechsel") and _exit_distance(t) <= 1.6:
+			return t
+	return {}
+
+
+func _exit_distance(t: Dictionary) -> float:
+	var a: Array = t.bereich
+	var cx := clampf(pos.x, float(a[0]), float(a[2]))
+	var cy := clampf(pos.y, float(a[1]), float(a[3]))
+	return Vector2(cx, cy).distance_to(pos)
 
 
 # ---------------------------------------------------------------- Auslöser
@@ -392,6 +558,9 @@ func _check_triggers() -> void:
 		if now and not inside.get(t.id, false) and active:
 			inside[t.id] = true
 			path.clear()
+			if t.has("wechsel"):
+				_leave(t)
+				return
 			_start_dialog(t.get("dialog"))
 			return
 		inside[t.id] = now
@@ -403,7 +572,15 @@ func _check_triggers() -> void:
 
 func _interact(f: Dictionary) -> void:
 	path.clear()
-	_start_dialog(f.data.get("dialog"))
+	if f.p.distance_to(pos) > INTERACT_RANGE + 0.8:
+		return
+	if f.moving:
+		f.wait = maxf(f.wait, 4.0)
+	if f.data.has("dialog"):
+		_start_dialog(f.data.get("dialog"))
+	elif f.data.has("spruch"):
+		var lines: Array = f.data.spruch
+		_say(f, str(lines[rng.randi() % lines.size()]))
 
 
 ## dialog kann eine ID sein oder eine Liste [{"wenn": flag, "id": ...}, ...].
@@ -464,3 +641,145 @@ func _on_option(i: int) -> void:
 		_show_node(str(o.weiter))
 	else:
 		hud.hide_dialog()
+
+
+# ---------------------------------------------------------------- Stadtleben
+
+func _update_npcs(delta: float) -> void:
+	for f in figures:
+		if not f.moving or f.node == null:
+			continue
+		if f.wait > 0.0:
+			f.wait -= delta
+			f.node.lift = 0.0
+			continue
+		if f.path.is_empty():
+			_pick_target(f)
+			if f.path.is_empty():
+				f.wait = rng.randf_range(1.0, 3.0)
+				continue
+		var target: Vector2 = f.path[0]
+		if target.distance_to(pos) < 0.8:
+			f.wait = 0.5
+			continue
+		var to: Vector2 = target - f.p
+		var step: float = f.speed * delta
+		if to.length() <= step:
+			f.p = target
+			f.path.pop_front()
+			if f.path.is_empty():
+				f.wait = rng.randf_range(float(f.pause[0]), float(f.pause[1]))
+		else:
+			f.p += to.normalized() * step
+		f.cell = _cell_of(f.p)
+		f.phase += delta * 9.0
+		f.node.position = world_pos(f.p)
+		f.node.lift = absf(sin(f.phase)) * 2.2
+
+
+func _pick_target(f: Dictionary) -> void:
+	var target := Vector2i(-1, -1)
+	var d: Dictionary = f.data
+	if d.has("route"):
+		var route: Array = d.route
+		f.route_i = (int(f.route_i) + 1) % route.size()
+		target = Vector2i(int(route[f.route_i][0]), int(route[f.route_i][1]))
+	else:
+		var a: Array = d.wandern
+		for i in 12:
+			var c := Vector2i(rng.randi_range(int(a[0]), int(a[2])), rng.randi_range(int(a[1]), int(a[3])))
+			if passable(c) and c != f.cell:
+				target = c
+				break
+	if target == Vector2i(-1, -1) or not passable(target) or not passable(f.cell):
+		return
+	var ids := astar.get_id_path(f.cell, target)
+	f.path = []
+	for i in range(1, ids.size()):
+		f.path.append(Vector2(ids[i]))
+
+
+func _update_barks(delta: float) -> void:
+	bark_t -= delta
+	if bark_t > 0.0:
+		return
+	bark_t = rng.randf_range(4.0, 8.0)
+	var pool: Array = []
+	for f in figures:
+		if f.data.has("spruch") and not f.data.has("objekt") and f.p.distance_to(pos) < 8.0 and not is_instance_valid(f.bubble) \
+				and _building_of(f.cell) == _building_of(_cell_of(pos)):
+			pool.append(f)
+	if pool.is_empty():
+		return
+	var f: Dictionary = pool[rng.randi() % pool.size()]
+	var lines: Array = f.data.spruch
+	_say(f, str(lines[rng.randi() % lines.size()]))
+
+
+## Sprechblase über einer Figur.
+func _say(f: Dictionary, text: String) -> void:
+	if f.node == null:
+		return
+	if is_instance_valid(f.bubble):
+		f.bubble.queue_free()
+	var bubble := UiKit.panel(UiKit.C_GOLD)
+	bubble.z_index = 100
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lbl := UiKit.label(text, 13, UiKit.C_TEXT)
+	var w := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	if w > 240.0:
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.custom_minimum_size = Vector2(240, 0)
+	bubble.add_child(lbl)
+	f.node.add_child(bubble)
+	var place := func() -> void:
+		bubble.position = Vector2(-bubble.size.x / 2.0, -72.0 - bubble.size.y)
+	bubble.resized.connect(place)
+	place.call()
+	f.bubble = bubble
+	var tw := bubble.create_tween()
+	tw.tween_interval(3.0 + text.length() * 0.03)
+	tw.tween_property(bubble, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(bubble.queue_free)
+
+
+func _update_buildings(delta: float) -> void:
+	if buildings.is_empty() or player == null:
+		return
+	var c := _cell_of(pos)
+	var head := player.position + Vector2(0, -28)
+	for b in buildings:
+		var inside_b: bool = b.contains(c)
+		# verdeckt nur, wenn Seldanna nördlich/westlich davon steht (also dahinter)
+		var hidden: bool = not inside_b and pos.x < b.x2 + 0.5 and pos.y < b.y2 + 0.5 and b.covers(head)
+		b.update_view(inside_b, hidden, delta)
+
+
+func _check_district(first: bool) -> void:
+	var c := _cell_of(pos)
+	var name := ""
+	for z in loc.get("bezirke", []):
+		var a: Array = z.bereich
+		if c.x >= int(a[0]) and c.y >= int(a[1]) and c.x <= int(a[2]) and c.y <= int(a[3]):
+			name = str(z.name)
+			break
+	for b in buildings:
+		if b.is_interior(c) and b.def.has("name"):
+			name = str(b.def.name)
+			break
+	if name == district and not first:
+		return
+	district = name
+	var place := str(loc.get("name", ""))
+	hud.set_place(place + ("  ·  " + name if name != "" else ""))
+	if first:
+		hud.show_toast(place)
+	elif name != "":
+		hud.show_toast(name)
+
+
+func _building_of(c: Vector2i) -> int:
+	for i in buildings.size():
+		if buildings[i].contains(c):
+			return i
+	return -1

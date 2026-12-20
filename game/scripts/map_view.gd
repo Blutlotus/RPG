@@ -5,7 +5,9 @@ extends Node2D
 const TILE_COLORS := {
 	".": "4a5631", "p": "75634a", "f": "36462b", "h": "6a5f3e",
 	"b": "203d4e", "r": "4a4842", "w": "1d3a4b",
-	"c": "8a7a3a", "B": "4b4640", "G": "4b4640", "H": "4a5631",
+	"c": "8a7a3a", "B": "4b4640", "G": "5b5650", "H": "4a5631",
+	"s": "5b5650", "g": "3f3524", "k": "6b5238", "i": "5e4630", "j": "57524c",
+	"d": "5c4a36", "t": "4a5631", "T": "4b4640", "F": "4b4640",
 }
 const EARTH := Color("3a2e24")
 const EDGE_DEPTH := 18.0
@@ -65,6 +67,29 @@ func _draw() -> void:
 				"p":
 					draw_circle(top + Vector2(-6, 2), 1.5, Color("8a7658"))
 					draw_circle(top + Vector2(8, -3), 1.2, Color("8a7658"))
+				"s", "G":
+					var dc := base.darkened(0.18)
+					for o in [Vector2(-16, 0), Vector2(0, -8), Vector2(0, 8), Vector2(16, 0)]:
+						draw_polyline(_closed(_diamond(top + o * 0.9, 0.36)), dc, 1.0)
+				"j":
+					draw_line(top + Vector2(-hw * 0.5, -hh * 0.5), top + Vector2(hw * 0.5, hh * 0.5), base.darkened(0.2), 1.0)
+					draw_line(top + Vector2(hw * 0.5, -hh * 0.5), top + Vector2(-hw * 0.5, hh * 0.5), base.darkened(0.2), 1.0)
+				"k", "i":
+					for i in range(-3, 4):
+						var o := Vector2(i * 5.0, i * 2.5)
+						draw_line(top + o + Vector2(-12, 6), top + o + Vector2(12, -6), base.darkened(0.25), 1.0)
+				"g":
+					for i in range(-1, 2):
+						var o := Vector2(i * 13.0, i * 6.5)
+						draw_line(top + o + Vector2(-14, -7), top + o + Vector2(14, 7), Color("2f2618"), 2.0)
+						for j in range(-1, 2):
+							var q := top + o + Vector2(j * 9.0, j * 4.5) + Vector2(0, -3)
+							draw_circle(q, 3.0, Color("3d5a2a").lightened(n * 0.2))
+							if (x + y + i + j) % 3 == 0:
+								draw_circle(q + Vector2(0, -2), 1.5, [Color("9a6ac0"), Color("e0c050"), Color("e8e0d8")][(x * 3 + y + i) % 3])
+				"d":
+					draw_circle(top + Vector2(-9, 3), 1.2, base.darkened(0.3))
+					draw_circle(top + Vector2(7, -4), 1.0, base.darkened(0.3))
 				"c":
 					for i in range(-2, 3):
 						var o := Vector2(i * 7.0, i * 3.5)

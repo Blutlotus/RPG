@@ -1,102 +1,385 @@
 {
-  "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
-
-  "stadttor": {
-    "start": { "sprecher": "", "text": "Das Tor von Berm. Hinter den Mauern liegt die Hauptstadt der Grafschaft Jolore, der Sitz von Gräfin Ophelia Windhold.\n\n[color=#a89a8a](Die Stadt ist im Prototyp noch nicht betretbar.)[/color]" }
-  },
-
-  "torwache": {
-    "start": {
-      "sprecher": "Torwache",
-      "text": "Die Söldnerin mit dem roten Haar. Wieder unterwegs? Seid vorsichtig – auf dem Pfad nach Kortum sollen Goblins lauern.",
-      "optionen": [
-        { "text": "Goblins? Endlich etwas, das sich zu ziehen lohnt.", "weiter": "spott" },
-        { "text": "Was genau hast du gehört?", "weiter": "info" },
-        { "text": "Geh mir aus dem Weg.", "ende": true }
-      ]
+ "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
+ "torwache": {
+  "start": {
+   "sprecher": "Torwache",
+   "text": "Halt. Eine Söldnerin, nach den Klingen zu urteilen. Neu hier? Dann hört gut zu: Auf dem Pfad nach Kortum sollen Goblins lauern.",
+   "optionen": [
+    {
+     "text": "Goblins? Endlich etwas, das sich zu ziehen lohnt.",
+     "weiter": "spott"
     },
-    "spott": { "sprecher": "Torwache", "text": "Ihr lacht darüber. Die Händler, die es nicht zurückgeschafft haben, lachen nicht mehr." },
-    "info": { "sprecher": "Torwache", "text": "Hinter der Brücke, ein Stück weiter die Straße entlang Richtung Kortum. Sie kommen in der Dämmerung. Die Gräfin hat noch niemanden geschickt." }
-  },
-
-  "baeuerin": {
-    "start": {
-      "sprecher": "Bäuerin",
-      "text": "Ihr tragt Klingen – seid Ihr eine von den Söldnern? Bitte, hört mich an. Wegelagerer haben sich hinter dem Wald nördlich von hier verschanzt. Sie haben unsere Wintervorräte gestohlen.",
-      "optionen": [
-        { "text": "Und was springt für mich dabei heraus?", "weiter": "lohn" },
-        { "text": "Ich kümmere mich darum.", "weiter": "zusage" },
-        { "text": "Nicht mein Problem.", "ende": true }
-      ]
+    {
+     "text": "Was genau hast du gehört?",
+     "weiter": "info"
     },
-    "lohn": {
-      "sprecher": "Bäuerin",
-      "text": "Nicht viel. Aber die Leute hier vergessen nicht, wer ihnen geholfen hat.",
-      "optionen": [
-        { "text": "Ein guter Ruf ist auch eine Währung. Ich gehe.", "weiter": "zusage" },
-        { "text": "Das reicht mir nicht.", "ende": true }
-      ]
-    },
-    "zusage": {
-      "sprecher": "Bäuerin",
-      "text": "Den Göttern sei Dank! Geht vom Hof aus nach Norden, an den Bäumen vorbei – dort ist eine Lichtung.",
-      "optionen": [ { "text": "Ende", "ende": true, "setze": "auftrag_wegelagerer" } ]
+    {
+     "text": "Geh mir aus dem Weg.",
+     "ende": true
     }
+   ]
   },
-  "baeuerin_warten": {
-    "start": { "sprecher": "Bäuerin", "text": "Die Lichtung liegt nördlich hinter dem Wald. Bitte beeilt Euch." }
+  "spott": {
+   "sprecher": "Torwache",
+   "text": "Ihr lacht darüber. Die Händler, die es nicht zurückgeschafft haben, lachen nicht mehr."
   },
-  "baeuerin_dank": {
-    "start": { "sprecher": "Bäuerin", "text": "Ihr habt es wirklich getan. Wir werden den Winter überstehen. Wenn Ihr jemals etwas braucht, Herrin – auf diesem Hof habt Ihr Freunde." }
-  },
-
-  "haendler": {
-    "start": {
-      "sprecher": "Fahrender Händler",
-      "text": "Waren? Später, später. Solange auf dem Pfad nach Kortum Goblins lauern, packe ich meinen Wagen nicht aus.\n\n[color=#a89a8a](Handel kommt in einer späteren Version.)[/color]"
-    }
-  },
-
-  "wegweiser": {
-    "start": { "sprecher": "", "text": "Ein verwitterter Wegweiser.\n\n→ Kortum\n← Berm" }
-  },
-
-  "wegelagerer": {
-    "start": {
-      "sprecher": "Wegelagerer",
-      "text": "Na sieh einer an. Eine Frau allein im Wald, mit hübschem Haar und teuren Klingen. Leg die Waffen hin, dann lassen wir dich vielleicht laufen.",
-      "optionen": [
-        { "text": "Ihr habt etwas, das einem Hof gehört. Gebt es zurück – oder sterbt.", "weiter": "kampf", "bedingung": "auftrag_wegelagerer" },
-        { "text": "Mein Haar gefällt dir? Komm näher und sieh es dir genau an.", "weiter": "kampf" },
-        { "text": "(Rückzug)", "ende": true, "zurueck": true }
-      ]
-    },
-    "kampf": {
-      "sprecher": "Wegelagerer",
-      "text": "Große Worte. Jungs – holt sie euch!",
-      "optionen": [ { "text": "Zum Kampf!", "kampf": "wegelagerer" } ]
-    }
-  },
-
-  "hinterhalt": {
-    "start": {
-      "sprecher": "",
-      "text": "Ein Pfeil zischt an Seldannas Wange vorbei. Aus dem Unterholz brechen Goblins hervor – kreischend, mit rostigen Speeren. Auf einem Hügel steht ihr Häuptling und brüllt Befehle.",
-      "optionen": [
-        { "text": "Endlich. Zu den Waffen!", "kampf": "hinterhalt" },
-        { "text": "(Rückzug)", "ende": true, "zurueck": true }
-      ]
-    }
-  },
-
-  "kortum_gesperrt": {
-    "start": { "sprecher": "Seldanna", "text": "Die Goblins lauern irgendwo an diesem Pfad. Erst räume ich sie aus dem Weg – dann Kortum.", "optionen": [ { "text": "Ende", "ende": true, "zurueck": true } ] }
-  },
-  "kortum_frei": {
-    "start": {
-      "sprecher": "Seldanna",
-      "text": "Kortum. Dort, hinter den Hügeln. Was mir gehört, hole ich mir zurück.\n\n[color=#a89a8a](Hier endet der Prototyp. Danke fürs Spielen!)[/color]",
-      "optionen": [ { "text": "Ende", "ende": true, "zurueck": true } ]
-    }
+  "info": {
+   "sprecher": "Torwache",
+   "text": "Hinter der Brücke, ein Stück weiter die Straße entlang Richtung Kortum. Sie kommen in der Dämmerung. Die Gräfin hat noch niemanden geschickt."
   }
+ },
+ "baeuerin": {
+  "start": {
+   "sprecher": "Bäuerin",
+   "text": "Ihr tragt Klingen – seid Ihr eine von den Söldnern? Bitte, hört mich an. Wegelagerer haben sich hinter dem Wald nördlich von hier verschanzt. Sie haben unsere Wintervorräte gestohlen.",
+   "optionen": [
+    {
+     "text": "Und was springt für mich dabei heraus?",
+     "weiter": "lohn"
+    },
+    {
+     "text": "Ich kümmere mich darum.",
+     "weiter": "zusage"
+    },
+    {
+     "text": "Nicht mein Problem.",
+     "ende": true
+    }
+   ]
+  },
+  "lohn": {
+   "sprecher": "Bäuerin",
+   "text": "Nicht viel. Aber die Leute hier vergessen nicht, wer ihnen geholfen hat.",
+   "optionen": [
+    {
+     "text": "Ein guter Ruf ist auch eine Währung. Ich gehe.",
+     "weiter": "zusage"
+    },
+    {
+     "text": "Das reicht mir nicht.",
+     "ende": true
+    }
+   ]
+  },
+  "zusage": {
+   "sprecher": "Bäuerin",
+   "text": "Den Göttern sei Dank! Geht vom Hof aus nach Norden, an den Bäumen vorbei – dort ist eine Lichtung.",
+   "optionen": [
+    {
+     "text": "Ende",
+     "ende": true,
+     "setze": "auftrag_wegelagerer"
+    }
+   ]
+  }
+ },
+ "baeuerin_warten": {
+  "start": {
+   "sprecher": "Bäuerin",
+   "text": "Die Lichtung liegt nördlich hinter dem Wald. Bitte beeilt Euch."
+  }
+ },
+ "baeuerin_dank": {
+  "start": {
+   "sprecher": "Bäuerin",
+   "text": "Ihr habt es wirklich getan. Wir werden den Winter überstehen. Wenn Ihr jemals etwas braucht, Herrin – auf diesem Hof habt Ihr Freunde."
+  }
+ },
+ "haendler": {
+  "start": {
+   "sprecher": "Fahrender Händler",
+   "text": "Waren? Später, später. Solange auf dem Pfad nach Kortum Goblins lauern, packe ich meinen Wagen nicht aus.\n\n[color=#a89a8a](Handel kommt in einer späteren Version.)[/color]"
+  }
+ },
+ "wegweiser": {
+  "start": {
+   "sprecher": "",
+   "text": "Ein verwitterter Wegweiser.\n\n→ Kortum\n← Berm"
+  }
+ },
+ "wegelagerer": {
+  "start": {
+   "sprecher": "Wegelagerer",
+   "text": "Na sieh einer an. Eine Frau allein im Wald, mit hübschem Haar und teuren Klingen. Leg die Waffen hin, dann lassen wir dich vielleicht laufen.",
+   "optionen": [
+    {
+     "text": "Ihr habt etwas, das einem Hof gehört. Gebt es zurück – oder sterbt.",
+     "weiter": "kampf",
+     "bedingung": "auftrag_wegelagerer"
+    },
+    {
+     "text": "Mein Haar gefällt dir? Komm näher und sieh es dir genau an.",
+     "weiter": "kampf"
+    },
+    {
+     "text": "(Rückzug)",
+     "ende": true,
+     "zurueck": true
+    }
+   ]
+  },
+  "kampf": {
+   "sprecher": "Wegelagerer",
+   "text": "Große Worte. Jungs – holt sie euch!",
+   "optionen": [
+    {
+     "text": "Zum Kampf!",
+     "kampf": "wegelagerer"
+    }
+   ]
+  }
+ },
+ "hinterhalt": {
+  "start": {
+   "sprecher": "",
+   "text": "Ein Pfeil zischt an Seldannas Wange vorbei. Aus dem Unterholz brechen Goblins hervor – kreischend, mit rostigen Speeren. Auf einem Hügel steht ihr Häuptling und brüllt Befehle.",
+   "optionen": [
+    {
+     "text": "Endlich. Zu den Waffen!",
+     "kampf": "hinterhalt"
+    },
+    {
+     "text": "(Rückzug)",
+     "ende": true,
+     "zurueck": true
+    }
+   ]
+  }
+ },
+ "kortum_gesperrt": {
+  "start": {
+   "sprecher": "Seldanna",
+   "text": "Die Goblins lauern irgendwo an diesem Pfad. Erst räume ich sie aus dem Weg – dann Kortum.",
+   "optionen": [
+    {
+     "text": "Ende",
+     "ende": true,
+     "zurueck": true
+    }
+   ]
+  }
+ },
+ "kortum_frei": {
+  "start": {
+   "sprecher": "Seldanna",
+   "text": "Kortum. Dort, hinter den Hügeln. Was mir gehört, hole ich mir zurück.\n\n[color=#a89a8a](Hier endet der Prototyp. Danke fürs Spielen!)[/color]",
+   "optionen": [
+    {
+     "text": "Ende",
+     "ende": true,
+     "zurueck": true
+    }
+   ]
+  }
+ },
+ "wirt": {
+  "start": {
+   "sprecher": "Wirt",
+   "text": "Willkommen in der Taverne! Ein neues Gesicht – und was für eines. Was darf's sein?",
+   "optionen": [
+    {
+     "text": "Was gibt es Neues in Berm?",
+     "weiter": "geruechte"
+    },
+    {
+     "text": "Gibt es hier Arbeit für eine Söldnerin?",
+     "weiter": "arbeit"
+    },
+    {
+     "text": "Nichts. Ich sehe mich nur um.",
+     "ende": true
+    }
+   ]
+  },
+  "geruechte": {
+   "sprecher": "Wirt",
+   "text": "Händler verschwinden auf dem Pfad nach Kortum. Die einen sagen Goblins, die anderen sagen, die Gräfin lässt die Straße absichtlich verkommen. Ich sage: Hauptsache, die Leute trinken.",
+   "weiter": "start"
+  },
+  "arbeit": {
+   "sprecher": "Wirt",
+   "text": "Fragt beim Hauptmann in der Kaserne, gleich hinter dem Markt. Der sucht immer Leute, die mit einer Klinge umgehen können – und nicht zu viele Fragen stellen.",
+   "weiter": "start"
+  }
+ },
+ "schmied": {
+  "start": {
+   "sprecher": "Schmied",
+   "text": "Vorsicht, die Esse ist heiß. Doppelklingen, hm? Feine Arbeit. Aber die Schneiden haben schon bessere Tage gesehen.",
+   "optionen": [
+    {
+     "text": "Könnt Ihr sie schärfen?",
+     "weiter": "spaeter"
+    },
+    {
+     "text": "Meine Klingen gehen Euch nichts an.",
+     "ende": true
+    }
+   ]
+  },
+  "spaeter": {
+   "sprecher": "Schmied",
+   "text": "Kann ich. Kostet aber.\n\n[color=#a89a8a](Reparieren und Handeln kommen in einer späteren Version.)[/color]"
+  }
+ },
+ "juwelier": {
+  "start": {
+   "sprecher": "Juwelier",
+   "text": "Ah, eine Kennerin, das sehe ich an Eurem Blick. Rubine aus dem Süden, Silber aus den Bergen … Gefällt Euch etwas?",
+   "optionen": [
+    {
+     "text": "Der Rubinring dort. Was kostet er?",
+     "weiter": "preis"
+    },
+    {
+     "text": "Nur schauen.",
+     "ende": true
+    }
+   ]
+  },
+  "preis": {
+   "sprecher": "Juwelier",
+   "text": "Mehr, als eine Söldnerin bei sich trägt, fürchte ich. Kommt wieder, wenn Eure Börse schwerer ist.\n\n[color=#a89a8a](Handel kommt in einer späteren Version.)[/color]"
+  }
+ },
+ "hauptmann": {
+  "start": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Ihr seid die Neue, von der die Torwache erzählt hat. Rotes Haar, zwei Klingen. Sucht Ihr Arbeit?",
+   "optionen": [
+    {
+     "text": "Wenn sie gut bezahlt ist.",
+     "weiter": "auftrag"
+    },
+    {
+     "text": "Nur auf der Durchreise.",
+     "ende": true
+    }
+   ]
+  },
+  "auftrag": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Goblins überfallen Händler auf dem Pfad nach Kortum, hinter der Brücke. Meine Leute sind hier in der Stadt gebunden. Räumt den Pfad, dann reden wir über Bezahlung."
+  }
+ },
+ "hauptmann_dank": {
+  "start": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Der Pfad nach Kortum ist frei, höre ich. Saubere Arbeit. Berm hat Verwendung für Leute wie Euch."
+  }
+ },
+ "festungswache": {
+  "start": {
+   "sprecher": "Festungswache",
+   "text": "Halt. Der Bergfried der Gräfin. Ihre Hoheit empfängt heute niemanden.",
+   "optionen": [
+    {
+     "text": "Ich will nur einen Blick hineinwerfen.",
+     "weiter": "blick"
+    },
+    {
+     "text": "Schon gut.",
+     "ende": true
+    }
+   ]
+  },
+  "blick": {
+   "sprecher": "Festungswache",
+   "text": "Einen Blick. Und Finger weg von allem, was glänzt."
+  }
+ },
+ "priester_redagros": {
+  "start": {
+   "sprecher": "Priester des Redagros",
+   "text": "Willkommen im Haus des Redagros, des Gottes der Bürde. Jeder trägt eine Last, Fremde. Manche tragen schwerer als andere.",
+   "optionen": [
+    {
+     "text": "Und Eure Last?",
+     "weiter": "last"
+    },
+    {
+     "text": "Ich trage meine Last allein.",
+     "ende": true
+    }
+   ]
+  },
+  "last": {
+   "sprecher": "Priester des Redagros",
+   "text": "Die Sorgen dieser Stadt. Sie ist reich, und doch kommen jeden Tag mehr Menschen her, um zu beten."
+  }
+ },
+ "priesterin_lynera": {
+  "start": {
+   "sprecher": "Priesterin der Lynera",
+   "text": "Lynera, die Göttin der Magie, segne Euren Weg. Ihr … habt eine seltsame Ausstrahlung, wisst Ihr das?",
+   "optionen": [
+    {
+     "text": "Ihr müsst Euch irren.",
+     "weiter": "irren"
+    },
+    {
+     "text": "Lebt wohl.",
+     "ende": true
+    }
+   ]
+  },
+  "irren": {
+   "sprecher": "Priesterin der Lynera",
+   "text": "Vielleicht. Die Magie spricht nicht immer deutlich. Vergebt mir."
+  }
+ },
+ "priester_berinte": {
+  "start": {
+   "sprecher": "Priester der Berinte",
+   "text": "Willkommen im Tempel der Berinte, der Göttin der Vernunft. Hier wird nicht geschrien und nicht geklagt – nur nachgedacht."
+  }
+ },
+ "kraeuterfrau": {
+  "start": {
+   "sprecher": "Kräuterfrau",
+   "text": "Mmh? Ach, Besuch. Ich ziehe hier Heilkräuter für die halbe Stadt. Und ein paar Dinge, die man besser nicht isst.",
+   "optionen": [
+    {
+     "text": "Verkauft Ihr Heiltränke?",
+     "weiter": "traenke"
+    },
+    {
+     "text": "Was für Dinge?",
+     "weiter": "gift"
+    },
+    {
+     "text": "Ich gehe schon.",
+     "ende": true
+    }
+   ]
+  },
+  "traenke": {
+   "sprecher": "Kräuterfrau",
+   "text": "Bald. Die Ernte ist noch nicht durch.\n\n[color=#a89a8a](Gegenstände und Handel kommen in einer späteren Version.)[/color]"
+  },
+  "gift": {
+   "sprecher": "Kräuterfrau",
+   "text": "Eisenhut. Tollkirsche. Ein wenig davon heilt, zu viel davon … nun ja. Wie bei allem."
+  }
+ },
+ "hafenmeister": {
+  "start": {
+   "sprecher": "Hafenmeister",
+   "text": "Ihr steht mir im Licht. Was wollt Ihr? Ich habe drei Schiffe zu verzollen und nur zwei Hände.",
+   "optionen": [
+    {
+     "text": "Was wird hier gehandelt?",
+     "weiter": "handel"
+    },
+    {
+     "text": "Nichts. Macht weiter.",
+     "ende": true
+    }
+   ]
+  },
+  "handel": {
+   "sprecher": "Hafenmeister",
+   "text": "Getreide, Wolle, Salz, Wein. Alles, was den Fluss herunterkommt, geht durch Berm. Und alles, was durch Berm geht, zahlt Zoll an die Gräfin."
+  }
+ }
 }

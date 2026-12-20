@@ -19,6 +19,14 @@ var exp_points := 0
 var growth: Dictionary = {}
 var roster_id := ""
 var show_status := true
+## Nur Umriss ohne Schatten (durchscheinende Kopie über Mauern in der Overworld)
+var ghost := false
+## Anheben beim Laufen (kleines Wippen), in Pixeln
+var lift := 0.0:
+	set(value):
+		if absf(value - lift) > 0.05:
+			lift = value
+			queue_redraw()
 var armor := "leder"
 var weapon: Dictionary = {}
 var abilities: Array = []
@@ -102,11 +110,12 @@ func _draw() -> void:
 		ring = ring.lerp(Color.WHITE, 0.25 + 0.25 * sin(_t * 5.0))
 		ring_w = 4.0
 	# Schatten und Teamring als flache Ellipse
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 22.0, Color(0, 0, 0, 0.4))
-	draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 40, ring, ring_w, true)
+	if not ghost:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+		draw_circle(Vector2.ZERO, 22.0, Color(0, 0, 0, 0.4))
+		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 40, ring, ring_w, true)
 	var s := float(look.get("groesse", 1.0))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
+	draw_set_transform(Vector2(0, -lift), 0.0, Vector2(s, s))
 	var body := _col("koerper", "#3a3a40")
 	var accent := _col("akzent", "#7a1f2b")
 	var skin := _col("haut", "#e0c8b0")
@@ -115,6 +124,10 @@ func _draw() -> void:
 	draw_rect(Rect2(2, -12, 5, 12), body.darkened(0.4))
 	draw_colored_polygon(PackedVector2Array([Vector2(-11, -10), Vector2(11, -10), Vector2(8, -32), Vector2(-8, -32)]), body)
 	draw_colored_polygon(PackedVector2Array([Vector2(-8, -32), Vector2(-3, -32), Vector2(6, -10), Vector2(1, -10)]), accent)
+	if look.get("rock", false):
+		draw_colored_polygon(PackedVector2Array([Vector2(-10, -20), Vector2(10, -20), Vector2(13, -1), Vector2(-13, -1)]), body.darkened(0.1))
+	if look.has("schuerze"):
+		draw_colored_polygon(PackedVector2Array([Vector2(-6, -26), Vector2(6, -26), Vector2(8, -6), Vector2(-8, -6)]), _col("schuerze", "#d8cfc0"))
 	# Kopf
 	var head := Vector2(0, -40)
 	if look.has("haar"):
@@ -125,6 +138,13 @@ func _draw() -> void:
 	draw_circle(head, 8.0, skin)
 	if look.has("haar"):
 		draw_colored_polygon(PackedVector2Array([head + Vector2(-9, -1), head + Vector2(-6, -9), head + Vector2(0, -11), head + Vector2(6, -9), head + Vector2(9, -1), head + Vector2(2, -5), head + Vector2(-4, -4)]), _col("haar", "#000000"))
+	if look.has("hut"):
+		var hc := _col("hut", "#3a2a1c")
+		draw_rect(Rect2(head.x - 12, head.y - 8, 24, 3), hc)
+		draw_rect(Rect2(head.x - 7, head.y - 17, 14, 10), hc)
+	if look.has("kapuze"):
+		var kc := _col("kapuze", "#3a3a40")
+		draw_colored_polygon(PackedVector2Array([head + Vector2(-10, 6), head + Vector2(-10, -4), head + Vector2(0, -13), head + Vector2(10, -4), head + Vector2(10, 6), head + Vector2(7, 6), head + Vector2(6, -3), head + Vector2(0, -7), head + Vector2(-6, -3), head + Vector2(-7, 6)]), kc)
 	if look.has("augen"):
 		draw_circle(head + Vector2(-3, 0), 1.4, _col("augen", "#ffffff"))
 		draw_circle(head + Vector2(3, 0), 1.4, _col("augen", "#ffffff"))

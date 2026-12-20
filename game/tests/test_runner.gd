@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_progression()
 	_test_save_load()
 	_test_world_data()
+	_test_locations()
 	print("TESTS: %d Prüfungen, %d Fehler" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -228,6 +229,8 @@ func _test_world_data() -> void:
 	check(walk.call(int(c.start_position[0]), int(c.start_position[1])), "Startposition ist begehbar")
 	var used_dialogs: Array = []
 	for f in loc.figuren:
+		if not f.has("dialog"):
+			continue
 		var d: Variant = f.dialog
 		if d is Array:
 			for e in d:
@@ -235,6 +238,8 @@ func _test_world_data() -> void:
 		else:
 			used_dialogs.append(str(d))
 	for t in loc.ausloeser:
+		if not t.has("dialog"):
+			continue
 		var d: Variant = t.dialog
 		if d is Array:
 			for e in d:
@@ -271,3 +276,64 @@ func _test_world_data() -> void:
 			var ch := str(md.karte[int(e.pos[1])])[int(e.pos[0])]
 			check(bool(Data.terrain(ch).get("begehbar", false)), "Kampf '%s': Startfeld %s begehbar" % [m, e.pos])
 			check(Data.unit_templates.has(e.vorlage), "Kampf '%s': Vorlage '%s' existiert" % [m, e.vorlage])
+
+
+## Lädt jedes Overworld-Gebiet wirklich und prüft, ob alles erreichbar ist.
+func _test_locations() -> void:
+	var saved := Game.to_dict()
+	var scene: PackedScene = load("res://scenes/overworld.tscn")
+	var ids: Array = []
+	for f in DirAccess.get_files_at("res://data/orte"):
+		if f.ends_with(".json"):
+			ids.append(f.get_basename())
+	check(ids.size() >= 2, "Mindestens zwei Gebiete vorhanden")
+	for id in ids:
+		Game.new_game()
+		var loc := Data.location(id)
+		Game.location = id
+		var entry := Vector2.ZERO
+		for other in ids:
+			for t in Data.location(other).get("ausloeser", []):
+				if t.has("wechsel") and str(t.wechsel.ort) == id:
+					entry = Vector2(float(t.wechsel.pos[0]), float(t.wechsel.pos[1]))
+		if id == str(Data.campaign.start_ort):
+			var sp: Array = Data.campaign.start_position
+			entry = Vector2(float(sp[0]), float(sp[1]))
+		Game.position = entry
+		var ow: Node = scene.instantiate()
+		add_child(ow)
+		var start := Vector2i(entry)
+		check(ow.passable(start), "%s: Ankunftsfeld %s ist begehbar" % [id, start])
+		var reach := func(c: Vector2i) -> bool:
+			return c == start or not ow.astar.get_id_path(start, c).is_empty()
+		for f in ow.figures:
+			var d: Dictionary = f.data
+			if f.moving:
+				check(ow.passable(f.cell) and reach.call(f.cell), "%s: Figur '%s' steht erreichbar" % [id, d.id])
+				for wp in d.get("route", []):
+					var c := Vector2i(int(wp[0]), int(wp[1]))
+					check(ow.passable(c) and reach.call(c), "%s: Wegpunkt %s von '%s' erreichbar" % [id, c, d.id])
+			elif d.has("dialog") or d.has("spruch"):
+				var near := false
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						var n: Vector2i = f.cell + Vector2i(dx, dy)
+						if (dx != 0 or dy != 0) and ow.passable(n) and reach.call(n):
+							near = true
+				check(near, "%s: '%s' ist ansprechbar" % [id, d.id])
+			var dl: Variant = d.get("dialog", "")
+			for e in (dl if dl is Array else ([{"id": dl}] if str(dl) != "" else [])):
+				check(Data.dialogues.has(str(e.id)), "%s: Dialog '%s' existiert" % [id, e.id])
+		for b in ow.buildings:
+			for door in b.doors:
+				if b.doors[door]:
+					check(reach.call(door), "%s: Tür von '%s' erreichbar" % [id, b.def.id])
+			for m in b.def.get("moebel", []):
+				check(b.is_interior(Vector2i(int(m.pos[0]), int(m.pos[1]))), "%s: Möbel in '%s' steht innen" % [id, b.def.id])
+		for t in loc.get("ausloeser", []):
+			var a: Array = t.bereich
+			check(reach.call(Vector2i(int(a[0]), int(a[1]))), "%s: Auslöser '%s' erreichbar" % [id, t.id])
+			if t.has("wechsel"):
+				check(ids.has(str(t.wechsel.ort)), "%s: Ziel '%s' existiert" % [id, t.wechsel.ort])
+		ow.free()
+	Game.from_dict(saved)
