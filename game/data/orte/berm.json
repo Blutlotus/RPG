@@ -1,10 +1,23 @@
 {
   "name": "Berm",
-  "_hinweis": "Stadt Berm, Hauptstadt der Grafschaft Jolore. karte: ein Zeichen pro Feld. gebaeude: begehbare Häuser (bereich [x1, y1, x2, y2] inkl. Wände, tueren auf dem Rand, moebel innen). deko: Gegenstände draußen. figuren: wandern = Bereich, in dem sie umherlaufen; route = Wegpunkte; spruch = kurze Sätze in einer Sprechblase; dialog = Gespräch aus dialoge.json. bezirke: Stadtviertel (Name erscheint beim Betreten). ausloeser mit wechsel: Ausgang in ein anderes Gebiet.",
+  "_hinweis": "Stadt Berm, Hauptstadt der Grafschaft Jolore, mit Umland (eine gemeinsame Karte). karte: ein Zeichen pro Feld. gebaeude: begehbare Häuser (bereich [x1, y1, x2, y2] inkl. Wände, tueren auf dem Rand, moebel innen). deko: Gegenstände draußen. figuren: wandern = Bereich, in dem sie umherlaufen; route = Wegpunkte; spruch = kurze Sätze in einer Sprechblase; dialog = Gespräch aus dialoge.json. bezirke: Stadtviertel (Name erscheint beim Betreten; der erste passende gilt). ausloeser: Bereiche, die beim Betreten einen Dialog starten (bedingung: 'flag' oder '!flag'); mit wechsel: Ausgang in ein anderes Gebiet.",
   "stimmung": "#ece4dc",
   "tor_offen": true,
   "gelaende": {
-    "_hinweis": "Begehbarkeit in Berm. Zeichen, die hier fehlen, gelten wie in rules.json.",
+    "_hinweis": "Begehbarkeit in Berm und Umland. Zeichen, die hier fehlen, gelten wie in rules.json.",
+    "f": {
+      "name": "Dichter Wald",
+      "begehbar": false
+    },
+    "h": {
+      "name": "Hügel",
+      "begehbar": true,
+      "hoehe": 1
+    },
+    "c": {
+      "name": "Feld",
+      "begehbar": true
+    },
     "s": {
       "name": "Pflaster",
       "begehbar": true
@@ -55,13 +68,41 @@
     }
   },
   "karte": [
-    "t....t....t....t....t....t....t....t....t....t....twwwwwww.t",
-    ".t....t....t....t....t....t....t....t....t....t....wwwwwww..",
-    "..TBBBBBBBBBTBBBBBBBBBBTGTBBBBBBBBBBTBBBBBBBBBBT...wwwwwww..",
+    "fffffffffffffffffff.........pp.......ffffffffffffffwwwwwww.t",
+    "fffffffffffffffffff.........pp.......ffffffffffffffwwwwwww..",
+    "fffffffffffffffffff.f.......pp.......ffffffffffffffwwwwwww..",
+    "ffff........fffffff.........pp...f...ffffffffffffffwwwwwwwt.",
+    "ffff........fffffff.r.......pp.......ffffffffffffffwwwwwww..",
+    "ffff........fffffff..t......pp.......ffffffffffffffwwwwwww..",
+    "ffff........................pp.......ffffffffffffffwwwwwww.t",
+    "ffff........................pp.......ffffffffffffffwwwwwww..",
+    "ffff........fffffff...f.....pp..t.......fffffff....wwwwwww..",
+    "ffffffffffffffffrff........pp...........fffffff....wwwwwwwt.",
+    "fffffffffffffffffff.......pp......f.....fffffff....wwwwwww..",
+    "fffffffffffffffffff.......pp.......t...............wwwwwww..",
+    "..........................pp.................r...t.wwwwwww.t",
+    "wwwwwww.......wwwwwww.....ppwwwwwww.......wwwwwww..wwwwwww..",
+    "wwwwwwwwwwwwwwwwwwwwwwwwwwbbwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..",
+    ".......wwwwwww.......wwwwwbb.......wwwwwww.......wwwwwwwwwt.",
+    "..........................pp.......................wwwwwww..",
+    "..f...........t....f......pp...........cccccccc....wwwwwww..",
+    "....hhhhh...............ppp............cccccccc....wwwwwww.t",
+    "....hhhhh...f...........pp.............ccccccccf...wwwwwww..",
+    "....hhhhh.r.............pp.............cccccccc....wwwwwww..",
+    "....hhhhh...............pp...t.........cccccccc....wwwwwwwt.",
+    "....hhhhh.t.......t.....pp.............cccccccc....wwwwwww..",
+    "........................pp.............cccccccc....wwwwwww..",
+    "...........r............pp.....ccccccc.cccccccc.f..wwwwwww.t",
+    "...f....................pp.....ccccccc.cccccccc....wwwwwww..",
+    "...............f........pp.....ccccccc.............wwwwwww..",
+    ".t......t...........t...pp....f..........t.........wwwwwwwt.",
+    ".......................ppp.........................wwwwwww..",
+    ".......................ppp.........................wwwwwww..",
+    "..TBBBBBBBBBTBBBBBBBBBTGGGTBBBBBBBBBTBBBBBBBBBBT...wwwwwww..",
     "..B............sss.....sss.....sss.............B...wwwwwwwt.",
-    "..B...t........sss.....sss.....sss.............B...wwwwwww..",
+    "..B............sss.....sss.....sss.............B...wwwwwww..",
     "t.B............sss.....sss.....sss.............B...wwwwwww..",
-    ".tB.t..........sss.....sss.....sss.............B...wwwwwww.t",
+    ".tB............sss.....sss.....sss.............B...wwwwwww.t",
     "..B............sssssssssssssssssss.............B...wwwwwww..",
     "..B............sssssssssssssssssss.............B...wwwwwww..",
     "..B............sssssssssssssssssss.............B...wwwwwwwt.",
@@ -92,7 +133,7 @@
     "..B.......ssssssssssssssssssssssss.......ssskkkkkkkwwwwwww..",
     "t.B.......ssssssssssssssssssssssss.......ssskkkkkkkwwwwwww..",
     ".tB.......sssss.......ssss...............ssskkkkkkkwwwwwww.t",
-    "..B.......sssss..t....ssss.......t.......ssskkkkkkkkkkkwww..",
+    "..B.......sssss.......ssss.......t.......ssskkkkkkkkkkkwww..",
     "..B.......sssss.......ssss...............ssskkkkkkkkkkkwww..",
     "..B.......sssss.......ssss...............ssskkkkkkkwwwwwwwt.",
     "t.B.......sssss.t.....ssss........t......ssskkkkkkkwwwwwww..",
@@ -116,9 +157,9 @@
     {
       "id": "schmiede",
       "name": "Schmiede",
-      "bereich": [9, 3, 14, 7],
+      "bereich": [9, 31, 14, 35],
       "tueren": [
-        [14, 5]
+        [14, 33]
       ],
       "wand": "#6b645a",
       "dach": "#3a3632",
@@ -127,32 +168,32 @@
       "moebel": [
         {
           "art": "esse",
-          "pos": [10, 4]
+          "pos": [10, 32]
         },
         {
           "art": "amboss",
-          "pos": [11, 4]
+          "pos": [11, 32]
         },
         {
           "art": "fass",
-          "pos": [13, 4]
+          "pos": [13, 32]
         },
         {
           "art": "waffenstaender",
-          "pos": [10, 6]
+          "pos": [10, 34]
         },
         {
           "art": "kisten",
-          "pos": [13, 6]
+          "pos": [13, 34]
         }
       ]
     },
     {
       "id": "tuchhaus",
       "name": "Tuchhändler",
-      "bereich": [18, 3, 21, 6],
+      "bereich": [18, 31, 21, 34],
       "tueren": [
-        [20, 6]
+        [20, 34]
       ],
       "wand": "#9a8466",
       "dach": "#6e2f22",
@@ -160,16 +201,16 @@
       "moebel": [
         {
           "art": "regal",
-          "pos": [19, 4],
+          "pos": [19, 32],
           "farbe": "#7a3a5a"
         },
         {
           "art": "theke",
-          "pos": [20, 4]
+          "pos": [20, 32]
         },
         {
           "art": "regal",
-          "pos": [19, 5],
+          "pos": [19, 33],
           "farbe": "#3a5a7a"
         }
       ]
@@ -177,9 +218,9 @@
     {
       "id": "wachhaus_tor",
       "name": "Wachhaus",
-      "bereich": [27, 3, 30, 6],
+      "bereich": [27, 31, 30, 34],
       "tueren": [
-        [30, 5]
+        [30, 33]
       ],
       "wand": "#7a746a",
       "innenwand": "#625c54",
@@ -188,15 +229,15 @@
       "moebel": [
         {
           "art": "tisch",
-          "pos": [28, 4]
+          "pos": [28, 32]
         },
         {
           "art": "waffenstaender",
-          "pos": [29, 4]
+          "pos": [29, 32]
         },
         {
           "art": "bett",
-          "pos": [28, 5],
+          "pos": [28, 33],
           "farbe": "#5a4a3a"
         }
       ]
@@ -204,9 +245,9 @@
     {
       "id": "kaserne",
       "name": "Kaserne",
-      "bereich": [35, 3, 43, 9],
+      "bereich": [35, 31, 43, 37],
       "tueren": [
-        [39, 9]
+        [39, 37]
       ],
       "hoehe": 66,
       "schornstein": true,
@@ -217,62 +258,62 @@
       "moebel": [
         {
           "art": "bett",
-          "pos": [36, 4],
+          "pos": [36, 32],
           "farbe": "#5a4a3a"
         },
         {
           "art": "bett",
-          "pos": [37, 4],
+          "pos": [37, 32],
           "farbe": "#5a4a3a"
         },
         {
           "art": "bett",
-          "pos": [38, 4],
+          "pos": [38, 32],
           "farbe": "#5a4a3a"
         },
         {
           "art": "bett",
-          "pos": [40, 4],
+          "pos": [40, 32],
           "farbe": "#5a4a3a"
         },
         {
           "art": "bett",
-          "pos": [41, 4],
+          "pos": [41, 32],
           "farbe": "#5a4a3a"
         },
         {
           "art": "bett",
-          "pos": [42, 4],
+          "pos": [42, 32],
           "farbe": "#5a4a3a"
         },
         {
           "art": "tisch",
-          "pos": [37, 6]
+          "pos": [37, 34]
         },
         {
           "art": "tisch",
-          "pos": [41, 6]
+          "pos": [41, 34]
         },
         {
           "art": "waffenstaender",
-          "pos": [36, 8]
+          "pos": [36, 36]
         },
         {
           "art": "kisten",
-          "pos": [42, 8]
+          "pos": [42, 36]
         },
         {
           "art": "kamin",
-          "pos": [39, 4]
+          "pos": [39, 32]
         }
       ]
     },
     {
       "id": "taverne",
       "name": "Taverne",
-      "bereich": [8, 9, 14, 15],
+      "bereich": [8, 37, 14, 43],
       "tueren": [
-        [14, 12]
+        [14, 40]
       ],
       "hoehe": 78,
       "schornstein": true,
@@ -282,49 +323,49 @@
       "moebel": [
         {
           "art": "theke",
-          "pos": [9, 11]
+          "pos": [9, 39]
         },
         {
           "art": "theke",
-          "pos": [10, 11]
+          "pos": [10, 39]
         },
         {
           "art": "theke",
-          "pos": [11, 11]
+          "pos": [11, 39]
         },
         {
           "art": "faesser",
-          "pos": [13, 10]
+          "pos": [13, 38]
         },
         {
           "art": "regal",
-          "pos": [9, 10],
+          "pos": [9, 38],
           "farbe": "#6a2a1f"
         },
         {
           "art": "tisch",
-          "pos": [10, 13]
+          "pos": [10, 41]
         },
         {
           "art": "tisch",
-          "pos": [12, 13]
+          "pos": [12, 41]
         },
         {
           "art": "kamin",
-          "pos": [9, 14]
+          "pos": [9, 42]
         },
         {
           "art": "bank",
-          "pos": [12, 14]
+          "pos": [12, 42]
         }
       ]
     },
     {
       "id": "juwelier",
       "name": "Juwelier",
-      "bereich": [35, 17, 39, 21],
+      "bereich": [35, 45, 39, 49],
       "tueren": [
-        [37, 21]
+        [37, 49]
       ],
       "wand": "#a89a86",
       "dach": "#4a2a3a",
@@ -332,21 +373,21 @@
       "moebel": [
         {
           "art": "theke",
-          "pos": [37, 19]
+          "pos": [37, 47]
         },
         {
           "art": "regal",
-          "pos": [36, 18],
+          "pos": [36, 46],
           "farbe": "#c8a15a"
         },
         {
           "art": "regal",
-          "pos": [38, 18],
+          "pos": [38, 46],
           "farbe": "#8a2a3a"
         },
         {
           "art": "teppich",
-          "pos": [37, 20],
+          "pos": [37, 48],
           "farbe": "#5a1a2a"
         }
       ]
@@ -354,9 +395,9 @@
     {
       "id": "gewuerzhaus",
       "name": "Gewürzhändler",
-      "bereich": [41, 17, 45, 21],
+      "bereich": [41, 45, 45, 49],
       "tueren": [
-        [43, 21]
+        [43, 49]
       ],
       "wand": "#9a8466",
       "dach": "#6e2f22",
@@ -364,24 +405,24 @@
       "moebel": [
         {
           "art": "faesser",
-          "pos": [42, 18]
+          "pos": [42, 46]
         },
         {
           "art": "kisten",
-          "pos": [44, 18]
+          "pos": [44, 46]
         },
         {
           "art": "theke",
-          "pos": [42, 19]
+          "pos": [42, 47]
         }
       ]
     },
     {
       "id": "bergfried",
       "name": "Bergfried der Gräfin",
-      "bereich": [21, 23, 27, 29],
+      "bereich": [21, 51, 27, 57],
       "tueren": [
-        [27, 26]
+        [27, 54]
       ],
       "hoehe": 96,
       "wand": "#6e685f",
@@ -391,74 +432,74 @@
       "moebel": [
         {
           "art": "thron",
-          "pos": [22, 26],
+          "pos": [22, 54],
           "farbe": "#7a1f2b"
         },
         {
           "art": "teppich",
-          "pos": [23, 24],
+          "pos": [23, 52],
           "farbe": "#5a1a24"
         },
         {
           "art": "teppich",
-          "pos": [23, 25],
+          "pos": [23, 53],
           "farbe": "#5a1a24"
         },
         {
           "art": "teppich",
-          "pos": [23, 27],
+          "pos": [23, 55],
           "farbe": "#5a1a24"
         },
         {
           "art": "teppich",
-          "pos": [23, 28],
+          "pos": [23, 56],
           "farbe": "#5a1a24"
         },
         {
           "art": "teppich",
-          "pos": [23, 26],
+          "pos": [23, 54],
           "farbe": "#5a1a24"
         },
         {
           "art": "teppich",
-          "pos": [24, 26],
+          "pos": [24, 54],
           "farbe": "#5a1a24"
         },
         {
           "art": "teppich",
-          "pos": [25, 26],
+          "pos": [25, 54],
           "farbe": "#5a1a24"
         },
         {
           "art": "teppich",
-          "pos": [26, 26],
+          "pos": [26, 54],
           "farbe": "#5a1a24"
         },
         {
           "art": "regal",
-          "pos": [22, 24],
+          "pos": [22, 52],
           "farbe": "#5a4a3a"
         },
         {
           "art": "tisch",
-          "pos": [25, 24]
+          "pos": [25, 52]
         },
         {
           "art": "kerzen",
-          "pos": [26, 28]
+          "pos": [26, 56]
         },
         {
           "art": "kerzen",
-          "pos": [22, 28]
+          "pos": [22, 56]
         }
       ]
     },
     {
       "id": "tempel_redagros",
       "name": "Tempel des Redagros",
-      "bereich": [4, 17, 10, 23],
+      "bereich": [4, 45, 10, 51],
       "tueren": [
-        [7, 23]
+        [7, 51]
       ],
       "dach": "#4a3a2a",
       "wand": "#b0a690",
@@ -468,33 +509,33 @@
       "moebel": [
         {
           "art": "altar",
-          "pos": [7, 18],
+          "pos": [7, 46],
           "farbe": "#6a5a3a"
         },
         {
           "art": "kerzen",
-          "pos": [5, 18]
+          "pos": [5, 46]
         },
         {
           "art": "kerzen",
-          "pos": [9, 18]
+          "pos": [9, 46]
         },
         {
           "art": "bank",
-          "pos": [6, 21]
+          "pos": [6, 49]
         },
         {
           "art": "bank",
-          "pos": [8, 21]
+          "pos": [8, 49]
         }
       ]
     },
     {
       "id": "tempel_lynera",
       "name": "Tempel der Lynera",
-      "bereich": [4, 28, 9, 33],
+      "bereich": [4, 56, 9, 61],
       "tueren": [
-        [9, 30]
+        [9, 58]
       ],
       "dach": "#2a3a6a",
       "wand": "#b0a690",
@@ -504,33 +545,33 @@
       "moebel": [
         {
           "art": "altar",
-          "pos": [5, 30],
+          "pos": [5, 58],
           "farbe": "#3a4a9a"
         },
         {
           "art": "kerzen",
-          "pos": [5, 29]
+          "pos": [5, 57]
         },
         {
           "art": "bank",
-          "pos": [7, 29]
+          "pos": [7, 57]
         },
         {
           "art": "bank",
-          "pos": [8, 29]
+          "pos": [8, 57]
         },
         {
           "art": "bank",
-          "pos": [8, 32]
+          "pos": [8, 60]
         }
       ]
     },
     {
       "id": "tempel_berinte",
       "name": "Tempel der Berinte",
-      "bereich": [4, 35, 9, 40],
+      "bereich": [4, 63, 9, 68],
       "tueren": [
-        [9, 37]
+        [9, 65]
       ],
       "dach": "#3a5a4a",
       "wand": "#b0a690",
@@ -540,34 +581,34 @@
       "moebel": [
         {
           "art": "altar",
-          "pos": [5, 37],
+          "pos": [5, 65],
           "farbe": "#d8d0b8"
         },
         {
           "art": "regal",
-          "pos": [5, 36],
+          "pos": [5, 64],
           "farbe": "#5a4a3a"
         },
         {
           "art": "bank",
-          "pos": [7, 36]
+          "pos": [7, 64]
         },
         {
           "art": "bank",
-          "pos": [8, 36]
+          "pos": [8, 64]
         },
         {
           "art": "bank",
-          "pos": [8, 39]
+          "pos": [8, 67]
         }
       ]
     },
     {
       "id": "lagerhaus",
       "name": "Lagerhaus",
-      "bereich": [35, 27, 40, 32],
+      "bereich": [35, 55, 40, 60],
       "tueren": [
-        [40, 29]
+        [40, 57]
       ],
       "hoehe": 64,
       "wand": "#7a6a52",
@@ -575,36 +616,36 @@
       "moebel": [
         {
           "art": "kisten",
-          "pos": [36, 28]
+          "pos": [36, 56]
         },
         {
           "art": "kisten",
-          "pos": [37, 28]
+          "pos": [37, 56]
         },
         {
           "art": "kisten",
-          "pos": [36, 31]
+          "pos": [36, 59]
         },
         {
           "art": "kisten",
-          "pos": [38, 31]
+          "pos": [38, 59]
         },
         {
           "art": "kisten",
-          "pos": [39, 28]
+          "pos": [39, 56]
         },
         {
           "art": "faesser",
-          "pos": [36, 30]
+          "pos": [36, 58]
         }
       ]
     },
     {
       "id": "hafenmeisterei",
       "name": "Hafenmeisterei",
-      "bereich": [35, 34, 39, 39],
+      "bereich": [35, 62, 39, 67],
       "tueren": [
-        [39, 36]
+        [39, 64]
       ],
       "wand": "#9a8466",
       "dach": "#6e2f22",
@@ -612,25 +653,25 @@
       "moebel": [
         {
           "art": "tisch",
-          "pos": [37, 37]
+          "pos": [37, 65]
         },
         {
           "art": "regal",
-          "pos": [36, 35],
+          "pos": [36, 63],
           "farbe": "#8a7a5a"
         },
         {
           "art": "kiste",
-          "pos": [36, 38]
+          "pos": [36, 66]
         }
       ]
     },
     {
       "id": "wachhaus_hafen",
       "name": "Wachhaus am Hafen",
-      "bereich": [41, 48, 45, 51],
+      "bereich": [41, 76, 45, 79],
       "tueren": [
-        [45, 49]
+        [45, 77]
       ],
       "wand": "#7a746a",
       "innenwand": "#625c54",
@@ -639,15 +680,15 @@
       "moebel": [
         {
           "art": "tisch",
-          "pos": [43, 50]
+          "pos": [43, 78]
         },
         {
           "art": "waffenstaender",
-          "pos": [42, 50]
+          "pos": [42, 78]
         },
         {
           "art": "bett",
-          "pos": [44, 50],
+          "pos": [44, 78],
           "farbe": "#5a4a3a"
         }
       ]
@@ -655,9 +696,9 @@
     {
       "id": "kraeuterhaus",
       "name": "Kräuterhaus",
-      "bereich": [3, 46, 7, 50],
+      "bereich": [3, 74, 7, 78],
       "tueren": [
-        [7, 48]
+        [7, 76]
       ],
       "wand": "#9a8a6a",
       "dach": "#4a5a2a",
@@ -665,24 +706,24 @@
       "moebel": [
         {
           "art": "regal",
-          "pos": [4, 47],
+          "pos": [4, 75],
           "farbe": "#5a7a3a"
         },
         {
           "art": "tisch",
-          "pos": [5, 49]
+          "pos": [5, 77]
         },
         {
           "art": "fass",
-          "pos": [4, 49]
+          "pos": [4, 77]
         }
       ]
     },
     {
       "id": "haus_1",
-      "bereich": [3, 10, 6, 14],
+      "bereich": [3, 38, 6, 42],
       "tueren": [
-        [6, 12]
+        [6, 40]
       ],
       "verschlossen": false,
       "wand": "#9a8466",
@@ -691,25 +732,25 @@
       "moebel": [
         {
           "art": "bett",
-          "pos": [4, 11],
+          "pos": [4, 39],
           "farbe": "#7a3a2a"
         },
         {
           "art": "tisch",
-          "pos": [5, 11]
+          "pos": [5, 39]
         },
         {
           "art": "kiste",
-          "pos": [4, 13]
+          "pos": [4, 41]
         }
       ],
       "schornstein": true
     },
     {
       "id": "haus_2",
-      "bereich": [17, 37, 21, 41],
+      "bereich": [17, 65, 21, 69],
       "tueren": [
-        [21, 39]
+        [21, 67]
       ],
       "verschlossen": true,
       "wand": "#9a8466",
@@ -720,9 +761,9 @@
     },
     {
       "id": "haus_3",
-      "bereich": [27, 36, 31, 40],
+      "bereich": [27, 64, 31, 68],
       "tueren": [
-        [29, 40]
+        [29, 68]
       ],
       "verschlossen": false,
       "wand": "#9a8466",
@@ -731,25 +772,25 @@
       "moebel": [
         {
           "art": "bett",
-          "pos": [28, 37],
+          "pos": [28, 65],
           "farbe": "#7a3a2a"
         },
         {
           "art": "tisch",
-          "pos": [30, 37]
+          "pos": [30, 65]
         },
         {
           "art": "kiste",
-          "pos": [28, 39]
+          "pos": [28, 67]
         }
       ],
       "schornstein": true
     },
     {
       "id": "haus_4",
-      "bereich": [27, 46, 31, 50],
+      "bereich": [27, 74, 31, 78],
       "tueren": [
-        [31, 48]
+        [31, 76]
       ],
       "verschlossen": true,
       "wand": "#9a8466",
@@ -760,9 +801,9 @@
     },
     {
       "id": "haus_5",
-      "bereich": [34, 46, 38, 50],
+      "bereich": [34, 74, 38, 78],
       "tueren": [
-        [38, 48]
+        [38, 76]
       ],
       "verschlossen": true,
       "wand": "#9a8466",
@@ -773,9 +814,9 @@
     },
     {
       "id": "haus_6",
-      "bereich": [18, 46, 21, 50],
+      "bereich": [18, 74, 21, 78],
       "tueren": [
-        [21, 48]
+        [21, 76]
       ],
       "verschlossen": true,
       "wand": "#9a8466",
@@ -786,9 +827,9 @@
     },
     {
       "id": "haus_7",
-      "bereich": [3, 3, 7, 7],
+      "bereich": [3, 31, 7, 35],
       "tueren": [
-        [7, 5]
+        [7, 33]
       ],
       "verschlossen": true,
       "wand": "#9a8466",
@@ -796,331 +837,412 @@
       "fachwerk": true,
       "moebel": [],
       "schornstein": true
+    },
+    {
+      "id": "bauernhaus",
+      "name": "Bauernhof",
+      "bereich": [33, 18, 37, 22],
+      "tueren": [
+        [35, 22]
+      ],
+      "wand": "#9a8a6a",
+      "dach": "#6e3a22",
+      "fachwerk": true,
+      "schornstein": true,
+      "moebel": [
+        {
+          "art": "bett",
+          "pos": [34, 19],
+          "farbe": "#7a5a3a"
+        },
+        {
+          "art": "tisch",
+          "pos": [36, 19]
+        },
+        {
+          "art": "kamin",
+          "pos": [34, 21]
+        },
+        {
+          "art": "fass",
+          "pos": [36, 21]
+        }
+      ]
     }
   ],
   "deko": [
     {
       "art": "brunnen",
-      "pos": [24, 12]
+      "pos": [24, 40]
     },
     {
       "art": "marktstand",
-      "pos": [19, 9],
+      "pos": [19, 37],
       "farbe": "#8a2a2a"
     },
     {
       "art": "marktstand",
-      "pos": [21, 9],
+      "pos": [21, 37],
       "farbe": "#2a5a8a"
     },
     {
       "art": "marktstand",
-      "pos": [27, 9],
+      "pos": [27, 37],
       "farbe": "#8a6a2a"
     },
     {
       "art": "marktstand",
-      "pos": [29, 9],
+      "pos": [29, 37],
       "farbe": "#3a6a3a"
     },
     {
       "art": "marktstand",
-      "pos": [19, 15],
+      "pos": [19, 43],
       "farbe": "#6a2a5a"
     },
     {
       "art": "marktstand",
-      "pos": [21, 15],
+      "pos": [21, 43],
       "farbe": "#8a2a2a"
     },
     {
       "art": "marktstand",
-      "pos": [27, 15],
+      "pos": [27, 43],
       "farbe": "#2a5a8a"
     },
     {
       "art": "marktstand",
-      "pos": [29, 15],
+      "pos": [29, 43],
       "farbe": "#8a6a2a"
     },
     {
       "art": "laterne",
-      "pos": [18, 12]
+      "pos": [18, 40]
     },
     {
       "art": "laterne",
-      "pos": [30, 12]
+      "pos": [30, 40]
     },
     {
       "art": "laterne",
-      "pos": [23, 8]
+      "pos": [23, 36]
     },
     {
       "art": "laterne",
-      "pos": [25, 16]
+      "pos": [25, 44]
     },
     {
       "art": "laterne",
-      "pos": [17, 4]
+      "pos": [17, 32]
     },
     {
       "art": "laterne",
-      "pos": [31, 4]
+      "pos": [31, 32]
     },
     {
       "art": "laterne",
-      "pos": [15, 18]
+      "pos": [15, 46]
     },
     {
       "art": "laterne",
-      "pos": [33, 18]
+      "pos": [33, 46]
     },
     {
       "art": "laterne",
-      "pos": [15, 35]
+      "pos": [15, 63]
     },
     {
       "art": "laterne",
-      "pos": [33, 35]
+      "pos": [33, 63]
     },
     {
       "art": "laterne",
-      "pos": [25, 38]
+      "pos": [25, 66]
     },
     {
       "art": "laterne",
-      "pos": [25, 50]
+      "pos": [25, 78]
     },
     {
       "art": "laterne",
-      "pos": [12, 27]
+      "pos": [12, 55]
     },
     {
       "art": "laterne",
-      "pos": [12, 41]
+      "pos": [12, 69]
     },
     {
       "art": "laterne",
-      "pos": [3, 26]
+      "pos": [3, 54]
     },
     {
       "art": "laterne",
-      "pos": [34, 25]
+      "pos": [34, 53]
     },
     {
       "art": "laterne",
-      "pos": [43, 30]
+      "pos": [43, 58]
     },
     {
       "art": "laterne",
-      "pos": [43, 40]
+      "pos": [43, 68]
     },
     {
       "art": "laterne",
-      "pos": [45, 44]
+      "pos": [45, 72]
     },
     {
       "art": "laterne",
-      "pos": [25, 20]
+      "pos": [25, 48]
     },
     {
       "art": "laterne",
-      "pos": [23, 32]
+      "pos": [23, 60]
     },
     {
       "art": "laterne",
-      "pos": [38, 42]
+      "pos": [38, 70]
     },
     {
       "art": "laterne",
-      "pos": [8, 43]
+      "pos": [8, 71]
     },
     {
       "art": "laterne",
-      "pos": [16, 25]
+      "pos": [16, 53]
     },
     {
       "art": "karren",
-      "pos": [26, 5]
+      "pos": [26, 33]
     },
     {
       "art": "faesser",
-      "pos": [22, 16]
+      "pos": [22, 44]
     },
     {
       "art": "kisten",
-      "pos": [26, 16]
+      "pos": [26, 44]
     },
     {
       "art": "fass",
-      "pos": [20, 12]
+      "pos": [20, 40]
     },
     {
       "art": "amboss",
-      "pos": [15, 4],
+      "pos": [15, 32],
       "begehbar": false
     },
     {
       "art": "puppe",
-      "pos": [36, 12]
+      "pos": [36, 40]
     },
     {
       "art": "puppe",
-      "pos": [38, 12]
+      "pos": [38, 40]
     },
     {
       "art": "puppe",
-      "pos": [40, 12]
+      "pos": [40, 40]
     },
     {
       "art": "puppe",
-      "pos": [42, 12]
+      "pos": [42, 40]
     },
     {
       "art": "waffenstaender",
-      "pos": [45, 11]
+      "pos": [45, 39]
     },
     {
       "art": "kisten",
-      "pos": [45, 14]
+      "pos": [45, 42]
     },
     {
       "art": "statue",
-      "pos": [12, 34]
+      "pos": [12, 62]
     },
     {
       "art": "bank",
-      "pos": [11, 30]
+      "pos": [11, 58]
     },
     {
       "art": "bank",
-      "pos": [13, 30]
+      "pos": [13, 58]
     },
     {
       "art": "bank",
-      "pos": [11, 37]
+      "pos": [11, 65]
     },
     {
       "art": "bank",
-      "pos": [13, 37]
+      "pos": [13, 65]
     },
     {
       "art": "blumen",
-      "pos": [10, 28],
+      "pos": [10, 56],
       "farbe": "#9a6ac0"
     },
     {
       "art": "blumen",
-      "pos": [14, 28],
+      "pos": [14, 56],
       "farbe": "#e0c050"
     },
     {
       "art": "blumen",
-      "pos": [10, 40],
+      "pos": [10, 68],
       "farbe": "#d8d0b8"
     },
     {
       "art": "blumen",
-      "pos": [14, 40],
+      "pos": [14, 68],
       "farbe": "#9a6ac0"
     },
     {
       "art": "statue",
-      "pos": [20, 21]
+      "pos": [20, 49]
     },
     {
       "art": "statue",
-      "pos": [28, 21]
+      "pos": [28, 49]
     },
     {
       "art": "faesser",
-      "pos": [19, 31]
+      "pos": [19, 59]
     },
     {
       "art": "kisten",
-      "pos": [29, 31]
+      "pos": [29, 59]
     },
     {
       "art": "waffenstaender",
-      "pos": [29, 23]
+      "pos": [29, 51]
     },
     {
       "art": "laterne",
-      "pos": [19, 25]
+      "pos": [19, 53]
     },
     {
       "art": "faesser",
-      "pos": [45, 31]
+      "pos": [45, 59]
     },
     {
       "art": "faesser",
-      "pos": [49, 33]
+      "pos": [49, 61]
     },
     {
       "art": "faesser",
-      "pos": [46, 36]
+      "pos": [46, 64]
     },
     {
       "art": "faesser",
-      "pos": [49, 39]
+      "pos": [49, 67]
     },
     {
       "art": "faesser",
-      "pos": [45, 41]
+      "pos": [45, 69]
     },
     {
       "art": "faesser",
-      "pos": [48, 44]
+      "pos": [48, 72]
     },
     {
       "art": "faesser",
-      "pos": [44, 46]
+      "pos": [44, 74]
     },
     {
       "art": "marktstand",
-      "pos": [45, 34],
+      "pos": [45, 62],
       "farbe": "#2a5a8a"
     },
     {
       "art": "marktstand",
-      "pos": [45, 38],
+      "pos": [45, 66],
       "farbe": "#3a6a7a"
     },
     {
       "art": "karren",
-      "pos": [42, 47]
+      "pos": [42, 75]
     },
     {
       "art": "boot",
-      "pos": [52, 34],
+      "pos": [52, 62],
       "begehbar": true
     },
     {
       "art": "boot",
-      "pos": [53, 39],
+      "pos": [53, 67],
       "begehbar": true
     },
     {
       "art": "boot",
-      "pos": [52, 44],
+      "pos": [52, 72],
       "begehbar": true
     },
     {
       "art": "boot",
-      "pos": [55, 31],
+      "pos": [55, 59],
       "begehbar": true
     },
     {
       "art": "boot",
-      "pos": [54, 36],
+      "pos": [54, 64],
       "begehbar": true
+    },
+    {
+      "art": "karren",
+      "pos": [38, 23]
+    },
+    {
+      "art": "heu",
+      "pos": [32, 23]
+    },
+    {
+      "art": "heu",
+      "pos": [32, 21]
+    },
+    {
+      "art": "faesser",
+      "pos": [38, 21]
+    },
+    {
+      "art": "karren",
+      "pos": [21, 22]
+    },
+    {
+      "art": "kisten",
+      "pos": [21, 21]
+    },
+    {
+      "art": "lagerfeuer",
+      "pos": [7, 5]
+    },
+    {
+      "art": "zelt",
+      "pos": [5, 4],
+      "farbe": "#5a4a3a"
+    },
+    {
+      "art": "zelt",
+      "pos": [10, 4],
+      "farbe": "#4a4038"
+    },
+    {
+      "art": "kisten",
+      "pos": [4, 7]
+    },
+    {
+      "art": "laterne",
+      "pos": [22, 28]
+    },
+    {
+      "art": "laterne",
+      "pos": [26, 28]
     }
   ],
   "figuren": [
     {
       "id": "torwache_innen",
       "name": "Torwache",
-      "pos": [22, 4],
+      "pos": [22, 32],
       "aussehen": {
         "koerper": "#5a5f66",
         "akzent": "#7a1f2b",
@@ -1137,7 +1259,7 @@
     {
       "id": "stadtwache_1",
       "name": "Stadtwache",
-      "pos": [24, 9],
+      "pos": [24, 37],
       "aussehen": {
         "koerper": "#5a5f66",
         "akzent": "#7a1f2b",
@@ -1146,12 +1268,12 @@
       },
       "waffe": "speer",
       "route": [
-        [24, 9],
-        [17, 10],
-        [16, 17],
-        [24, 17],
-        [32, 17],
-        [32, 10]
+        [24, 37],
+        [17, 38],
+        [16, 45],
+        [24, 45],
+        [32, 45],
+        [32, 38]
       ],
       "tempo": 1.3,
       "pause": [0.5, 2.0],
@@ -1164,7 +1286,7 @@
     {
       "id": "stadtwache_2",
       "name": "Stadtwache",
-      "pos": [42, 25],
+      "pos": [42, 53],
       "aussehen": {
         "koerper": "#5a5f66",
         "akzent": "#7a1f2b",
@@ -1173,13 +1295,13 @@
       },
       "waffe": "speer",
       "route": [
-        [42, 25],
-        [42, 44],
-        [30, 43],
-        [24, 43],
-        [24, 36],
-        [32, 35],
-        [32, 25]
+        [42, 53],
+        [42, 72],
+        [30, 71],
+        [24, 71],
+        [24, 64],
+        [32, 63],
+        [32, 53]
       ],
       "tempo": 1.3,
       "pause": [0.5, 2.0],
@@ -1192,7 +1314,7 @@
     {
       "id": "stadtwache_3",
       "name": "Stadtwache",
-      "pos": [5, 25],
+      "pos": [5, 53],
       "aussehen": {
         "koerper": "#5a5f66",
         "akzent": "#7a1f2b",
@@ -1201,11 +1323,11 @@
       },
       "waffe": "speer",
       "route": [
-        [5, 25],
-        [14, 25],
-        [14, 43],
-        [5, 43],
-        [12, 30]
+        [5, 53],
+        [14, 53],
+        [14, 71],
+        [5, 71],
+        [12, 58]
       ],
       "tempo": 1.2,
       "pause": [1.0, 3.0],
@@ -1217,9 +1339,9 @@
     {
       "id": "wirt",
       "name": "Wirt",
-      "pos": [10, 10],
+      "pos": [10, 38],
       "dialog": "wirt",
-      "wandern": [10, 10, 12, 10],
+      "wandern": [10, 38, 12, 38],
       "tempo": 1.0,
       "pause": [2.0, 6.0],
       "aussehen": {
@@ -1233,8 +1355,8 @@
     {
       "id": "schankmagd",
       "name": "Schankmagd",
-      "pos": [12, 12],
-      "wandern": [9, 12, 13, 14],
+      "pos": [12, 40],
+      "wandern": [9, 40, 13, 42],
       "tempo": 1.6,
       "pause": [1.0, 3.0],
       "aussehen": {
@@ -1251,7 +1373,7 @@
     {
       "id": "gast_1",
       "name": "Zecher",
-      "pos": [13, 11],
+      "pos": [13, 39],
       "spruch": [
         "Auf die Gräfin! … Oder auf wen auch immer.",
         "Hab' gehört, auf dem Kortum-Pfad verschwinden Händler.",
@@ -1261,7 +1383,7 @@
     {
       "id": "gast_2",
       "name": "Flussschiffer",
-      "pos": [13, 14],
+      "pos": [13, 42],
       "spruch": [
         "Der Fluss ist ruhig dieses Jahr. Zu ruhig.",
         "Wer zahlt die nächste Runde?"
@@ -1270,9 +1392,9 @@
     {
       "id": "schmied",
       "name": "Schmied",
-      "pos": [12, 5],
+      "pos": [12, 33],
       "dialog": "schmied",
-      "wandern": [11, 5, 12, 6],
+      "wandern": [11, 33, 12, 34],
       "tempo": 1.0,
       "pause": [2.0, 5.0],
       "aussehen": {
@@ -1286,7 +1408,7 @@
     {
       "id": "tuchhaendlerin",
       "name": "Tuchhändlerin",
-      "pos": [20, 5],
+      "pos": [20, 33],
       "aussehen": {
         "zufall": true,
         "rock": true,
@@ -1300,7 +1422,7 @@
     {
       "id": "juwelier",
       "name": "Juwelier",
-      "pos": [37, 18],
+      "pos": [37, 46],
       "dialog": "juwelier",
       "aussehen": {
         "zufall": true,
@@ -1311,7 +1433,7 @@
     {
       "id": "gewuerzhaendler",
       "name": "Gewürzhändler",
-      "pos": [43, 18],
+      "pos": [43, 46],
       "aussehen": {
         "zufall": true,
         "kapuze": "#8a5a2a"
@@ -1324,7 +1446,7 @@
     {
       "id": "marktfrau_1",
       "name": "Obsthändlerin",
-      "pos": [19, 8],
+      "pos": [19, 36],
       "aussehen": {
         "zufall": true,
         "schuerze": "#c8bca8"
@@ -1337,7 +1459,7 @@
     {
       "id": "marktfrau_2",
       "name": "Fischhändler",
-      "pos": [21, 8],
+      "pos": [21, 36],
       "aussehen": {
         "zufall": true,
         "schuerze": "#c8bca8"
@@ -1350,7 +1472,7 @@
     {
       "id": "marktfrau_3",
       "name": "Bäckerin",
-      "pos": [27, 8],
+      "pos": [27, 36],
       "aussehen": {
         "zufall": true,
         "schuerze": "#c8bca8"
@@ -1363,7 +1485,7 @@
     {
       "id": "marktfrau_4",
       "name": "Krämer",
-      "pos": [29, 8],
+      "pos": [29, 36],
       "aussehen": {
         "zufall": true,
         "schuerze": "#c8bca8"
@@ -1376,7 +1498,7 @@
     {
       "id": "marktfrau_5",
       "name": "Gemüsehändlerin",
-      "pos": [19, 14],
+      "pos": [19, 42],
       "aussehen": {
         "zufall": true,
         "schuerze": "#c8bca8"
@@ -1389,7 +1511,7 @@
     {
       "id": "marktfrau_6",
       "name": "Töpfer",
-      "pos": [27, 14],
+      "pos": [27, 42],
       "aussehen": {
         "zufall": true,
         "schuerze": "#c8bca8"
@@ -1402,8 +1524,8 @@
     {
       "id": "buerger_1",
       "name": "Bürger",
-      "pos": [22, 11],
-      "wandern": [18, 8, 30, 16],
+      "pos": [22, 39],
+      "wandern": [18, 36, 30, 44],
       "tempo": 1.2,
       "aussehen": {
         "zufall": true
@@ -1416,8 +1538,8 @@
     {
       "id": "buerger_2",
       "name": "Bürgerin",
-      "pos": [26, 13],
-      "wandern": [18, 8, 30, 16],
+      "pos": [26, 41],
+      "wandern": [18, 36, 30, 44],
       "tempo": 1.4,
       "aussehen": {
         "zufall": true
@@ -1430,8 +1552,8 @@
     {
       "id": "buerger_3",
       "name": "Bürger",
-      "pos": [23, 14],
-      "wandern": [18, 8, 30, 16],
+      "pos": [23, 42],
+      "wandern": [18, 36, 30, 44],
       "tempo": 1.6,
       "aussehen": {
         "zufall": true
@@ -1444,8 +1566,8 @@
     {
       "id": "buerger_4",
       "name": "Bürgerin",
-      "pos": [20, 7],
-      "wandern": [15, 3, 33, 7],
+      "pos": [20, 35],
+      "wandern": [15, 31, 33, 35],
       "tempo": 1.2,
       "aussehen": {
         "zufall": true
@@ -1458,8 +1580,8 @@
     {
       "id": "buerger_5",
       "name": "Bürger",
-      "pos": [8, 25],
-      "wandern": [3, 24, 16, 26],
+      "pos": [8, 53],
+      "wandern": [3, 52, 16, 54],
       "tempo": 1.4,
       "aussehen": {
         "zufall": true
@@ -1472,8 +1594,8 @@
     {
       "id": "buerger_6",
       "name": "Bürgerin",
-      "pos": [24, 45],
-      "wandern": [23, 36, 25, 52],
+      "pos": [24, 73],
+      "wandern": [23, 64, 25, 80],
       "tempo": 1.6,
       "aussehen": {
         "zufall": true
@@ -1486,8 +1608,8 @@
     {
       "id": "buerger_7",
       "name": "Bürger",
-      "pos": [30, 43],
-      "wandern": [3, 42, 43, 44],
+      "pos": [30, 71],
+      "wandern": [3, 70, 43, 72],
       "tempo": 1.2,
       "aussehen": {
         "zufall": true
@@ -1500,8 +1622,8 @@
     {
       "id": "buerger_8",
       "name": "Bürgerin",
-      "pos": [20, 18],
-      "wandern": [15, 17, 33, 18],
+      "pos": [20, 46],
+      "wandern": [15, 45, 33, 46],
       "tempo": 1.4,
       "aussehen": {
         "zufall": true
@@ -1514,8 +1636,8 @@
     {
       "id": "kind_1",
       "name": "Kind",
-      "pos": [11, 31],
-      "wandern": [10, 28, 14, 40],
+      "pos": [11, 59],
+      "wandern": [10, 56, 14, 68],
       "tempo": 2.4,
       "pause": [0.3, 1.5],
       "aussehen": {
@@ -1530,8 +1652,8 @@
     {
       "id": "kind_2",
       "name": "Kind",
-      "pos": [13, 35],
-      "wandern": [10, 28, 14, 40],
+      "pos": [13, 63],
+      "wandern": [10, 56, 14, 68],
       "tempo": 2.4,
       "pause": [0.3, 1.5],
       "aussehen": {
@@ -1546,7 +1668,7 @@
     {
       "id": "hauptmann",
       "name": "Hauptmann der Wache",
-      "pos": [39, 11],
+      "pos": [39, 39],
       "dialog": [
         {
           "wenn": "goblins_besiegt",
@@ -1567,7 +1689,7 @@
     {
       "id": "rekrut_1",
       "name": "Rekrut",
-      "pos": [37, 13],
+      "pos": [37, 41],
       "aussehen": {
         "koerper": "#5a5f66",
         "akzent": "#7a1f2b",
@@ -1583,7 +1705,7 @@
     {
       "id": "rekrut_2",
       "name": "Rekrut",
-      "pos": [41, 13],
+      "pos": [41, 41],
       "aussehen": {
         "koerper": "#5a5f66",
         "akzent": "#7a1f2b",
@@ -1599,7 +1721,7 @@
     {
       "id": "festungswache_tor",
       "name": "Festungswache",
-      "pos": [23, 20],
+      "pos": [23, 48],
       "aussehen": {
         "koerper": "#3a3f48",
         "akzent": "#7a1f2b",
@@ -1614,7 +1736,7 @@
     {
       "id": "festungswache",
       "name": "Festungswache",
-      "pos": [28, 25],
+      "pos": [28, 53],
       "dialog": "festungswache",
       "aussehen": {
         "koerper": "#3a3f48",
@@ -1626,8 +1748,8 @@
     {
       "id": "schreiber",
       "name": "Schreiber",
-      "pos": [25, 25],
-      "wandern": [23, 24, 26, 28],
+      "pos": [25, 53],
+      "wandern": [23, 52, 26, 56],
       "tempo": 1.0,
       "aussehen": {
         "zufall": true,
@@ -1641,7 +1763,7 @@
     {
       "id": "priester_redagros",
       "name": "Priester des Redagros",
-      "pos": [7, 19],
+      "pos": [7, 47],
       "dialog": "priester_redagros",
       "aussehen": {
         "koerper": "#5a4a3a",
@@ -1653,7 +1775,7 @@
     {
       "id": "priesterin_lynera",
       "name": "Priesterin der Lynera",
-      "pos": [6, 31],
+      "pos": [6, 59],
       "dialog": "priesterin_lynera",
       "aussehen": {
         "koerper": "#2a3a6a",
@@ -1666,7 +1788,7 @@
     {
       "id": "priester_berinte",
       "name": "Priester der Berinte",
-      "pos": [6, 38],
+      "pos": [6, 66],
       "dialog": "priester_berinte",
       "aussehen": {
         "koerper": "#d8d0b8",
@@ -1678,7 +1800,7 @@
     {
       "id": "glaeubige",
       "name": "Gläubige",
-      "pos": [6, 20],
+      "pos": [6, 48],
       "spruch": [
         "*murmelt ein Gebet*",
         "Redagros, nimm mir die Last …"
@@ -1687,9 +1809,9 @@
     {
       "id": "kraeuterfrau",
       "name": "Kräuterfrau",
-      "pos": [5, 48],
+      "pos": [5, 76],
       "dialog": "kraeuterfrau",
-      "wandern": [4, 47, 6, 49],
+      "wandern": [4, 75, 6, 77],
       "tempo": 0.8,
       "pause": [3.0, 6.0],
       "aussehen": {
@@ -1703,8 +1825,8 @@
     {
       "id": "gaertner_1",
       "name": "Gärtner",
-      "pos": [10, 46],
-      "wandern": [9, 46, 16, 52],
+      "pos": [10, 74],
+      "wandern": [9, 74, 16, 80],
       "tempo": 0.9,
       "pause": [3.0, 7.0],
       "aussehen": {
@@ -1719,8 +1841,8 @@
     {
       "id": "gaertner_2",
       "name": "Gärtnerin",
-      "pos": [14, 50],
-      "wandern": [9, 46, 16, 52],
+      "pos": [14, 78],
+      "wandern": [9, 74, 16, 80],
       "tempo": 0.9,
       "pause": [3.0, 7.0],
       "aussehen": {
@@ -1736,7 +1858,7 @@
     {
       "id": "hafenmeister",
       "name": "Hafenmeister",
-      "pos": [37, 35],
+      "pos": [37, 63],
       "dialog": "hafenmeister",
       "aussehen": {
         "zufall": true,
@@ -1747,8 +1869,8 @@
     {
       "id": "hafenarbeiter_1",
       "name": "Hafenarbeiter",
-      "pos": [47, 32],
-      "wandern": [44, 30, 50, 46],
+      "pos": [47, 60],
+      "wandern": [44, 58, 50, 74],
       "tempo": 1.3,
       "aussehen": {
         "zufall": true,
@@ -1763,8 +1885,8 @@
     {
       "id": "hafenarbeiter_2",
       "name": "Hafenarbeiter",
-      "pos": [47, 37],
-      "wandern": [44, 30, 50, 46],
+      "pos": [47, 65],
+      "wandern": [44, 58, 50, 74],
       "tempo": 1.3,
       "aussehen": {
         "zufall": true,
@@ -1779,8 +1901,8 @@
     {
       "id": "hafenarbeiter_3",
       "name": "Hafenarbeiter",
-      "pos": [47, 42],
-      "wandern": [44, 30, 50, 46],
+      "pos": [47, 70],
+      "wandern": [44, 58, 50, 74],
       "tempo": 1.3,
       "aussehen": {
         "zufall": true,
@@ -1795,7 +1917,7 @@
     {
       "id": "fischer",
       "name": "Fischer",
-      "pos": [49, 37],
+      "pos": [49, 65],
       "aussehen": {
         "zufall": true,
         "hut": "#5a4a3a"
@@ -1808,7 +1930,7 @@
     {
       "id": "hafenwache",
       "name": "Hafenwache",
-      "pos": [44, 47],
+      "pos": [44, 75],
       "aussehen": {
         "koerper": "#5a5f66",
         "akzent": "#7a1f2b",
@@ -1824,7 +1946,7 @@
     {
       "id": "bettler",
       "name": "Bettler",
-      "pos": [40, 42],
+      "pos": [40, 70],
       "aussehen": {
         "koerper": "#4a4440",
         "akzent": "#3a3430",
@@ -1835,50 +1957,229 @@
         "Eine Münze für einen alten Mann?",
         "Die Gräfin vergisst die Armen."
       ]
+    },
+    {
+      "id": "torwache",
+      "name": "Torwache",
+      "pos": [22, 27],
+      "dialog": "torwache",
+      "aussehen": {
+        "koerper": "#5a5f66",
+        "akzent": "#7a1f2b",
+        "haut": "#d6b394",
+        "haar": "#3b2a1e"
+      },
+      "waffe": "speer"
+    },
+    {
+      "id": "torwache_2",
+      "name": "Torwache",
+      "pos": [27, 27],
+      "aussehen": {
+        "koerper": "#5a5f66",
+        "akzent": "#7a1f2b",
+        "haut": "#c9a184",
+        "haar": "#1a1412"
+      },
+      "waffe": "speer",
+      "spruch": [
+        "Berm öffnet seine Tore für jeden, der Steuern zahlt.",
+        "Kein Gedränge am Tor!"
+      ]
+    },
+    {
+      "id": "baeuerin",
+      "name": "Bäuerin",
+      "pos": [35, 24],
+      "dialog": [
+        {
+          "wenn": "wegelagerer_besiegt",
+          "id": "baeuerin_dank"
+        },
+        {
+          "wenn": "auftrag_wegelagerer",
+          "id": "baeuerin_warten"
+        },
+        {
+          "id": "baeuerin"
+        }
+      ],
+      "aussehen": {
+        "koerper": "#6b5a3a",
+        "akzent": "#a0522d",
+        "haut": "#e2c2a2",
+        "haar": "#8a5a2b",
+        "rock": true
+      }
+    },
+    {
+      "id": "bauer",
+      "name": "Bauer",
+      "pos": [41, 20],
+      "wandern": [39, 17, 46, 25],
+      "tempo": 0.8,
+      "pause": [3.0, 8.0],
+      "aussehen": {
+        "zufall": true,
+        "hut": "#8a7a3a"
+      },
+      "spruch": [
+        "Die Ernte wird mager dieses Jahr.",
+        "Seit die Wegelagerer da sind, schlafe ich schlecht."
+      ]
+    },
+    {
+      "id": "haendler",
+      "name": "Fahrender Händler",
+      "pos": [22, 22],
+      "dialog": "haendler",
+      "aussehen": {
+        "koerper": "#3d4a5a",
+        "akzent": "#b08a3c",
+        "haut": "#d9b99b",
+        "haar": "#ccc4b8"
+      }
+    },
+    {
+      "id": "reisender",
+      "name": "Reisender",
+      "pos": [25, 20],
+      "route": [
+        [25, 26],
+        [26, 12],
+        [28, 3],
+        [26, 12]
+      ],
+      "tempo": 1.1,
+      "pause": [1.0, 4.0],
+      "aussehen": {
+        "zufall": true,
+        "kapuze": "#4a4a3a"
+      },
+      "spruch": [
+        "Schöner Tag für eine Reise. Hoffentlich.",
+        "Nach Kortum? Ich würde es mir überlegen."
+      ]
+    },
+    {
+      "id": "wegweiser",
+      "name": "Wegweiser",
+      "objekt": "schild",
+      "pos": [23, 25],
+      "dialog": "wegweiser"
+    },
+    {
+      "id": "wegelagerer_anfuehrer",
+      "name": "Wegelagerer",
+      "pos": [6, 6],
+      "dialog": "wegelagerer",
+      "versteckt_wenn": "wegelagerer_besiegt",
+      "feind": true,
+      "aussehen": {
+        "koerper": "#4a3f35",
+        "akzent": "#6b2a1f",
+        "haut": "#d9b99b",
+        "haar": "#2b1d14"
+      },
+      "waffe": "eisenschwert"
+    },
+    {
+      "id": "wegelagerer_2",
+      "name": "Wegelagerer",
+      "pos": [8, 6],
+      "dialog": "wegelagerer",
+      "versteckt_wenn": "wegelagerer_besiegt",
+      "feind": true,
+      "aussehen": {
+        "koerper": "#3f3a30",
+        "akzent": "#4a2a1a",
+        "haut": "#c9a184",
+        "haar": "#1d1712"
+      },
+      "waffe": "jagdbogen"
+    },
+    {
+      "id": "wegelagerer_3",
+      "name": "Wegelagerer",
+      "pos": [9, 7],
+      "dialog": "wegelagerer",
+      "versteckt_wenn": "wegelagerer_besiegt",
+      "feind": true,
+      "aussehen": {
+        "koerper": "#4b4136",
+        "akzent": "#5c3a22",
+        "haut": "#d0a888"
+      },
+      "waffe": "rostspeer"
     }
   ],
   "bezirke": [
     {
       "name": "Händlerviertel",
-      "bereich": [8, 3, 34, 16]
+      "bereich": [8, 31, 34, 44]
     },
     {
       "name": "Kaserne",
-      "bereich": [34, 3, 46, 15]
+      "bereich": [34, 31, 46, 43]
     },
     {
       "name": "Festung",
-      "bereich": [17, 19, 31, 33]
+      "bereich": [17, 47, 31, 61]
     },
     {
       "name": "Tempelviertel",
-      "bereich": [3, 16, 16, 41]
+      "bereich": [3, 44, 16, 69]
     },
     {
       "name": "Hafenviertel",
-      "bereich": [34, 22, 50, 52]
+      "bereich": [34, 50, 50, 80]
     },
     {
       "name": "Kräutergärten",
-      "bereich": [3, 45, 16, 52]
+      "bereich": [3, 73, 16, 80]
     },
     {
       "name": "Wohnviertel",
-      "bereich": [15, 34, 33, 52]
+      "bereich": [15, 62, 33, 80]
     },
     {
       "name": "Händlerviertel",
-      "bereich": [34, 16, 46, 21]
+      "bereich": [34, 44, 46, 49]
+    },
+    {
+      "name": "",
+      "bereich": [2, 30, 47, 81]
+    },
+    {
+      "name": "Umland",
+      "bereich": [0, 0, 59, 29]
+    },
+    {
+      "name": "Vor der Stadtmauer",
+      "bereich": [0, 0, 59, 83],
+      "karte": false
     }
   ],
   "ausloeser": [
     {
-      "id": "nach_umland",
-      "bereich": [24, 2, 24, 2],
-      "wechsel": {
-        "ort": "berm_umland",
-        "pos": [7, 22]
-      }
+      "id": "hinterhalt",
+      "bereich": [25, 3, 31, 9],
+      "dialog": "hinterhalt",
+      "bedingung": "!goblins_besiegt"
+    },
+    {
+      "id": "nach_kortum",
+      "bereich": [27, 0, 30, 1],
+      "karte": "Kortum",
+      "dialog": [
+        {
+          "wenn": "goblins_besiegt",
+          "id": "kortum_frei"
+        },
+        {
+          "id": "kortum_gesperrt"
+        }
+      ]
     }
   ]
 }

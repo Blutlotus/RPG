@@ -389,6 +389,16 @@ func _step(v: Vector2) -> bool:
 	if absf(v.y) > 0.0001 and can_stand(ny):
 		pos = ny
 		return true
+	# an kleinen Hindernissen (Laternen, Ecken) seitlich vorbeischieben
+	var side := Vector2(-v.y, v.x).normalized()
+	for k in [0.15, 0.3, 0.45]:
+		for sgn in [1.0, -1.0]:
+			var off: Vector2 = side * k * sgn
+			if can_stand(pos + off) and can_stand(pos + off + v):
+				var mv := off.normalized() * minf(v.length(), off.length())
+				if can_stand(pos + mv):
+					pos += mv
+					return true
 	return false
 
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Erzeugt den ersten Entwurf der Stadtkarte von Berm (game/data/orte/berm.json).
+"""Erzeugt den ersten Entwurf der Karte von Berm mit Umland (game/data/orte/berm.json).
+
+Stadt und Umland sind eine gemeinsame Karte: oben (Nordosten) das Umland mit der
+Straße nach Kortum, darunter die Stadt. Die Stadt wird zuerst in eigenen
+Koordinaten gebaut und dann um OY Felder nach unten verschoben.
 
 Einmalig genutzt, um das Grundgerüst aufzubauen. Danach wird die JSON-Datei
 direkt bearbeitet. Achtung: Ein erneuter Lauf überschreibt die Datei!
@@ -54,11 +58,12 @@ fill(48, 3, 50, 28, ".")
 fill(48, 48, 50, 52, ".")
 for y in (32, 33, 37, 38, 42, 43):
     fill(51, y, 54, y, "k")
-towers = [(2, 2), (47, 2), (2, 53), (47, 53), (12, 2), (36, 2), (23, 2), (25, 2),
+towers = [(2, 2), (47, 2), (2, 53), (47, 53), (12, 2), (36, 2), (22, 2), (26, 2),
           (2, 14), (2, 28), (2, 41), (14, 53), (35, 53), (47, 15), (47, 29), (50, 29), (47, 47), (50, 47)]
 for x, y in towers:
     setc(x, y, "T")
-setc(24, 2, "G")
+for gx in (23, 24, 25):
+    setc(gx, 2, "G")
 
 # ------------------------------------------------------------ Straßen und Plätze
 fill(23, 3, 25, 7, "s")      # Torstraße
@@ -340,10 +345,135 @@ bezirke = [
     {"name": "Wohnviertel", "bereich": [15, 34, 33, 52]},
     {"name": "Händlerviertel", "bereich": [34, 16, 46, 21]},
 ]
-ausloeser = [{"id": "nach_umland", "bereich": [24, 2, 24, 2], "wechsel": {"ort": "berm_umland", "pos": [7, 22]}}]
+
+# ------------------------------------------------------------ Stadt nach unten schieben, Umland davor
+OY = 28
+
+
+def shift_rect(r):
+    return [r[0], r[1] + OY, r[2], r[3] + OY]
+
+
+def shift_pos(p):
+    return [p[0], p[1] + OY]
+
+
+for bd in buildings:
+    bd["bereich"] = shift_rect(bd["bereich"])
+    bd["tueren"] = [shift_pos(t) for t in bd["tueren"]]
+    for e in bd["moebel"]:
+        e["pos"] = shift_pos(e["pos"])
+for e in deko:
+    e["pos"] = shift_pos(e["pos"])
+for e in fig:
+    e["pos"] = shift_pos(e["pos"])
+    if "wandern" in e:
+        e["wandern"] = shift_rect(e["wandern"])
+    if "route" in e:
+        e["route"] = [shift_pos(w) for w in e["route"]]
+for z in bezirke:
+    z["bereich"] = shift_rect(z["bereich"])
+
+UH = OY + 2
+U = [["." for _ in range(W)] for _ in range(UH)]
+
+
+def ufill(x1, y1, x2, y2, ch):
+    for y in range(y1, y2 + 1):
+        for x in range(x1, x2 + 1):
+            U[y][x] = ch
+
+
+# Fluss (Fortsetzung) und Bach, der in ihn mündet
+ufill(51, 0, 57, UH - 1, "w")
+for y in range(0, UH, 3):
+    U[y][59 - (y % 2)] = "t"
+for x in range(0, 51):
+    yc = 13 + (1 if (x // 7) % 2 else 0)
+    U[yc][x] = "w"
+    U[yc + 1][x] = "w"
+# Wälder
+ufill(0, 0, 18, 11, "f")
+ufill(4, 3, 11, 8, ".")        # Lichtung der Wegelagerer
+ufill(12, 6, 18, 7, ".")       # Pfad zur Lichtung
+ufill(37, 0, 50, 7, "f")
+ufill(40, 8, 46, 10, "f")
+for x, y in [(20, 2), (22, 8), (33, 3), (34, 10), (2, 17), (3, 25), (12, 19), (15, 26), (47, 19), (48, 24), (30, 27), (19, 17)]:
+    U[y][x] = "f"
+for x, y in [(21, 5), (32, 8), (35, 11), (10, 22), (18, 22), (14, 17), (49, 12), (1, 27), (8, 27), (41, 27), (45, 22), (29, 21), (20, 27)]:
+    U[y][x] = "t"
+ufill(4, 18, 8, 22, "h")       # Hügel
+for x, y in [(10, 20), (11, 24), (45, 12), (20, 4), (16, 9)]:
+    U[y][x] = "r"
+ufill(39, 17, 46, 25, "c")     # Felder
+ufill(31, 24, 37, 26, "c")
+# Straße nach Kortum (vom Tor nach Nordosten) mit Brücke über den Bach
+for y in range(18, UH):
+    ufill(24, y, 25, y, "p")
+ufill(23, 28, 25, 29, "p")
+ufill(25, 18, 26, 18, "p")
+for y in range(10, 18):
+    ufill(26, y, 27, y, "p")
+ufill(27, 9, 28, 9, "p")
+for y in range(0, 9):
+    ufill(28, y, 29, y, "p")
+for x in (26, 27):
+    yc = 13 + (1 if (x // 7) % 2 else 0)
+    U[yc][x] = "b"
+    U[yc + 1][x] = "b"
+# Rand außerhalb der Stadtmauer (Zeilen der alten Karte oberhalb der Mauer)
+grid = U + grid[2:]
+H = len(grid)
+
+# Umland: Bauernhof, Händler, Wegweiser, Wachen, Lager der Wegelagerer
+b = building("bauernhaus", (33, 18, 37, 22), (35, 22), name="Bauernhof", wand="#9a8a6a", dach="#6e3a22", fachwerk=True, schornstein=True)
+m(b, "bett", 34, 19, farbe="#7a5a3a"); m(b, "tisch", 36, 19); m(b, "kamin", 34, 21); m(b, "fass", 36, 21)
+d("karren", 38, 23); d("heu", 32, 23); d("heu", 32, 21); d("faesser", 38, 21)
+d("karren", 21, 22); d("kisten", 21, 21)
+d("lagerfeuer", 7, 5); d("zelt", 5, 4, farbe="#5a4a3a"); d("zelt", 10, 4, farbe="#4a4038"); d("kisten", 4, 7)
+d("laterne", 22, 28); d("laterne", 26, 28)
+
+UMLAND_FIGUREN = [
+    {"id": "torwache", "name": "Torwache", "pos": [22, 27], "dialog": "torwache",
+     "aussehen": {"koerper": "#5a5f66", "akzent": "#7a1f2b", "haut": "#d6b394", "haar": "#3b2a1e"}, "waffe": "speer"},
+    {"id": "torwache_2", "name": "Torwache", "pos": [27, 27],
+     "aussehen": {"koerper": "#5a5f66", "akzent": "#7a1f2b", "haut": "#c9a184", "haar": "#1a1412"}, "waffe": "speer",
+     "spruch": ["Berm öffnet seine Tore für jeden, der Steuern zahlt.", "Kein Gedränge am Tor!"]},
+    {"id": "baeuerin", "name": "Bäuerin", "pos": [35, 24],
+     "dialog": [{"wenn": "wegelagerer_besiegt", "id": "baeuerin_dank"}, {"wenn": "auftrag_wegelagerer", "id": "baeuerin_warten"}, {"id": "baeuerin"}],
+     "aussehen": {"koerper": "#6b5a3a", "akzent": "#a0522d", "haut": "#e2c2a2", "haar": "#8a5a2b", "rock": True}},
+    {"id": "bauer", "name": "Bauer", "pos": [41, 20], "wandern": [39, 17, 46, 25], "tempo": 0.8, "pause": [3.0, 8.0],
+     "aussehen": {"zufall": True, "hut": "#8a7a3a"}, "spruch": ["Die Ernte wird mager dieses Jahr.", "Seit die Wegelagerer da sind, schlafe ich schlecht."]},
+    {"id": "haendler", "name": "Fahrender Händler", "pos": [22, 22], "dialog": "haendler",
+     "aussehen": {"koerper": "#3d4a5a", "akzent": "#b08a3c", "haut": "#d9b99b", "haar": "#ccc4b8"}},
+    {"id": "reisender", "name": "Reisender", "pos": [25, 20], "route": [[25, 26], [26, 12], [28, 3], [26, 12]], "tempo": 1.1, "pause": [1.0, 4.0],
+     "aussehen": {"zufall": True, "kapuze": "#4a4a3a"}, "spruch": ["Schöner Tag für eine Reise. Hoffentlich.", "Nach Kortum? Ich würde es mir überlegen."]},
+    {"id": "wegweiser", "name": "Wegweiser", "objekt": "schild", "pos": [23, 25], "dialog": "wegweiser"},
+    {"id": "wegelagerer_anfuehrer", "name": "Wegelagerer", "pos": [6, 6], "dialog": "wegelagerer", "versteckt_wenn": "wegelagerer_besiegt", "feind": True,
+     "aussehen": {"koerper": "#4a3f35", "akzent": "#6b2a1f", "haut": "#d9b99b", "haar": "#2b1d14"}, "waffe": "eisenschwert"},
+    {"id": "wegelagerer_2", "name": "Wegelagerer", "pos": [8, 6], "dialog": "wegelagerer", "versteckt_wenn": "wegelagerer_besiegt", "feind": True,
+     "aussehen": {"koerper": "#3f3a30", "akzent": "#4a2a1a", "haut": "#c9a184", "haar": "#1d1712"}, "waffe": "jagdbogen"},
+    {"id": "wegelagerer_3", "name": "Wegelagerer", "pos": [9, 7], "dialog": "wegelagerer", "versteckt_wenn": "wegelagerer_besiegt", "feind": True,
+     "aussehen": {"koerper": "#4b4136", "akzent": "#5c3a22", "haut": "#d0a888"}, "waffe": "rostspeer"},
+]
+fig.extend(UMLAND_FIGUREN)
+
+bezirke.append({"name": "", "bereich": [2, OY + 2, 47, OY + 53]})
+bezirke.append({"name": "Umland", "bereich": [0, 0, W - 1, OY + 1]})
+bezirke.append({"name": "Vor der Stadtmauer", "bereich": [0, 0, W - 1, H - 1], "karte": False})
+
+ausloeser = [
+    {"id": "hinterhalt", "bereich": [25, 3, 31, 9], "dialog": "hinterhalt", "bedingung": "!goblins_besiegt"},
+    {"id": "nach_kortum", "bereich": [27, 0, 30, 1], "karte": "Kortum",
+     "dialog": [{"wenn": "goblins_besiegt", "id": "kortum_frei"}, {"id": "kortum_gesperrt"}]},
+]
+START = (25, 24)
 
 gelaende = {
-    "_hinweis": "Begehbarkeit in Berm. Zeichen, die hier fehlen, gelten wie in rules.json.",
+    "_hinweis": "Begehbarkeit in Berm und Umland. Zeichen, die hier fehlen, gelten wie in rules.json.",
+    "f": {"name": "Dichter Wald", "begehbar": False},
+    "h": {"name": "Hügel", "begehbar": True, "hoehe": 1},
+    "c": {"name": "Feld", "begehbar": True},
     "s": {"name": "Pflaster", "begehbar": True},
     "d": {"name": "Erde", "begehbar": True},
     "g": {"name": "Kräuterbeet", "begehbar": True},
@@ -360,11 +490,12 @@ gelaende = {
 
 loc = {
     "name": "Berm",
-    "_hinweis": ("Stadt Berm, Hauptstadt der Grafschaft Jolore. karte: ein Zeichen pro Feld. "
+    "_hinweis": ("Stadt Berm, Hauptstadt der Grafschaft Jolore, mit Umland (eine gemeinsame Karte). karte: ein Zeichen pro Feld. "
                  "gebaeude: begehbare Häuser (bereich [x1, y1, x2, y2] inkl. Wände, tueren auf dem Rand, moebel innen). "
                  "deko: Gegenstände draußen. figuren: wandern = Bereich, in dem sie umherlaufen; route = Wegpunkte; "
                  "spruch = kurze Sätze in einer Sprechblase; dialog = Gespräch aus dialoge.json. "
-                 "bezirke: Stadtviertel (Name erscheint beim Betreten). ausloeser mit wechsel: Ausgang in ein anderes Gebiet."),
+                 "bezirke: Stadtviertel (Name erscheint beim Betreten; der erste passende gilt). "
+                 "ausloeser: Bereiche, die beim Betreten einen Dialog starten (bedingung: 'flag' oder '!flag'); mit wechsel: Ausgang in ein anderes Gebiet."),
     "stimmung": "#ece4dc",
     "tor_offen": True,
     "gelaende": gelaende,
@@ -377,7 +508,7 @@ loc = {
 }
 
 # ------------------------------------------------------------ Prüfungen
-WALK = {"s", "d", "g", "k", ".", "G", "i", "j", "p", "c", "b"}
+WALK = {"s", "d", "g", "k", ".", "G", "i", "j", "p", "c", "b", "h"}
 solid = set()
 floor = {}
 for bd in buildings:
@@ -387,9 +518,9 @@ for bd in buildings:
             if (x, y) in floor:
                 sys.exit("Gebäude überlappen bei %s (%s)" % ((x, y), bd["id"]))
             floor[(x, y)] = bd["id"]
-            if grid[y][x] == "t":
+            if grid[y][x] in "tf":
                 grid[y][x] = "."
-            if grid[y][x] not in ".sd":
+            if grid[y][x] not in ".sdc":
                 sys.exit("Gebäude %s steht auf '%s' bei %s" % (bd["id"], grid[y][x], (x, y)))
             if x in (x1, x2) or y in (y1, y2):
                 solid.add((x, y))
@@ -424,7 +555,7 @@ def walkable(x, y):
 for e in fig:
     if "wandern" not in e and "route" not in e:
         solid.add(tuple(e["pos"]))
-start = (24, 4)
+start = START
 seen = {start}
 q = deque([start])
 while q:
@@ -457,6 +588,10 @@ for bd in buildings:
         for x in range(x1 + 1, x2):
             if walkable(x, y) and (x, y) not in seen:
                 sys.exit("Raum in %s teilweise abgeschnitten bei %s" % (bd["id"], (x, y)))
+for t in ausloeser:
+    x1, y1, x2, y2 = t["bereich"]
+    if not any((x, y) in seen for x in range(x1, x2 + 1) for y in range(y1, y2 + 1)):
+        sys.exit("Auslöser %s nicht erreichbar" % t["id"])
 
 if "--zeigen" in sys.argv:
     for y in range(H):
@@ -471,6 +606,7 @@ if "--zeigen" in sys.argv:
         print("%2d %s" % (y, row))
 
 # ------------------------------------------------------------ Schreiben (Zahlenlisten kompakt)
+loc["karte"] = ["".join(r) for r in grid]
 text = json.dumps(loc, ensure_ascii=False, indent=2)
 text = re.sub(r"\[\s+([-\d.,\s]+?)\s+\]", lambda mt: "[" + ", ".join(v.strip() for v in mt.group(1).split(",")) + "]", text)
 out = Path(__file__).resolve().parent.parent / "game" / "data" / "orte" / "berm.json"

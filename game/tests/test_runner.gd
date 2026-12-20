@@ -286,7 +286,7 @@ func _test_locations() -> void:
 	for f in DirAccess.get_files_at("res://data/orte"):
 		if f.ends_with(".json"):
 			ids.append(f.get_basename())
-	check(ids.size() >= 2, "Mindestens zwei Gebiete vorhanden")
+	check(ids.size() >= 1, "Mindestens ein Gebiet vorhanden")
 	for id in ids:
 		Game.new_game()
 		var loc := Data.location(id)
@@ -336,4 +336,9 @@ func _test_locations() -> void:
 			if t.has("wechsel"):
 				check(ids.has(str(t.wechsel.ort)), "%s: Ziel '%s' existiert" % [id, t.wechsel.ort])
 		ow.free()
+	# alte Spielstände (vor der gemeinsamen Karte) werden umgezogen
+	Game.from_dict({"version": 1, "ort": "berm_umland", "position": [8, 22], "gruppe": [], "flags": {}})
+	eq(Game.location, "berm", "Alter Spielstand im Umland landet in Berm")
+	Game.from_dict({"version": 1, "ort": "berm", "position": [24, 4], "gruppe": [], "flags": {}})
+	eq(Game.position, Vector2(24, 32), "Alter Spielstand in der Stadt wird verschoben")
 	Game.from_dict(saved)

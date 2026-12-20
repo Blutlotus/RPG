@@ -31,7 +31,7 @@
  "baeuerin": {
   "start": {
    "sprecher": "Bäuerin",
-   "text": "Ihr tragt Klingen – seid Ihr eine von den Söldnern? Bitte, hört mich an. Wegelagerer haben sich hinter dem Wald nördlich von hier verschanzt. Sie haben unsere Wintervorräte gestohlen.",
+   "text": "Ihr tragt Klingen – seid Ihr eine von den Söldnern? Bitte, hört mich an. Wegelagerer haben sich drüben im Wald jenseits des Bachs verschanzt. Sie haben unsere Wintervorräte gestohlen.",
    "optionen": [
     {
      "text": "Und was springt für mich dabei heraus?",
@@ -63,7 +63,7 @@
   },
   "zusage": {
    "sprecher": "Bäuerin",
-   "text": "Den Göttern sei Dank! Geht vom Hof aus nach Norden, an den Bäumen vorbei – dort ist eine Lichtung.",
+   "text": "Den Göttern sei Dank! Geht über die Brücke und dann nach links, am Waldrand entlang. Dort führt ein Pfad zu ihrer Lichtung.",
    "optionen": [
     {
      "text": "Ende",
@@ -76,7 +76,7 @@
  "baeuerin_warten": {
   "start": {
    "sprecher": "Bäuerin",
-   "text": "Die Lichtung liegt nördlich hinter dem Wald. Bitte beeilt Euch."
+   "text": "Die Lichtung liegt jenseits des Bachs im Wald, links hinter der Brücke. Bitte beeilt Euch."
   }
  },
  "baeuerin_dank": {
@@ -94,7 +94,7 @@
  "wegweiser": {
   "start": {
    "sprecher": "",
-   "text": "Ein verwitterter Wegweiser.\n\n→ Kortum\n← Berm"
+   "text": "Ein verwitterter Wegweiser.\n\n↗ Kortum\n↓ Berm"
   }
  },
  "wegelagerer": {

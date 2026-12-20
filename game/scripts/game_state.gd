@@ -4,7 +4,7 @@ extends Node
 ## Als Autoload unter dem Namen "Game" überall erreichbar.
 
 const SAVE_DIR := "user://saves"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const SLOTS := ["auto", "1", "2", "3"]
 
 var active := false
@@ -139,6 +139,23 @@ func from_dict(d: Dictionary) -> void:
 	position = Vector2(float(p[0]), float(p[1]))
 	play_time = float(d.get("spielzeit", 0.0))
 	pending_battle = ""
+	_migrate(int(d.get("version", 1)))
+
+
+## Ältere Spielstände an die aktuelle Welt anpassen.
+func _migrate(version: int) -> void:
+	if version < 2:
+		# Version 2: Umland und Stadt Berm sind eine gemeinsame Karte.
+		var start: Array = Data.campaign.get("start_position", [0, 0])
+		if location == "berm_umland":
+			location = "berm"
+			position = Vector2(float(start[0]), float(start[1]))
+		elif location == "berm":
+			position.y += 28.0
+	if not FileAccess.file_exists("res://data/orte/%s.json" % location):
+		location = str(Data.campaign.get("start_ort", ""))
+		var sp: Array = Data.campaign.get("start_position", [0, 0])
+		position = Vector2(float(sp[0]), float(sp[1]))
 
 
 func save_game(slot: String) -> bool:

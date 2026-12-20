@@ -190,8 +190,9 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - 💡 Reisekarte zwischen Regionen (auf Basis der Weltkarte), dort finden Zufallsevents statt
 - 💡 Kampfbeginn: zuerst Wechsel in eine **eigene Kampfkarte**, später evtl. Kampf direkt auf der Overworld
 - **Stand im Prototyp** ✅ (Grundgerüst, Inhalte sind Platzhalter):
-  - Erstes Gebiet „Umland von Berm“: Stadtmauer und Tor, Straße Richtung Kortum, Fluss mit Brücke, Hof, Wald, Hügel.
-  - **Stadt Berm** als eigenes, begehbares Gebiet (siehe 4.1a): durch das Stadttor erreichbar, Stadtviertel werden beim Betreten angezeigt.
+  - **Berm und Umland sind eine zusammenhängende Karte** ✅: Man läuft einfach durchs Stadttor, ohne Ladepause und ohne Taste. Das Umland liegt im Nordosten vor dem Tor: Straße nach Kortum, Bach mit Brücke (Goblin-Hinterhalt), Bauernhof mit Feldern, Wald mit dem Lager der Wegelagerer, Hügel. Der große Fluss fließt an Umland und Stadt vorbei.
+  - **Stadt Berm** (siehe 4.1a): Stadtviertel werden beim Betreten angezeigt.
+  - Weitere Gebiete (z. B. Kortum) können eigene Karten sein; Übergänge zwischen Karten sind technisch vorbereitet.
   - **Gebäude sind begehbar:** Beim Hineingehen verschwindet das Dach und die vorderen Wände werden niedrig, sodass man den Innenraum mit Möbeln und Personen sieht. Steht Seldanna hinter einem Gebäude, wird es durchscheinend. Manche Wohnhäuser sind verschlossen.
   - **Stadtleben:** Bewohner laufen umher (Wachen auf Streife, Bürger, Hafenarbeiter, Kinder, Gärtner), Händler stehen an ihren Ständen. Viele sagen kurze Sätze in Sprechblasen; wichtige Personen haben ganze Gespräche (Wirt, Schmied, Hauptmann, Priester, Kräuterfrau, Hafenmeister, Juwelier, Festungswache).
   - **Karte** (Taste M): Übersicht über das Gebiet mit Gebäuden, Vierteln, Ausgängen, wichtigen Personen und Seldannas Position.

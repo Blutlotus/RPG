@@ -57,17 +57,24 @@ func _draw() -> void:
 			if b.doors[d]:
 				draw_colored_polygon(_diamond(d.x, d.y, 0.6), Color("c8a15a"))
 	for z in ow.loc.get("bezirke", []):
+		if str(z.name) == "" or not z.get("karte", true):
+			continue
 		var r: Array = z.bereich
 		_text(_p((float(r[0]) + float(r[2])) / 2.0, (float(r[1]) + float(r[3])) / 2.0), str(z.name), 15, Color(UiKit.C_GOLD, 0.75))
 	for b in ow.buildings:
 		if b.def.has("name"):
 			_text(_p((b.x1 + b.x2) / 2.0, (b.y1 + b.y2) / 2.0) + Vector2(0, -2), str(b.def.name), 11, UiKit.C_TEXT)
 	for t in ow.loc.get("ausloeser", []):
+		var label := ""
 		if t.has("wechsel"):
+			label = str(Data.location(str(t.wechsel.ort)).get("name", ""))
+		elif t.has("karte"):
+			label = str(t.karte)
+		if label != "":
 			var r: Array = t.bereich
-			var c := _p(float(r[0]), float(r[1]))
+			var c := _p((float(r[0]) + float(r[2])) / 2.0, (float(r[1]) + float(r[3])) / 2.0)
 			draw_circle(c, a * 0.6, Color("c8a15a"))
-			_text(c + Vector2(0, -a * 1.6), "→ " + str(Data.location(str(t.wechsel.ort)).get("name", "")), 12, UiKit.C_GOLD)
+			_text(c + Vector2(0, -a * 1.6), "→ " + label, 12, UiKit.C_GOLD)
 	for f in ow.figures:
 		if f.data.has("dialog") and not f.data.has("objekt"):
 			draw_circle(_p(f.p.x, f.p.y), a * 0.35, Color("e0c27a"))

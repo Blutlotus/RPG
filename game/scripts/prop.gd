@@ -4,7 +4,7 @@ extends Node2D
 ## gezeichnet werden.
 
 ## Arten mit flackerndem Licht (werden laufend neu gezeichnet)
-const ANIMATED := ["laterne", "esse", "kamin", "altar", "kerzen"]
+const ANIMATED := ["laterne", "esse", "kamin", "altar", "kerzen", "lagerfeuer"]
 
 var kind := "tree"
 var variant := 0
@@ -272,6 +272,24 @@ func _draw_town() -> bool:
 				var o := Vector2(-14 + i * 7, -2 + (i % 2) * 4)
 				draw_line(o, o + Vector2(0, -8), Color("3d5a2a"), 1.5)
 				draw_circle(o + Vector2(0, -9), 2.5, color.lightened(0.1 * (i % 3)))
+		"lagerfeuer":
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+			for i in 7:
+				draw_circle(Vector2(16, 0).rotated(i * TAU / 7.0), 4.5, Color("5a5550"))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_line(Vector2(-12, -2), Vector2(12, 3), Color("4a3220"), 4.0)
+			draw_line(Vector2(-10, 4), Vector2(10, -4), Color("3a2a1c"), 4.0)
+			var fl := _flicker()
+			draw_colored_polygon(PackedVector2Array([Vector2(-8, -2), Vector2(0, -22 * fl), Vector2(8, -2)]), Color("e07a2a"))
+			draw_colored_polygon(PackedVector2Array([Vector2(-4, -2), Vector2(0, -13 * fl), Vector2(4, -2)]), Color("ffd27a"))
+			_glow(Vector2(0, -8), 6.0, Color("ff8a2a"))
+		"zelt":
+			draw_colored_polygon(PackedVector2Array([Vector2(-32, 2), Vector2(-2, -44), Vector2(0, 18)]), color.darkened(0.1))
+			draw_colored_polygon(PackedVector2Array([Vector2(0, 18), Vector2(-2, -44), Vector2(30, 0)]), color.darkened(0.4))
+			draw_colored_polygon(PackedVector2Array([Vector2(-6, 14), Vector2(-2, -12), Vector2(4, 12)]), Color("1a1412"))
+		"heu":
+			_box(0.6, 16.0, Color("b09a4a"))
+			draw_line(Vector2(-18, -10), Vector2(2, 0), Color("8a7a3a"), 1.0)
 		"festungsmauer":
 			_block(58.0, Color("5e5850"), true)
 		"turm":
