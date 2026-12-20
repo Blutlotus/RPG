@@ -187,12 +187,12 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Isometrische, **frei begehbare** Gebiete (Städte, Wälder, Dungeons, Umland) ✅
 - Interaktion mit NPCs, Truhen, Türen und Objekten
 - Fähigkeiten außerhalb des Kampfes (z. B. Schlösser knacken, Spuren lesen, Einschüchtern) ✅
-- 💡 Reisekarte zwischen Regionen (auf Basis der Weltkarte), dort finden Zufallsevents statt
+- **Eine große, zusammenhängende Karte** ✅ (Entscheidung des Inhabers): Die Spielwelt ist durchgehend begehbar, ohne getrennte Gebiete und ohne Reisekarte. Zufallsevents finden direkt in der Welt statt. Technisch wird später nur der Teil der Welt geladen und gezeichnet, der gerade in der Nähe ist, damit es im Browser flüssig bleibt.
 - 💡 Kampfbeginn: zuerst Wechsel in eine **eigene Kampfkarte**, später evtl. Kampf direkt auf der Overworld
 - **Stand im Prototyp** ✅ (Grundgerüst, Inhalte sind Platzhalter):
   - **Berm und Umland sind eine zusammenhängende Karte** ✅: Man läuft einfach durchs Stadttor, ohne Ladepause und ohne Taste. Das Umland liegt im Nordosten vor dem Tor: Straße nach Kortum, Bach mit Brücke (Goblin-Hinterhalt), Bauernhof mit Feldern, Wald mit dem Lager der Wegelagerer, Hügel. Der große Fluss fließt an Umland und Stadt vorbei.
   - **Stadt Berm** (siehe 4.1a): Stadtviertel werden beim Betreten angezeigt.
-  - Weitere Gebiete (z. B. Kortum) können eigene Karten sein; Übergänge zwischen Karten sind technisch vorbereitet.
+  - Neue Regionen (z. B. der Weg nach Kortum und Kortum selbst) werden an diese Karte angebaut.
   - **Gebäude sind begehbar:** Beim Hineingehen verschwindet das Dach und die vorderen Wände werden niedrig, sodass man den Innenraum mit Möbeln und Personen sieht. Steht Seldanna hinter einem Gebäude, wird es durchscheinend. Manche Wohnhäuser sind verschlossen.
   - **Stadtleben:** Bewohner laufen umher (Wachen auf Streife, Bürger, Hafenarbeiter, Kinder, Gärtner), Händler stehen an ihren Ständen. Viele sagen kurze Sätze in Sprechblasen; wichtige Personen haben ganze Gespräche (Wirt, Schmied, Hauptmann, Priester, Kräuterfrau, Hafenmeister, Juwelier, Festungswache).
   - **Karte** (Taste M): Übersicht über das Gebiet mit Gebäuden, Vierteln, Ausgängen, wichtigen Personen und Seldannas Position.
