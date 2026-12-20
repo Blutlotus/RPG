@@ -24,9 +24,11 @@ Weltkarte: `docs/karte_nymbrea.webp`.
 
 ## Projektaufbau
 - `game/` ist das Godot-Projekt (`project.godot`), `docs/` das GDD, `tools/` Hilfsskripte.
-- `game/data/` enthält alle Spielwerte als JSON: Regeln, Waffen, Fähigkeiten, Einheiten, Kampfkarten (`maps/`), Oberwelt-Gebiete (`orte/`), Gespräche (`dialoge.json`), Kampagnenstart (`kampagne.json`).
-- `game/scripts/`: `battle.gd` (Kampfablauf, Initiative), `combat_rules.gd` (Formeln), `enemy_ai.gd`, `progression.gd` (EXP, Stufenaufstieg), `unit.gd`, `map_view.gd`, `hud.gd`, `prop.gd`, `data.gd` (Autoload „Data“), `game_state.gd` (Autoload „Game“: Gruppe, Merker, Spielstände, Szenenwechsel), `overworld.gd` + `overworld_hud.gd` (Oberwelt, Gespräche, Menü, Stadtleben), `building.gd` (begehbare Gebäude mit ausblendbarem Dach), `area_map.gd` (Gebietskarte, Taste M), `main_menu.gd`, `save_menu.gd`, `ui_kit.gd` (gemeinsame UI-Bausteine).
+- `game/data/` enthält alle Spielwerte als JSON: Regeln (inkl. Währung, Haltbarkeit), Waffen (mit Preis und Haltbarkeit), Gegenstände (`items.json`: Rüstung, Schmuck, Verbrauchsgüter, Beute), Händler (`haendler.json`), Fähigkeiten, Einheiten (mit Beute und Geld), Kampfkarten (`maps/`), Oberwelt-Gebiete (`orte/`), Gespräche (`dialoge.json`, Option `handel` öffnet einen Händler), Kampagnenstart (`kampagne.json`, inkl. Startgeld und -inventar).
+- Geld wird überall als ganze Zahl in **Bronze** gezählt (10 Bronze = 1 Silber, 100 Silber = 1 Gold); Anzeige über `Items.format_money`.
+- `game/scripts/`: `battle.gd` (Kampfablauf, Initiative), `combat_rules.gd` (Formeln), `enemy_ai.gd`, `progression.gd` (EXP, Stufenaufstieg), `unit.gd`, `map_view.gd`, `hud.gd`, `prop.gd`, `data.gd` (Autoload „Data“), `game_state.gd` (Autoload „Game“: Gruppe, Merker, Spielstände, Szenenwechsel), `overworld.gd` + `overworld_hud.gd` (Oberwelt, Gespräche, Menü, Stadtleben), `building.gd` (begehbare Gebäude mit ausblendbarem Dach), `area_map.gd` (Gebietskarte, Taste M), `items.gd` (Gegenstände, Geld, Preise), `party_menu.gd` (Gefolge-Übersicht, Taste G), `shop_menu.gd` (Handel), `main_menu.gd`, `save_menu.gd`, `ui_kit.gd` (gemeinsame UI-Bausteine).
 - `orte/berm.json` enthält Stadt **und** Umland als eine gemeinsame Karte (Umland oben, Stadt ab Zeile 30). `tools/gen_berm.py` hat den ersten Entwurf erzeugt (mit Prüfungen auf Erreichbarkeit). Ein erneuter Lauf überschreibt die Datei; Änderungen danach direkt im JSON machen.
+- Auf der Oberwelt läuft nur Seldanna; die Gruppe steht in `Game.roster` (mit `ausruestung`), Geld und Inventar in `Game.geld` / `Game.inventar`. Spielstand-Version 3 (`_migrate` ergänzt ältere Stände).
 - Startszene ist das Hauptmenü. Spielstände: JSON unter `user://saves/` (im Browser: IndexedDB).
 
 ## Testen und Ausliefern

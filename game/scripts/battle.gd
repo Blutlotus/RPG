@@ -41,6 +41,9 @@ var turns := 0
 var finished := false
 var fallen: Array = []
 var level_ups: Array = []
+## Beute aus besiegten Gegnern (wird nur bei einem Sieg gutgeschrieben)
+var spoils_money := 0
+var spoils_items: Array = []
 var busy := false
 var campaign := false
 
@@ -464,9 +467,13 @@ func _finish(victory: bool, reason: String) -> void:
 	var t := "%s\n\nZüge: %d\nGefallene Gefährten: %s" % [reason, turns, lost]
 	if not level_ups.is_empty():
 		t += "\nStufenaufstiege: %s" % ", ".join(level_ups)
+	if victory and campaign:
+		t += "\n[color=#d9b26a]Beute: %s[/color]" % _spoils_text()
 	if autoplay:
 		if campaign and victory:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
+			Game.add_spoils(spoils_money, spoils_items)
+			print("BEUTE: %s | Geld jetzt %s | Inventar: %s" % [_spoils_text(), Items.format_money(Game.geld), Game.inventar])
 			var info: Array = Game.roster.map(func(d: Dictionary) -> String: return "%s St.%d EXP %d" % [d.vorlage, int(d.stufe), int(d.exp)])
 			print("GRUPPE: %s | Flags: %s | Gefallen: %s" % [", ".join(info), Game.flags.keys(), Game.fallen])
 		print("ERGEBNIS: %s | Züge %d | Gefallen: %s | Aufstiege: %s" % ["SIEG" if victory else "NIEDERLAGE", turns, lost, ", ".join(level_ups)])
@@ -475,6 +482,7 @@ func _finish(victory: bool, reason: String) -> void:
 	if campaign:
 		if victory:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
+			Game.add_spoils(spoils_money, spoils_items)
 			if not fallen.is_empty():
 				t += "\n\n[color=#e0485a]Die Gefallenen kehren nicht zurück.[/color]"
 			hud.show_end(true, t, [["Weiter", func() -> void: Game.return_to_overworld()]])
@@ -482,6 +490,18 @@ func _finish(victory: bool, reason: String) -> void:
 			hud.show_end(false, t, [["Automatischen Spielstand laden", _load_auto], ["Hauptmenü", _to_menu]])
 	else:
 		hud.show_end(victory, t, [["Nochmal kämpfen", func() -> void: get_tree().reload_current_scene()]])
+
+
+func _spoils_text() -> String:
+	var parts: Array = []
+	if spoils_money > 0:
+		parts.append(Items.format_money(spoils_money))
+	var counts := {}
+	for id in spoils_items:
+		counts[id] = int(counts.get(id, 0)) + 1
+	for id in counts:
+		parts.append(("%s ×%d" % [Items.name_of(id), counts[id]]) if int(counts[id]) > 1 else Items.name_of(id))
+	return "nichts" if parts.is_empty() else ", ".join(parts)
 
 
 func _load_auto() -> void:
@@ -498,7 +518,12 @@ func _to_menu() -> void:
 func _player_actions() -> Array:
 	var acts: Array = []
 	acts.append({"id": "move", "label": "Bewegen", "enabled": not moved})
-	acts.append({"id": "attack", "label": "Angriff (%s)" % current.weapon.get("name", "Waffe"), "enabled": not acted and not targets_from(current, current.cell, {}).is_empty()})
+	var wname := str(current.weapon.get("name", "Waffe"))
+	if current.weapon_broken():
+		wname += " – %s stumpf" % Items.name_of(current.weapon_id)
+	elif current.durability > 0:
+		wname += " %d/%d" % [current.durability, Items.max_durability(current.weapon_id)]
+	acts.append({"id": "attack", "label": "Angriff (%s)" % wname, "enabled": not acted and not targets_from(current, current.cell, {}).is_empty()})
 	for ab_id in current.abilities:
 		var ab: Dictionary = Data.abilities.get(ab_id, {}).duplicate()
 		ab["id"] = ab_id
@@ -508,6 +533,12 @@ func _player_actions() -> Array:
 			label += " (−%d LP)" % cost
 		var ok: bool = not acted and current.hp > cost and not targets_from(current, current.cell, ab).is_empty()
 		acts.append({"id": "ability:" + ab_id, "label": label, "enabled": ok, "tooltip": str(ab.get("beschreibung", ""))})
+	if campaign:
+		for e in Game.inventar:
+			if Items.typ(str(e.id)) != "verbrauch":
+				continue
+			var heal := int(Items.get_def(str(e.id)).get("heilung", 0))
+			acts.append({"id": "item:" + str(e.id), "label": "%s ×%d (+%d LP)" % [Items.name_of(str(e.id)), int(e.get("anzahl", 1)), heal], "enabled": not acted and current.hp < current.max_hp, "tooltip": str(Items.get_def(str(e.id)).get("beschreibung", ""))})
 	if moved and not acted:
 		acts.append({"id": "undo", "label": "Bewegung zurücknehmen", "enabled": true})
 	acts.append({"id": "wait", "label": "Zug beenden", "enabled": true})
@@ -572,6 +603,8 @@ func _on_action(id: String) -> void:
 		var ab: Dictionary = Data.abilities.get(ab_id, {}).duplicate()
 		ab["id"] = ab_id
 		_enter_target(ab)
+	elif id.begins_with("item:") and not acted:
+		_use_item(current, id.substr(5))
 	elif id == "undo" and moved and not acted:
 		current.cell = start_cell
 		current.position = cell_pos(start_cell)
@@ -579,6 +612,22 @@ func _on_action(id: String) -> void:
 		_enter_move()
 	elif id == "wait":
 		_end_turn()
+
+
+## Verbraucht einen Gegenstand aus dem gemeinsamen Inventar (z. B. einen Heiltrank).
+func _use_item(u: Unit, item_id: String) -> void:
+	var heal := int(Items.get_def(item_id).get("heilung", 0))
+	if heal <= 0 or not Game.use_item(item_id):
+		return
+	var before := u.hp
+	u.hp = mini(u.max_hp, u.hp + heal)
+	u.queue_redraw()
+	_float(u, "+%d LP" % (u.hp - before), Color("7fbf4d"))
+	hud.add_log("%s benutzt %s und heilt %d LP." % [_name(u), Items.name_of(item_id), u.hp - before])
+	hud.show_unit(u, terrain(u.cell))
+	acted = true
+	_clear_marks()
+	_after_step()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -724,11 +773,19 @@ func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
 		line = "%s greift %s an" % [_name(att), _name(def)]
 	var r1: Dictionary = await _strikes(att, def, f.atk)
 	line += ": " + ", ".join(r1.texts)
+	var worn: Array = []
+	if ab.is_empty() and att.team == "spieler" and att.wear_weapon():
+		worn.append(att)
 	var r2 := {"texts": [], "damage": 0, "killed": false}
 	if def.alive and att.alive and f.def.get("can_counter", false):
 		r2 = await _strikes(def, att, f.def)
 		line += " · Gegenangriff: " + ", ".join(r2.texts)
+		if def.team == "spieler" and def.wear_weapon():
+			worn.append(def)
 	hud.add_log(line + ".")
+	for u in worn:
+		hud.add_log("[color=#ff9a3c]%s ist stumpf geworden – %s kämpft jetzt mit bloßen Fäusten.[/color]" % [Items.name_of(u.weapon_id), u.display_name])
+		_float(u, "Waffe stumpf!", Color("ff9a3c"))
 	for u in [def, att]:
 		if not u.alive:
 			if u.team == "spieler":
@@ -819,12 +876,30 @@ func _kill(u: Unit) -> void:
 	u.active = false
 	if u.team == "spieler":
 		fallen.append(u.display_name)
+	else:
+		_roll_loot(u)
 	if fast:
 		u.visible = false
 	else:
 		var tw := create_tween()
 		tw.tween_property(u, "modulate:a", 0.0, 0.5)
 		tw.tween_callback(func() -> void: u.visible = false)
+
+
+## Würfelt Geld und Beute eines besiegten Gegners aus (units.json: geld, beute).
+func _roll_loot(u: Unit) -> void:
+	var tpl: Dictionary = Data.unit_templates.get(u.template_id, {})
+	var g: Array = tpl.get("geld", [0, 0])
+	var money := rng.randi_range(int(g[0]), int(g[1])) if g.size() >= 2 else 0
+	spoils_money += money
+	var got: Array = []
+	for b in tpl.get("beute", []):
+		if rng.randi_range(1, 100) <= int(b.get("chance", 0)) and Items.exists(str(b.id)):
+			spoils_items.append(str(b.id))
+			got.append(Items.name_of(str(b.id)))
+	if money > 0 or not got.is_empty():
+		var parts: Array = [Items.format_money(money)] if money > 0 else []
+		hud.add_log("[color=#d9b26a]Beute: %s[/color]" % ", ".join(parts + got))
 
 
 func _name(u: Unit) -> String:

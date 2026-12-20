@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.6 · Stand 20.12.2026
+> **Status:** Entwurf · Version 0.7 · Stand 20.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -110,7 +110,8 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 
 ### 4.4 Gesellschaft und Alltag ❓
 - Adelsränge (König → Graf → Baron …?)
-- Währung
+- **Währung** ✅: Bezahlt wird in **Bronze, Silber und Gold**. 10 Bronze = 1 Silber, 100 Silber = 1 Gold (1 Gold = 1000 Bronze). Im Spiel als „1 G 23 S 4 B“ angezeigt.
+  - ❓ Haben die Münzen eigene Namen (z. B. nach der Gräfin oder dem Reich)? Gelten sie überall in Nymbrea?
 - Religion und Götter: siehe 4.5
 - Technologiestand (Armbrüste? Schießpulver?)
 
@@ -196,8 +197,10 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
   - **Gebäude sind begehbar:** Beim Hineingehen verschwindet das Dach und die vorderen Wände werden niedrig, sodass man den Innenraum mit Möbeln und Personen sieht. Steht Seldanna hinter einem Gebäude, wird es durchscheinend. Manche Wohnhäuser sind verschlossen.
   - **Stadtleben:** Bewohner laufen umher (Wachen auf Streife, Bürger, Hafenarbeiter, Kinder, Gärtner), Händler stehen an ihren Ständen. Viele sagen kurze Sätze in Sprechblasen; wichtige Personen haben ganze Gespräche (Wirt, Schmied, Hauptmann, Priester, Kräuterfrau, Hafenmeister, Juwelier, Festungswache).
   - **Karte** (Taste M): Übersicht über das Gebiet mit Gebäuden, Vierteln, Ausgängen, wichtigen Personen und Seldannas Position.
-  - 💡 Später: Tag und Nacht mit Tagesablauf der Bewohner (abhängig von den Vampirregeln), Händler mit echtem Handel, Aufträge von Stadtbewohnern.
-  - Steuerung: Klick (Wegfindung) oder WASD/Pfeiltasten; E/Leertaste spricht an; Esc öffnet das Menü. Die Gruppe folgt Seldanna.
+  - 💡 Später: Tag und Nacht mit Tagesablauf der Bewohner (abhängig von den Vampirregeln), Aufträge von Stadtbewohnern.
+  - **Auf der Karte läuft nur Seldanna** ✅ (Entscheidung des Inhabers). Ihr Gefolge sieht man in einer **Übersicht**, die man jederzeit aufrufen kann (Taste G oder Knopf „Gefolge“): Werte mit Boni durch Ausrüstung, Ausrüstung anlegen und ablegen, gemeinsames Inventar, Geld und die Gefallenen.
+  - **Händler** (im Prototyp): Schmied (Waffen, Rüstungen, Waffen schärfen), Kräuterfrau (Heilmittel), Juwelier (Schmuck) und der fahrende Händler vor dem Tor. Handel startet aus dem Gespräch heraus.
+  - Steuerung: Klick (Wegfindung) oder WASD/Pfeiltasten; E/Leertaste spricht an; G öffnet das Gefolge; M die Karte; Esc das Menü.
   - Gespräche mit Antwortmöglichkeiten; Antworten können **Merker** setzen (z. B. „Auftrag angenommen“) und Kämpfe starten.
   - Betritt die Gruppe bestimmte Bereiche, startet ein Ereignis (Beispiel: Goblin-Hinterhalt an der Brücke, mit Möglichkeit zum Rückzug).
   - Kampf → nach dem Sieg zurück in die Oberwelt; EXP, Stufen und Gefallene bleiben erhalten (Permadeath).
@@ -242,11 +245,18 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - **Fähigkeiten** im und außerhalb des Kampfes ✅
 
 ### 7.6 Gegenstände
-- **Inventar** ✅. 💡 Jede Einheit trägt wenige Plätze bei sich, der Rest liegt im Tross oder im Lager.
-- **Ausrüstung** ✅: Waffen, Rüstung, Schmuck (passt zu Seldanna)
-- **Waffenhaltbarkeit** ✅, 💡 mit Reparatur in der Schmiede oder durch Handwerker in der Truppe
+- **Inventar** ✅. Im Prototyp ein **gemeinsames Inventar** für die ganze Gruppe; Heilmittel daraus kann jede Einheit im Kampf benutzen (kostet die Aktion des Zuges). 💡 Später: Jede Einheit trägt wenige Plätze bei sich, der Rest liegt im Tross oder im Lager.
+- **Ausrüstung** ✅: je Gefährte ein Platz für **Waffe, Rüstung und Schmuck** (im Prototyp umgesetzt)
+  - Die **Rüstung** bestimmt die Rüstungsklasse (Stoff, Leder, Kette, Platte, siehe 7.3) und kann Werte ändern (z. B. Schuppenpanzer: VER +2, TEM −1).
+  - **Schmuck** gibt Boni (z. B. Glückstaler: GLÜ +2). 💡 Passt zu Seldanna als Kunstsammlerin: seltene Schmuckstücke als Sammelobjekte.
+  - 💡 Jeder Gefährte kann nur bestimmte Waffenarten führen (Seldanna Schwerter, Speerträger Speere …). Steht in `units.json → waffenarten`.
+  - 💡 Die Ausrüstung gefallener Gefährten wird nach dem Kampf geborgen und landet im Inventar.
+- **Waffenhaltbarkeit** ✅ (im Prototyp umgesetzt): 💡 Jeder Angriff, auch ein Gegenangriff, kostet 1 Haltbarkeit. Bei 0 ist die Waffe **stumpf**; die Einheit kämpft dann mit bloßen Fäusten, bis der **Schmied** die Waffe schärft (je stumpfer, desto teurer). Gegnerwaffen nutzen sich nicht ab. 💡 Später auch Handwerker in der Truppe.
+- **Beute** (im Prototyp): Besiegte Gegner lassen Geld und manchmal Gegenstände fallen (Goblinohren, Heiltränke …). Gutgeschrieben wird sie nur bei einem Sieg.
 - **Lager** ✅ in der Burg
-- **Handel** ✅. 💡 Preise hängen vom Ruf und von Ereignissen ab (Krieg → teures Eisen).
+- **Handel** ✅ (im Prototyp umgesetzt): kaufen, verkaufen, Waffen schärfen. Händler zahlen beim Ankauf nur einen Teil des Preises (meist die Hälfte). 💡 Preise hängen vom Ruf und von Ereignissen ab (Krieg → teures Eisen).
+- 💡 Startausstattung: 35 Silber, 3 Heiltränke, 2 Kräuterverbände.
+- Alle Gegenstände, Preise und Händler stehen in `game/data/items.json`, `weapons.json` und `haendler.json`. **Namen, Preise und Werte sind Platzhalter** ❓ und können frei geändert werden.
 
 ### 7.7 Burg und Herrschaft ✅
 - Eine Burg wird erworben und **schrittweise ausgebaut**, ohne freien Bau: Gebäude werden auf festen Plätzen errichtet und verbessert.
@@ -319,6 +329,9 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Seldanna ist ein Vampir, unentdeckt unter den Menschen, einst adlige Tochter, heute Söldnerin.
 - Berm ist die Hauptstadt der Grafschaft Jolore unter Gräfin Ophelia Windhold; Kortum wird Seldannas Sitz.
 - Berm: reiche Handelsstadt, Festung im Zentrum, Fluss mit Hafen im Südosten; Götter Redagros, Lynera, Berinte; Seldanna ist gerade erst aus ihrem Heimatdorf nach Berm gekommen.
+- Eine große, zusammenhängende Weltkarte.
+- Währung: Bronze, Silber, Gold (10 Bronze = 1 Silber, 100 Silber = 1 Gold).
+- Auf der Karte läuft nur Seldanna; das Gefolge zeigt eine eigene Übersicht.
 
 **Wichtig für die nächsten Schritte**
 1. **Vampirregeln in Nymbrea:** Was bewirkt Sonnenlicht? Wie oft müssen Vampire trinken? Was bewirkt der Biss (Bindung wie bei Natalie und Norn)? Wie entsteht ein Vampir?
@@ -330,7 +343,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 7. Zu welchem Reich gehört Jolore?
 
 **Später**
-- Fraktionen, Religion, Währung, Adelsränge
+- Fraktionen, Religion, Namen der Münzen, Adelsränge
 - Spoiler-Grenzen zum Buch
 - Grafikstil
 - Vesperiden

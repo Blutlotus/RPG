@@ -8,6 +8,8 @@ var unit_templates: Dictionary = {}
 var abilities: Dictionary = {}
 var campaign: Dictionary = {}
 var dialogues: Dictionary = {}
+var items: Dictionary = {}
+var traders: Dictionary = {}
 var _locations: Dictionary = {}
 
 
@@ -22,6 +24,8 @@ func reload() -> void:
 	abilities = load_json("res://data/abilities.json")
 	campaign = load_json("res://data/kampagne.json")
 	dialogues = load_json("res://data/dialoge.json")
+	items = load_json("res://data/items.json")
+	traders = load_json("res://data/haendler.json")
 	_locations.clear()
 
 

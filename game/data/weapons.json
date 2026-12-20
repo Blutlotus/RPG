@@ -1,13 +1,17 @@
 {
-  "_hinweis": "Waffen. klasse = Waffendreieck, schadensart = gegen Rüstung, macht = Grundschaden, treffer/krit in Prozentpunkten, schlaege = Treffer pro Angriff.",
-  "doppelklingen": {"name": "Doppelklingen", "klasse": "schwert", "schadensart": "hieb", "macht": 4, "treffer": 85, "krit": 10, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 2},
-  "speer": {"name": "Eisenspeer", "klasse": "speer", "schadensart": "stich", "macht": 7, "treffer": 80, "krit": 0, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1},
-  "langbogen": {"name": "Langbogen", "klasse": "bogen", "schadensart": "stich", "macht": 6, "treffer": 85, "krit": 5, "reichweite_min": 2, "reichweite_max": 3, "schlaege": 1},
-  "streitaxt": {"name": "Streitaxt", "klasse": "axt", "schadensart": "hieb", "macht": 9, "treffer": 70, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1},
-  "rostspeer": {"name": "Rostiger Speer", "klasse": "speer", "schadensart": "stich", "macht": 5, "treffer": 75, "krit": 0, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1},
-  "schartaxt": {"name": "Schartige Axt", "klasse": "axt", "schadensart": "hieb", "macht": 7, "treffer": 65, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1},
-  "kurzbogen": {"name": "Kurzbogen", "klasse": "bogen", "schadensart": "stich", "macht": 4, "treffer": 80, "krit": 0, "reichweite_min": 2, "reichweite_max": 2, "schlaege": 1},
-  "stachelkeule": {"name": "Stachelkeule", "klasse": "keule", "schadensart": "wucht", "macht": 8, "treffer": 70, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1},
-  "eisenschwert": {"name": "Eisenschwert", "klasse": "schwert", "schadensart": "hieb", "macht": 5, "treffer": 90, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1},
-  "jagdbogen": {"name": "Jagdbogen", "klasse": "bogen", "schadensart": "stich", "macht": 5, "treffer": 85, "krit": 0, "reichweite_min": 2, "reichweite_max": 2, "schlaege": 1}
+  "_hinweis": "Waffen. klasse = Waffendreieck, schadensart = gegen Rüstung, macht = Grundschaden, treffer/krit in Prozentpunkten, schlaege = Treffer pro Angriff. preis in Bronze (10 Bronze = 1 Silber, 100 Silber = 1 Gold). haltbarkeit = Anzahl Angriffe, bis die Waffe stumpf ist.",
+  "doppelklingen": {"name": "Doppelklingen", "klasse": "schwert", "schadensart": "hieb", "macht": 4, "treffer": 85, "krit": 10, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 2, "preis": 900, "haltbarkeit": 40},
+  "speer": {"name": "Eisenspeer", "klasse": "speer", "schadensart": "stich", "macht": 7, "treffer": 80, "krit": 0, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 250, "haltbarkeit": 35},
+  "langbogen": {"name": "Langbogen", "klasse": "bogen", "schadensart": "stich", "macht": 6, "treffer": 85, "krit": 5, "reichweite_min": 2, "reichweite_max": 3, "schlaege": 1, "preis": 350, "haltbarkeit": 35},
+  "streitaxt": {"name": "Streitaxt", "klasse": "axt", "schadensart": "hieb", "macht": 9, "treffer": 70, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 450, "haltbarkeit": 30},
+  "rostspeer": {"name": "Rostiger Speer", "klasse": "speer", "schadensart": "stich", "macht": 5, "treffer": 75, "krit": 0, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 80, "haltbarkeit": 20},
+  "schartaxt": {"name": "Schartige Axt", "klasse": "axt", "schadensart": "hieb", "macht": 7, "treffer": 65, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 90, "haltbarkeit": 20},
+  "kurzbogen": {"name": "Kurzbogen", "klasse": "bogen", "schadensart": "stich", "macht": 4, "treffer": 80, "krit": 0, "reichweite_min": 2, "reichweite_max": 2, "schlaege": 1, "preis": 120, "haltbarkeit": 30},
+  "stachelkeule": {"name": "Stachelkeule", "klasse": "keule", "schadensart": "wucht", "macht": 8, "treffer": 70, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 200, "haltbarkeit": 30},
+  "eisenschwert": {"name": "Eisenschwert", "klasse": "schwert", "schadensart": "hieb", "macht": 5, "treffer": 90, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 400, "haltbarkeit": 40},
+  "jagdbogen": {"name": "Jagdbogen", "klasse": "bogen", "schadensart": "stich", "macht": 5, "treffer": 85, "krit": 0, "reichweite_min": 2, "reichweite_max": 2, "schlaege": 1, "preis": 200, "haltbarkeit": 35},
+  "stahlschwert": {"name": "Stahlschwert", "klasse": "schwert", "schadensart": "hieb", "macht": 7, "treffer": 85, "krit": 5, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 900, "haltbarkeit": 45},
+  "stahlspeer": {"name": "Stahlspeer", "klasse": "speer", "schadensart": "stich", "macht": 9, "treffer": 80, "krit": 0, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "preis": 700, "haltbarkeit": 40},
+  "wurfspeer": {"name": "Wurfspeer", "klasse": "speer", "schadensart": "stich", "macht": 5, "treffer": 70, "krit": 0, "reichweite_min": 1, "reichweite_max": 2, "schlaege": 1, "preis": 450, "haltbarkeit": 20},
+  "handaxt": {"name": "Handaxt", "klasse": "axt", "schadensart": "hieb", "macht": 6, "treffer": 65, "krit": 0, "reichweite_min": 1, "reichweite_max": 2, "schlaege": 1, "preis": 500, "haltbarkeit": 20}
 }

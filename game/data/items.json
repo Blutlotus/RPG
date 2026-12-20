@@ -1,0 +1,20 @@
+{
+  "_hinweis": "Gegenstände außer Waffen (Waffen stehen in weapons.json). typ: ruestung, schmuck, verbrauch, beute. ruestung: ruestungsart (stoff, leder, kette, platte) bestimmt, welche Schadensart effektiv ist; boni = Wertänderungen beim Tragen. schmuck: boni. verbrauch: heilung = geheilte LP (im Kampf als Aktion). preis in Bronze. Alles Platzhalter.",
+  "kleidung": {"name": "Einfache Kleidung", "typ": "ruestung", "ruestungsart": "stoff", "boni": {}, "preis": 20, "beschreibung": "Schützt vor Wind, nicht vor Klingen."},
+  "lederwams": {"name": "Lederwams", "typ": "ruestung", "ruestungsart": "leder", "boni": {}, "preis": 150, "beschreibung": "Leicht und beweglich."},
+  "beschlagenes_leder": {"name": "Beschlagenes Leder", "typ": "ruestung", "ruestungsart": "leder", "boni": {"verteidigung": 1}, "preis": 450, "beschreibung": "Leder mit eingenieteten Metallplättchen."},
+  "kettenhemd": {"name": "Kettenhemd", "typ": "ruestung", "ruestungsart": "kette", "boni": {}, "preis": 600, "beschreibung": "Hält Hiebe gut ab."},
+  "schuppenpanzer": {"name": "Schuppenpanzer", "typ": "ruestung", "ruestungsart": "kette", "boni": {"verteidigung": 2, "tempo": -1}, "preis": 1400, "beschreibung": "Schwer, aber zuverlässig."},
+  "plattenpanzer": {"name": "Plattenpanzer", "typ": "ruestung", "ruestungsart": "platte", "boni": {}, "preis": 2500, "beschreibung": "Kaum eine Klinge kommt hindurch – ein Streitkolben schon."},
+  "glueckstaler": {"name": "Glückstaler", "typ": "schmuck", "boni": {"glueck": 2}, "preis": 300, "beschreibung": "Eine alte Münze an einer Schnur."},
+  "jaspisring": {"name": "Jaspisring", "typ": "schmuck", "boni": {"resistenz": 2}, "preis": 600, "beschreibung": "Soll vor Zauberei schützen."},
+  "silberreif": {"name": "Silberreif", "typ": "schmuck", "boni": {"tempo": 1}, "preis": 900, "beschreibung": "Leicht wie eine Feder."},
+  "rubinring": {"name": "Rubinring", "typ": "schmuck", "boni": {"magie": 1, "glueck": 1}, "preis": 1500, "beschreibung": "Ein Stein so rot wie Blut."},
+  "kraeuterverband": {"name": "Kräuterverband", "typ": "verbrauch", "heilung": 6, "preis": 25, "beschreibung": "Heilt 6 LP."},
+  "heiltrank": {"name": "Heiltrank", "typ": "verbrauch", "heilung": 12, "preis": 60, "beschreibung": "Heilt 12 LP."},
+  "starker_heiltrank": {"name": "Starker Heiltrank", "typ": "verbrauch", "heilung": 25, "preis": 180, "beschreibung": "Heilt 25 LP."},
+  "goblinohr": {"name": "Goblinohr", "typ": "beute", "preis": 12, "beschreibung": "Manche zahlen eine Prämie dafür."},
+  "glitzerstein": {"name": "Glitzerstein", "typ": "beute", "preis": 80, "beschreibung": "Ein hübscher, wertloser Stein? Nicht ganz wertlos."},
+  "silberkette": {"name": "Silberkette", "typ": "beute", "preis": 200, "beschreibung": "Gestohlen, ohne Zweifel."},
+  "lederbeutel": {"name": "Lederbeutel", "typ": "beute", "preis": 30, "beschreibung": "Leer, aber gut gearbeitet."}
+}

@@ -1,12 +1,15 @@
 extends CanvasLayer
 ## Oberfläche der Overworld: Ortsname, Hinweis zum Interagieren, Dialogfenster,
-## Pausemenü (Gruppe, Speichern, Laden, Hauptmenü) und kurze Meldungen.
+## Pausemenü (Gefolge, Speichern, Laden, Hauptmenü), Gefolge-Übersicht, Handel
+## und kurze Meldungen.
 
 signal option_chosen(index: int)
 signal menu_opened
 signal menu_closed
 
 const SaveMenu := preload("res://scripts/save_menu.gd")
+const PartyMenu := preload("res://scripts/party_menu.gd")
+const ShopMenu := preload("res://scripts/shop_menu.gd")
 
 var root: Control
 var place_label: Label
@@ -18,6 +21,9 @@ var dialog_text: RichTextLabel
 var dialog_options: VBoxContainer
 var toast: Label
 var menu_layer: Control
+## Was gerade im Menü offen ist: "menu", "gefolge", "handel" …
+var menu_kind := ""
+var money_label: Label
 var dialog_open := false
 var area_map: Control
 var map_layer: Control
@@ -37,7 +43,10 @@ func _ready() -> void:
 	pp.add_child(pv)
 	place_label = UiKit.label("", 18, UiKit.C_GOLD)
 	pv.add_child(place_label)
-	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · M: Karte · Esc: Menü", 12, UiKit.C_DIM))
+	money_label = UiKit.label("", 14, UiKit.C_TEXT)
+	pv.add_child(money_label)
+	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · G: Gefolge · M: Karte · Esc: Menü", 12, UiKit.C_DIM))
+	refresh_money()
 
 	var mb := UiKit.button("Menü", 110)
 	mb.anchor_left = 1.0
@@ -57,6 +66,15 @@ func _ready() -> void:
 	kb.offset_bottom = 46
 	kb.pressed.connect(toggle_map)
 	root.add_child(kb)
+	var gb := UiKit.button("Gefolge", 110)
+	gb.anchor_left = 1.0
+	gb.anchor_right = 1.0
+	gb.offset_left = -360
+	gb.offset_right = -250
+	gb.offset_top = 10
+	gb.offset_bottom = 46
+	gb.pressed.connect(open_party)
+	root.add_child(gb)
 
 	prompt_panel = UiKit.panel(UiKit.C_GOLD)
 	prompt_panel.anchor_left = 0.5
@@ -141,6 +159,10 @@ func map_is_open() -> bool:
 	return map_layer != null and map_layer.visible
 
 
+func refresh_money() -> void:
+	money_label.text = "Geld: %s" % Items.format_money(Game.geld)
+
+
 func set_place(name: String) -> void:
 	place_label.text = name
 
@@ -211,13 +233,40 @@ func close_menu() -> void:
 	if menu_layer != null:
 		menu_layer.queue_free()
 		menu_layer = null
+	menu_kind = ""
+	refresh_money()
 	menu_closed.emit()
+
+
+## Gefolge-Übersicht (Taste G oder Knopf „Gefolge“).
+func open_party(from_menu: bool = false) -> void:
+	if dialog_open or map_is_open() or (menu_layer != null and not from_menu):
+		return
+	if not from_menu:
+		menu_opened.emit()
+	var m := PartyMenu.new()
+	m.closed.connect(_show_main_menu if from_menu else close_menu)
+	_new_layer(m)
+	menu_kind = "gefolge"
+
+
+## Handelsfenster eines Händlers aus data/haendler.json.
+func open_shop(trader_id: String) -> void:
+	if menu_layer != null:
+		return
+	menu_opened.emit()
+	var m := ShopMenu.new()
+	m.trader_id = trader_id
+	m.closed.connect(close_menu)
+	_new_layer(m)
+	menu_kind = "handel"
 
 
 func _new_layer(content: Control) -> void:
 	if menu_layer != null:
 		menu_layer.queue_free()
 	menu_layer = UiKit.dimmer(0.6)
+	prompt_panel.visible = false
 	root.add_child(menu_layer)
 	menu_layer.add_child(UiKit.centered(content))
 
@@ -231,7 +280,7 @@ func _show_main_menu() -> void:
 	v.add_child(UiKit.label("Spielzeit: %s" % UiKit.format_time(Game.play_time), 13, UiKit.C_DIM))
 	var items := [
 		["Weiterspielen", close_menu],
-		["Gruppe", _show_party],
+		["Gefolge", func() -> void: open_party(true)],
 		["Speichern", func() -> void: _show_saves("save")],
 		["Laden", func() -> void: _show_saves("load")],
 		["Hauptmenü", func() -> void: Game.to_main_menu()],
@@ -243,6 +292,7 @@ func _show_main_menu() -> void:
 		if it[0] == "Weiterspielen":
 			UiKit.focus_later(b)
 	_new_layer(p)
+	menu_kind = "menu"
 
 
 func _show_saves(mode: String) -> void:
@@ -253,32 +303,3 @@ func _show_saves(mode: String) -> void:
 		if Game.load_game(slot):
 			Game.return_to_overworld())
 	_new_layer(m)
-
-
-func _show_party() -> void:
-	var p := UiKit.panel(UiKit.C_GOLD)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	p.add_child(v)
-	v.add_child(UiKit.label("Gruppe", 24, UiKit.C_GOLD))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 10)
-	v.add_child(grid)
-	for d in Game.roster:
-		var tpl: Dictionary = Data.unit_templates.get(str(d.get("vorlage", "")), {})
-		var w: Dictionary = d.get("werte", {})
-		var r := UiKit.rich(330)
-		var t := "[b][color=#6fa8dc]%s[/color][/b]  [color=#a89a8a]%s[/color]\n" % [tpl.get("name", "?"), tpl.get("klasse", "")]
-		t += "Stufe [b]%d[/b] · EXP %d / %d · LP %d\n" % [int(d.get("stufe", 1)), int(d.get("exp", 0)), Progression.exp_needed(), int(d.get("lp", 0))]
-		t += "STÄ %d · MAG %d · GES %d · TEM %d\nGLÜ %d · VER %d · RES %d · BEW %d" % [int(w.get("staerke", 0)), int(w.get("magie", 0)), int(w.get("geschick", 0)), int(w.get("tempo", 0)), int(w.get("glueck", 0)), int(w.get("verteidigung", 0)), int(w.get("resistenz", 0)), int(w.get("bewegung", 0))]
-		r.text = t
-		grid.add_child(r)
-	if not Game.fallen.is_empty():
-		v.add_child(UiKit.label("Gefallen: " + ", ".join(Game.fallen), 14, UiKit.C_ENEMY))
-	var back := UiKit.button("Zurück", 260)
-	back.pressed.connect(_show_main_menu)
-	v.add_child(back)
-	UiKit.focus_later(back)
-	_new_layer(p)

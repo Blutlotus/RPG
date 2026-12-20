@@ -27,8 +27,18 @@ var lift := 0.0:
 		if absf(value - lift) > 0.05:
 			lift = value
 			queue_redraw()
+## Rüstungsklasse (stoff, leder, kette, platte) für die Effektivität der Schadensarten
 var armor := "leder"
+## Aktuelle Kampfwerte der Waffe (bei stumpfer Waffe: unbewaffnet)
 var weapon: Dictionary = {}
+## Ausrüstung: IDs aus weapons.json / items.json
+var weapon_id := ""
+## Haltbarkeit der Waffe; -1 = nutzt sich nicht ab (Gegner)
+var durability := -1
+var armor_id := ""
+var trinket_id := ""
+## Wertänderungen durch Rüstung und Schmuck
+var bonus: Dictionary = {}
 var abilities: Array = []
 var ai_mode := "angriff"
 var is_leader := false
@@ -58,8 +68,11 @@ func setup(id: int, tpl_id: String, tpl: Dictionary, team_name: String) -> void:
 	exp_points = int(tpl.get("exp", 0))
 	growth = tpl.get("wachstum", {}).duplicate()
 	hp = max_hp
-	armor = str(tpl.get("ruestung", "leder"))
-	weapon = Data.weapons.get(str(tpl.get("waffe", "")), {}).duplicate()
+	weapon_id = str(tpl.get("waffe", ""))
+	durability = -1 if team_name == "gegner" else Items.max_durability(weapon_id)
+	armor_id = str(tpl.get("ruestung", ""))
+	trinket_id = ""
+	refresh_gear()
 	abilities = tpl.get("faehigkeiten", []).duplicate()
 	ai_mode = str(tpl.get("ki", "angriff"))
 	is_leader = bool(tpl.get("anfuehrer", false))
@@ -67,7 +80,7 @@ func setup(id: int, tpl_id: String, tpl: Dictionary, team_name: String) -> void:
 	look = tpl.get("aussehen", {})
 
 
-## Übernimmt gespeicherte Werte (Stufe, EXP, LP, Werte) aus dem Spielstand.
+## Übernimmt gespeicherte Werte (Stufe, EXP, LP, Werte, Ausrüstung) aus dem Spielstand.
 ## Die Lebenspunkte sind danach wieder voll.
 func apply_saved(d: Dictionary) -> void:
 	roster_id = str(d.get("id", template_id))
@@ -78,17 +91,62 @@ func apply_saved(d: Dictionary) -> void:
 	var werte: Dictionary = d.get("werte", {})
 	for k in werte:
 		stats[k] = int(werte[k])
+	if d.has("ausruestung"):
+		var a: Dictionary = d.ausruestung
+		weapon_id = str(a.get("waffe", ""))
+		durability = int(a.get("haltbarkeit", Items.max_durability(weapon_id)))
+		armor_id = str(a.get("ruestung", ""))
+		trinket_id = str(a.get("schmuck", ""))
+	refresh_gear()
 
 
+## Gespeichert werden die Grundwerte (ohne Boni der Ausrüstung) und die Ausrüstung.
 func to_saved() -> Dictionary:
 	var werte := {}
 	for k in STAT_KEYS:
-		werte[k] = stat(k)
-	return {"id": roster_id, "vorlage": template_id, "stufe": level, "exp": exp_points, "lp": max_hp, "werte": werte}
+		werte[k] = base_stat(k)
+	var gear := {"waffe": weapon_id, "haltbarkeit": maxi(durability, 0), "ruestung": armor_id, "schmuck": trinket_id}
+	return {"id": roster_id, "vorlage": template_id, "stufe": level, "exp": exp_points, "lp": max_hp, "werte": werte, "ausruestung": gear}
 
 
+## Wert inklusive Boni durch Rüstung und Schmuck
 func stat(key: String) -> int:
+	return maxi(0, int(stats.get(key, 0)) + int(bonus.get(key, 0)))
+
+
+func base_stat(key: String) -> int:
 	return int(stats.get(key, 0))
+
+
+## Berechnet Waffe, Rüstungsklasse und Boni aus der Ausrüstung neu.
+func refresh_gear() -> void:
+	if weapon_id != "" and Data.weapons.has(weapon_id) and durability != 0:
+		weapon = Data.weapons[weapon_id].duplicate()
+	else:
+		weapon = Data.rules.get("unbewaffnet", {"name": "Fäuste", "macht": 0, "treffer": 70, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "schadensart": "wucht"}).duplicate()
+	bonus = Items.gear_bonus(armor_id, trinket_id)
+	var ad := Items.get_def(armor_id)
+	if ad.is_empty():
+		# ältere Vorlagen: Rüstungsklasse direkt angegeben
+		armor = armor_id if armor_id in ["stoff", "leder", "kette", "platte"] else "stoff"
+	else:
+		armor = str(ad.get("ruestungsart", "stoff"))
+
+
+## Ist die Waffe stumpf (Haltbarkeit 0)?
+func weapon_broken() -> bool:
+	return weapon_id != "" and durability == 0
+
+
+## Ein Angriff nutzt die Waffe ab. Gibt true zurück, wenn sie dadurch stumpf wird.
+func wear_weapon() -> bool:
+	if durability <= 0 or weapon_id == "":
+		return false
+	durability = maxi(0, durability - int(Data.rules.get("haltbarkeit", {}).get("pro_angriff", 1)))
+	if durability == 0:
+		refresh_gear()
+		return true
+	return false
 
 
 func _process(delta: float) -> void:

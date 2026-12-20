@@ -52,5 +52,5 @@ static func apply_gains(unit: Unit, gains: Dictionary) -> void:
 			unit.max_hp += int(gains[key])
 			unit.hp += int(gains[key])
 		else:
-			unit.stats[key] = unit.stat(key) + int(gains[key])
+			unit.stats[key] = int(unit.stats.get(key, 0)) + int(gains[key])
 	unit.queue_redraw()

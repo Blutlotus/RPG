@@ -1,5 +1,5 @@
 {
- "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
+ "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
  "torwache": {
   "start": {
    "sprecher": "Torwache",
@@ -88,7 +88,17 @@
  "haendler": {
   "start": {
    "sprecher": "Fahrender Händler",
-   "text": "Waren? Später, später. Solange auf dem Pfad nach Kortum Goblins lauern, packe ich meinen Wagen nicht aus.\n\n[color=#a89a8a](Handel kommt in einer späteren Version.)[/color]"
+   "text": "Ein paar Dinge hab ich griffbereit. Den Rest packe ich erst aus, wenn auf dem Pfad nach Kortum keine Goblins mehr lauern.",
+   "optionen": [
+    {
+     "text": "Zeigt her, was Ihr habt.",
+     "handel": "haendler"
+    },
+    {
+     "text": "Später.",
+     "ende": true
+    }
+   ]
   }
  },
  "wegweiser": {
@@ -212,6 +222,10 @@
      "weiter": "spaeter"
     },
     {
+     "text": "Zeigt mir Eure Waffen und Rüstungen.",
+     "handel": "schmied"
+    },
+    {
      "text": "Meine Klingen gehen Euch nichts an.",
      "ende": true
     }
@@ -219,7 +233,17 @@
   },
   "spaeter": {
    "sprecher": "Schmied",
-   "text": "Kann ich. Kostet aber.\n\n[color=#a89a8a](Reparieren und Handeln kommen in einer späteren Version.)[/color]"
+   "text": "Kann ich. Kostet aber. Je stumpfer die Klinge, desto mehr.",
+   "optionen": [
+    {
+     "text": "Dann los.",
+     "handel": "schmied"
+    },
+    {
+     "text": "Ein andermal.",
+     "ende": true
+    }
+   ]
   }
  },
  "juwelier": {
@@ -232,6 +256,10 @@
      "weiter": "preis"
     },
     {
+     "text": "Zeigt mir, was Ihr habt.",
+     "handel": "juwelier"
+    },
+    {
      "text": "Nur schauen.",
      "ende": true
     }
@@ -239,7 +267,17 @@
   },
   "preis": {
    "sprecher": "Juwelier",
-   "text": "Mehr, als eine Söldnerin bei sich trägt, fürchte ich. Kommt wieder, wenn Eure Börse schwerer ist.\n\n[color=#a89a8a](Handel kommt in einer späteren Version.)[/color]"
+   "text": "Mehr, als eine Söldnerin gewöhnlich bei sich trägt, fürchte ich. Aber seht Euch ruhig um.",
+   "optionen": [
+    {
+     "text": "Zeigt mir Eure Stücke.",
+     "handel": "juwelier"
+    },
+    {
+     "text": "Ein andermal.",
+     "ende": true
+    }
+   ]
   }
  },
  "hauptmann": {
@@ -355,7 +393,17 @@
   },
   "traenke": {
    "sprecher": "Kräuterfrau",
-   "text": "Bald. Die Ernte ist noch nicht durch.\n\n[color=#a89a8a](Gegenstände und Handel kommen in einer späteren Version.)[/color]"
+   "text": "Aber sicher. Frisch aus dem Garten, mit Liebe gebraut. Meistens.",
+   "optionen": [
+    {
+     "text": "Zeigt her.",
+     "handel": "kraeuterfrau"
+    },
+    {
+     "text": "Später vielleicht.",
+     "ende": true
+    }
+   ]
   },
   "gift": {
    "sprecher": "Kräuterfrau",

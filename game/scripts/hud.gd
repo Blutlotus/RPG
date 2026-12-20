@@ -215,8 +215,17 @@ func show_unit(u: Unit, terrain: Dictionary) -> void:
 	t += "   Initiative: %d\n" % u.ct
 	t += "Lebenspunkte: [b]%d / %d[/b]\n" % [u.hp, u.max_hp]
 	t += "STÄ %d · MAG %d · GES %d · TEM %d\nGLÜ %d · VER %d · RES %d · BEW %d\n" % [u.stat("staerke"), u.stat("magie"), u.stat("geschick"), u.stat("tempo"), u.stat("glueck"), u.stat("verteidigung"), u.stat("resistenz"), u.stat("bewegung")]
-	t += "Rüstung: %s\n" % Data.display_name(u.armor)
-	t += "Waffe: [b]%s[/b] (%s, %s)\n" % [w.get("name", "–"), Data.display_name(str(w.get("klasse", ""))), Data.display_name(str(w.get("schadensart", "")))]
+	var arm := Items.name_of(u.armor_id) if Items.exists(u.armor_id) else Data.display_name(u.armor)
+	t += "Rüstung: %s (%s)" % [arm, Data.display_name(u.armor)]
+	if Items.exists(u.trinket_id):
+		t += " · Schmuck: %s" % Items.name_of(u.trinket_id)
+	t += "\n"
+	t += "Waffe: [b]%s[/b] (%s, %s)" % [w.get("name", "–"), Data.display_name(str(w.get("klasse", ""))), Data.display_name(str(w.get("schadensart", "")))]
+	if u.weapon_broken():
+		t += " [color=#ff9a3c]%s ist stumpf[/color]" % Items.name_of(u.weapon_id)
+	elif u.durability >= 0 and u.weapon_id != "":
+		t += " · Haltbarkeit %d/%d" % [u.durability, Items.max_durability(u.weapon_id)]
+	t += "\n"
 	t += "  Macht %d · Treffer %d · Krit %d · Reichweite %s" % [int(w.get("macht", 0)), int(w.get("treffer", 0)), int(w.get("krit", 0)), _range_text(w)]
 	if int(w.get("schlaege", 1)) > 1:
 		t += " · %d Schläge" % int(w.get("schlaege", 1))

@@ -1,6 +1,6 @@
 extends Node2D
 ## Frei begehbare Overworld. Seldanna läuft per Klick (mit Wegfindung) oder
-## mit WASD/Pfeiltasten, die Gefährten folgen ihr. Figuren lassen sich ansprechen,
+## mit WASD/Pfeiltasten; ihr Gefolge sieht man in der Übersicht (Taste G). Figuren lassen sich ansprechen,
 ## Auslöser-Bereiche starten Dialoge oder führen in ein anderes Gebiet, Dialoge
 ## können Kämpfe starten. Gebäude sind begehbar, Stadtbewohner laufen umher.
 
@@ -35,8 +35,6 @@ var pos := Vector2.ZERO
 var path: Array = []
 var pending_interact: Dictionary = {}
 var player: Unit
-var followers: Array = []
-var trail: Array = []
 var figures: Array = []
 var solid := {}
 var inside := {}
@@ -284,27 +282,29 @@ func _random_look(id: String, extra: Dictionary) -> Dictionary:
 	return look
 
 
+## Auf der Karte läuft nur Seldanna (die Anführerin); das Gefolge zeigt die Übersicht.
 func _spawn_party() -> void:
-	for i in Game.roster.size():
-		var d: Dictionary = Game.roster[i]
-		var tpl_id := str(d.get("vorlage", ""))
-		var u := Unit.new()
-		u.setup(i, tpl_id, Data.unit_templates.get(tpl_id, {}), "spieler")
-		u.apply_saved(d)
-		u.show_status = false
-		entities.add_child(u)
-		if i == 0:
-			player = u
-			# durchscheinende Kopie, damit Seldanna hinter Mauern sichtbar bleibt
-			ghost = Unit.new()
-			ghost.setup(-1, tpl_id, Data.unit_templates.get(tpl_id, {}), "spieler")
-			ghost.show_status = false
-			ghost.ghost = true
-			ghost.modulate.a = 0.32
-			ghost.z_index = 2
-			add_child(ghost)
-		else:
-			followers.append(u)
+	var lead: Dictionary = {}
+	for d in Game.roster:
+		if bool(Data.unit_templates.get(str(d.get("vorlage", "")), {}).get("anfuehrer", false)):
+			lead = d
+			break
+	if lead.is_empty():
+		lead = Game.roster[0] if not Game.roster.is_empty() else Game.unit_data_from_template("seldanna")
+	var tpl_id := str(lead.get("vorlage", "seldanna"))
+	player = Unit.new()
+	player.setup(0, tpl_id, Data.unit_templates.get(tpl_id, {}), "spieler")
+	player.apply_saved(lead)
+	player.show_status = false
+	entities.add_child(player)
+	# durchscheinende Kopie, damit Seldanna hinter Mauern sichtbar bleibt
+	ghost = Unit.new()
+	ghost.setup(-1, tpl_id, Data.unit_templates.get(tpl_id, {}), "spieler")
+	ghost.show_status = false
+	ghost.ghost = true
+	ghost.modulate.a = 0.32
+	ghost.z_index = 2
+	add_child(ghost)
 
 
 func _setup_astar() -> void:
@@ -370,8 +370,6 @@ func _process(delta: float) -> void:
 		walk_phase = 0.0
 	player.lift = absf(sin(walk_phase)) * 2.5
 	ghost.lift = player.lift
-	for i in followers.size():
-		followers[i].lift = absf(sin(walk_phase + 1.3 * (i + 1))) * 2.5 if moved else 0.0
 	_update_prompt()
 
 
@@ -402,18 +400,8 @@ func _step(v: Vector2) -> bool:
 	return false
 
 
-func _place_party(snap: bool) -> void:
+func _place_party(_snap: bool) -> void:
 	player.position = world_pos(pos)
-	if trail.is_empty() or trail[-1].distance_to(pos) > 0.15:
-		trail.append(pos)
-		if trail.size() > 120:
-			trail.pop_front()
-	for i in followers.size():
-		var idx := trail.size() - 1 - (i + 1) * 6
-		var target: Vector2 = trail[maxi(0, idx)] if not snap else pos + Vector2(0.5 * (i + 1), 0.5 * (i + 1))
-		if snap and not can_stand(target):
-			target = pos
-		followers[i].position = world_pos(target)
 	if ghost != null:
 		ghost.position = player.position
 	if camera != null:
@@ -445,6 +433,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.close_menu()
 		elif not hud.dialog_open:
 			hud.open_menu()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_G, KEY_I]:
+		if hud.menu_kind == "gefolge":
+			hud.close_menu()
+		elif not hud.dialog_open and not hud.menu_is_open() and not hud.map_is_open():
+			hud.open_party()
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_M, KEY_TAB]:
@@ -618,7 +613,7 @@ func _show_node(node_id: String) -> void:
 			dialog_opts.append(o)
 	if dialog_opts.is_empty():
 		var implicit := {"text": "Weiter" if dialog_node.has("weiter") else "Ende"}
-		for k in ["weiter", "setze", "kampf", "zurueck"]:
+		for k in ["weiter", "setze", "kampf", "zurueck", "handel"]:
 			if dialog_node.has(k):
 				implicit[k] = dialog_node[k]
 		if not dialog_node.has("weiter"):
@@ -639,13 +634,16 @@ func _on_option(i: int) -> void:
 	if o.get("zurueck", false):
 		pos = last_outside
 		Game.position = pos
-		trail.clear()
 		_place_party(true)
 		for t in loc.get("ausloeser", []):
 			inside[t.id] = _in_area(t, _cell_of(pos))
 	if o.has("kampf"):
 		hud.hide_dialog()
 		Game.start_battle.call_deferred(str(o.kampf))
+		return
+	if o.has("handel"):
+		hud.hide_dialog()
+		hud.open_shop(str(o.handel))
 		return
 	if o.has("weiter"):
 		_show_node(str(o.weiter))

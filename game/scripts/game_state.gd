@@ -1,10 +1,10 @@
 extends Node
-## Der laufende Spielstand: Gruppe, gefallene Gefährten, Story-Flags, Ort,
-## Position und Spielzeit. Speichern und Laden als JSON-Datei in user://saves.
+## Der laufende Spielstand: Gruppe (mit Ausrüstung), gefallene Gefährten, Geld,
+## Inventar, Story-Flags, Ort, Position und Spielzeit. Speichern und Laden als JSON-Datei in user://saves.
 ## Als Autoload unter dem Namen "Game" überall erreichbar.
 
 const SAVE_DIR := "user://saves"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 const SLOTS := ["auto", "1", "2", "3"]
 
 var active := false
@@ -15,6 +15,10 @@ var location := ""
 var position := Vector2.ZERO
 var play_time := 0.0
 var pending_battle := ""
+## Geld in Bronze (10 Bronze = 1 Silber, 100 Silber = 1 Gold)
+var geld := 0
+## Gemeinsames Inventar. Einträge: {"id", "anzahl"} oder bei Waffen {"id", "haltbarkeit"}
+var inventar: Array = []
 
 
 func _process(delta: float) -> void:
@@ -36,6 +40,10 @@ func new_game() -> void:
 	position = Vector2(float(p[0]), float(p[1]))
 	play_time = 0.0
 	pending_battle = ""
+	geld = int(c.get("start_geld", 0))
+	inventar = []
+	for e in c.get("start_inventar", []):
+		add_item(str(e.id), int(e.get("anzahl", 1)))
 	active = true
 
 
@@ -44,7 +52,103 @@ static func unit_data_from_template(id: String) -> Dictionary:
 	var werte := {}
 	for k in Unit.STAT_KEYS:
 		werte[k] = int(tpl.get(k, 0))
-	return {"id": id, "vorlage": id, "stufe": int(tpl.get("stufe", 1)), "exp": int(tpl.get("exp", 0)), "lp": int(tpl.get("lp", 10)), "werte": werte}
+	return {"id": id, "vorlage": id, "stufe": int(tpl.get("stufe", 1)), "exp": int(tpl.get("exp", 0)), "lp": int(tpl.get("lp", 10)), "werte": werte, "ausruestung": Items.default_equipment(id)}
+
+
+# ---------------------------------------------------------------- Inventar und Ausrüstung
+
+## Legt Gegenstände ins Inventar. Waffen bekommen je einen eigenen Eintrag;
+## durability < 0 = volle Haltbarkeit.
+func add_item(id: String, count: int = 1, durability: int = -1) -> void:
+	if not Items.exists(id) or count <= 0:
+		return
+	if Items.stackable(id):
+		for e in inventar:
+			if str(e.id) == id:
+				e.anzahl = int(e.anzahl) + count
+				return
+		inventar.append({"id": id, "anzahl": count})
+	else:
+		for i in count:
+			inventar.append({"id": id, "haltbarkeit": Items.max_durability(id) if durability < 0 else durability})
+
+
+## Nimmt count Stück aus dem Inventar-Eintrag mit diesem Index. Gibt den Eintrag zurück.
+func take_item(index: int, count: int = 1) -> Dictionary:
+	if index < 0 or index >= inventar.size():
+		return {}
+	var e: Dictionary = inventar[index]
+	if e.has("anzahl") and int(e.anzahl) > count:
+		e.anzahl = int(e.anzahl) - count
+		return {"id": e.id, "anzahl": count}
+	inventar.remove_at(index)
+	return e
+
+
+func item_index(id: String) -> int:
+	for i in inventar.size():
+		if str(inventar[i].id) == id:
+			return i
+	return -1
+
+
+func count_item(id: String) -> int:
+	var n := 0
+	for e in inventar:
+		if str(e.id) == id:
+			n += int(e.get("anzahl", 1))
+	return n
+
+
+## Verbraucht einen Gegenstand (z. B. einen Heiltrank im Kampf).
+func use_item(id: String) -> bool:
+	var i := item_index(id)
+	if i < 0:
+		return false
+	take_item(i, 1)
+	return true
+
+
+## Legt einem Gefährten einen Gegenstand aus dem Inventar an. Was vorher im
+## Platz war, wandert ins Inventar zurück.
+func equip(member: int, inv_index: int) -> bool:
+	if member < 0 or member >= roster.size() or inv_index < 0 or inv_index >= inventar.size():
+		return false
+	var d: Dictionary = roster[member]
+	var id := str(inventar[inv_index].id)
+	var slot := Items.slot_of(id)
+	if slot == "" or (slot == "waffe" and not Items.can_wield(str(d.vorlage), id)):
+		return false
+	var e := take_item(inv_index, 1)
+	unequip(member, slot)
+	var a: Dictionary = d.get("ausruestung", {})
+	a[slot] = id
+	if slot == "waffe":
+		a["haltbarkeit"] = int(e.get("haltbarkeit", Items.max_durability(id)))
+	d["ausruestung"] = a
+	return true
+
+
+## Legt einen Ausrüstungsplatz ab; der Gegenstand kommt ins Inventar.
+func unequip(member: int, slot: String) -> void:
+	if member < 0 or member >= roster.size():
+		return
+	var a: Dictionary = roster[member].get("ausruestung", {})
+	var id := str(a.get(slot, ""))
+	if id == "":
+		return
+	add_item(id, 1, int(a.get("haltbarkeit", -1)) if slot == "waffe" else -1)
+	a[slot] = ""
+	if slot == "waffe":
+		a["haltbarkeit"] = 0
+	roster[member]["ausruestung"] = a
+
+
+## Beute nach einem gewonnenen Kampf.
+func add_spoils(money: int, items: Array) -> void:
+	geld += money
+	for id in items:
+		add_item(str(id))
 
 
 func has_flag(name: String) -> bool:
@@ -106,6 +210,11 @@ func finish_battle(units: Array, victory_flag: String) -> void:
 			new_roster.append(u.to_saved())
 		else:
 			fallen.append(u.display_name)
+			# Die Ausrüstung der Gefallenen wird geborgen.
+			var gear: Dictionary = u.to_saved().ausruestung
+			add_item(str(gear.waffe), 1, int(gear.haltbarkeit))
+			add_item(str(gear.ruestung))
+			add_item(str(gear.schmuck))
 	roster = new_roster
 	if victory_flag != "":
 		set_flag(victory_flag)
@@ -127,6 +236,8 @@ func to_dict() -> Dictionary:
 		"gruppe": roster,
 		"gefallen": fallen,
 		"flags": flags,
+		"geld": geld,
+		"inventar": inventar,
 	}
 
 
@@ -139,6 +250,15 @@ func from_dict(d: Dictionary) -> void:
 	position = Vector2(float(p[0]), float(p[1]))
 	play_time = float(d.get("spielzeit", 0.0))
 	pending_battle = ""
+	geld = int(d.get("geld", 0))
+	inventar = []
+	for e in d.get("inventar", []):
+		# JSON kennt nur Kommazahlen; Anzahlen wieder als ganze Zahlen
+		var n := {"id": str(e.id)}
+		for k in ["anzahl", "haltbarkeit"]:
+			if e.has(k):
+				n[k] = int(e[k])
+		inventar.append(n)
 	_migrate(int(d.get("version", 1)))
 
 
@@ -152,6 +272,15 @@ func _migrate(version: int) -> void:
 			position = Vector2(float(start[0]), float(start[1]))
 		elif location == "berm":
 			position.y += 28.0
+	if version < 3:
+		# Version 3: Geld, Inventar und Ausrüstung
+		geld = int(Data.campaign.get("start_geld", 0))
+		inventar = []
+		for e in Data.campaign.get("start_inventar", []):
+			add_item(str(e.id), int(e.get("anzahl", 1)))
+	for m in roster:
+		if not m.has("ausruestung"):
+			m["ausruestung"] = Items.default_equipment(str(m.get("vorlage", "")))
 	if not FileAccess.file_exists("res://data/orte/%s.json" % location):
 		location = str(Data.campaign.get("start_ort", ""))
 		var sp: Array = Data.campaign.get("start_position", [0, 0])

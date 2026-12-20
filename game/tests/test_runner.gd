@@ -15,6 +15,8 @@ func _ready() -> void:
 	_test_map()
 	_test_progression()
 	_test_save_load()
+	_test_items()
+	_test_migration_v3()
 	_test_world_data()
 	_test_locations()
 	print("TESTS: %d Prüfungen, %d Fehler" % [checks, failures])
@@ -214,6 +216,123 @@ func _test_save_load() -> void:
 	Game.active = false
 
 
+func _test_items() -> void:
+	# Geld: 10 Bronze = 1 Silber, 100 Silber = 1 Gold
+	eq(Items.format_money(0), "0 B", "Geld: nichts")
+	eq(Items.format_money(7), "7 B", "Geld: Bronze")
+	eq(Items.format_money(10), "1 S", "Geld: 10 Bronze = 1 Silber")
+	eq(Items.format_money(1000), "1 G", "Geld: 100 Silber = 1 Gold")
+	eq(Items.format_money(1234), "1 G 23 S 4 B", "Geld: gemischt")
+	# Daten vollständig
+	for id in Data.weapons:
+		if not id.begins_with("_"):
+			check(int(Data.weapons[id].get("preis", 0)) > 0 and int(Data.weapons[id].get("haltbarkeit", 0)) > 0, "Waffe '%s' hat Preis und Haltbarkeit" % id)
+	for id in Data.items:
+		if not id.begins_with("_"):
+			check(Data.items[id].get("typ", "") in ["ruestung", "schmuck", "verbrauch", "beute"], "Gegenstand '%s' hat einen gültigen Typ" % id)
+			check(not Data.weapons.has(id), "Gegenstand '%s' heißt nicht wie eine Waffe" % id)
+	for id in Data.unit_templates:
+		if id.begins_with("_"):
+			continue
+		var tpl: Dictionary = Data.unit_templates[id]
+		check(Items.typ(str(tpl.get("ruestung", ""))) == "ruestung", "Rüstung von '%s' existiert" % id)
+		for b in tpl.get("beute", []):
+			check(Items.exists(str(b.id)), "Beute '%s' von '%s' existiert" % [b.id, id])
+		if tpl.has("waffenarten"):
+			check(Items.can_wield(id, str(tpl.waffe)), "'%s' kann die eigene Startwaffe führen" % id)
+	for tid in Data.traders:
+		if tid.begins_with("_"):
+			continue
+		for w in Data.traders[tid].get("waren", []):
+			check(Items.exists(str(w)) and Items.price(str(w)) > 0, "Händler '%s': Ware '%s' existiert mit Preis" % [tid, w])
+	# Boni der Ausrüstung
+	var s := make("seldanna")
+	var base := s.stat("verteidigung")
+	s.armor_id = "beschlagenes_leder"
+	s.trinket_id = "glueckstaler"
+	s.refresh_gear()
+	eq(s.stat("verteidigung"), base + 1, "Rüstung erhöht die Verteidigung")
+	eq(s.stat("glueck"), s.base_stat("glueck") + 2, "Schmuck erhöht das Glück")
+	eq(s.armor, "leder", "Rüstungsklasse kommt aus der Rüstung")
+	eq(int(s.to_saved().werte.verteidigung), base, "Gespeichert werden die Grundwerte ohne Boni")
+	Progression.apply_gains(s, {"verteidigung": 1})
+	eq(s.base_stat("verteidigung"), base + 1, "Stufenaufstieg erhöht den Grundwert, nicht den Bonus")
+	# Haltbarkeit
+	eq(s.durability, Items.max_durability("doppelklingen"), "Neue Waffe hat volle Haltbarkeit")
+	s.durability = 2
+	check(not s.wear_weapon(), "Waffe nutzt sich ab")
+	eq(s.durability, 1, "Haltbarkeit sinkt um 1")
+	check(s.wear_weapon(), "Waffe wird stumpf")
+	check(s.weapon_broken(), "Stumpfe Waffe erkannt")
+	eq(str(s.weapon.get("name", "")), str(Data.rules.unbewaffnet.name), "Mit stumpfer Waffe wird unbewaffnet gekämpft")
+	var g := make("goblin_krieger", "gegner")
+	eq(g.durability, -1, "Gegnerwaffen nutzen sich nicht ab")
+	check(not g.wear_weapon() and not g.weapon_broken(), "Gegnerwaffe bleibt heil")
+	# Preise
+	eq(Items.repair_cost("eisenschwert", Items.max_durability("eisenschwert"), 0.4), 0, "Scharfe Waffe kostet nichts")
+	check(Items.repair_cost("eisenschwert", 0, 0.4) > Items.repair_cost("eisenschwert", 20, 0.4), "Stumpfe Waffe kostet mehr")
+	check(Items.sell_price("eisenschwert", 0, 0.5) < Items.sell_price("eisenschwert", 40, 0.5), "Stumpfe Waffe bringt weniger")
+	# Inventar und Ausrüsten
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	eq(Game.geld, int(Data.campaign.start_geld), "Startgeld")
+	eq(Game.count_item("heiltrank"), 3, "Start-Heiltränke")
+	eq(str(Game.roster[0].ausruestung.waffe), "doppelklingen", "Seldanna trägt ihre Doppelklingen")
+	Game.add_item("heiltrank", 2)
+	eq(Game.count_item("heiltrank"), 5, "Gleiche Gegenstände werden gestapelt")
+	Game.add_item("eisenschwert", 2)
+	eq(Game.count_item("eisenschwert"), 2, "Waffen liegen einzeln im Inventar")
+	check(Game.use_item("heiltrank"), "Heiltrank verbrauchen")
+	eq(Game.count_item("heiltrank"), 4, "Ein Heiltrank weniger")
+	Game.add_item("beschlagenes_leder")
+	check(Game.equip(0, Game.item_index("beschlagenes_leder")), "Rüstung anlegen")
+	eq(str(Game.roster[0].ausruestung.ruestung), "beschlagenes_leder", "Neue Rüstung angelegt")
+	eq(Game.count_item("lederwams"), 1, "Alte Rüstung liegt im Inventar")
+	check(not Game.equip(1, Game.item_index("eisenschwert")), "Speerträger kann kein Schwert führen")
+	Game.roster[0].ausruestung.haltbarkeit = 7
+	check(Game.equip(0, Game.item_index("eisenschwert")), "Seldanna nimmt das Eisenschwert")
+	var di := Game.item_index("doppelklingen")
+	check(di >= 0 and int(Game.inventar[di].haltbarkeit) == 7, "Abgelegte Waffe behält ihre Haltbarkeit")
+	Game.unequip(0, "schmuck")
+	Game.unequip(0, "waffe")
+	eq(str(Game.roster[0].ausruestung.waffe), "", "Waffe abgelegt")
+	var u := make("seldanna")
+	u.apply_saved(Game.roster[0])
+	check(u.weapon.get("name", "") == Data.rules.unbewaffnet.name, "Ohne Waffe wird unbewaffnet gekämpft")
+	eq(u.stat("verteidigung"), u.base_stat("verteidigung") + 1, "Rüstungsbonus gilt nach dem Laden")
+	# Gefallene: Ausrüstung wird geborgen
+	var sp := make("speertraeger")
+	sp.apply_saved(Game.roster[1])
+	sp.alive = false
+	Game.finish_battle([sp], "")
+	eq(Game.count_item("speer"), 1, "Waffe eines Gefallenen wird geborgen")
+	Game.add_spoils(25, ["goblinohr", "goblinohr"])
+	eq(Game.count_item("goblinohr"), 2, "Beute landet im Inventar")
+	var money := Game.geld
+	check(Game.save_game("test"), "Speichern mit Inventar")
+	Game.new_game()
+	check(Game.load_game("test"), "Laden mit Inventar")
+	eq(Game.geld, money, "Geld nach dem Laden")
+	eq(Game.count_item("goblinohr"), 2, "Inventar nach dem Laden")
+	eq(Game.count_item("eisenschwert"), 2, "Waffen nach dem Laden (eines war abgelegt)")
+	eq(str(Game.roster[0].ausruestung.ruestung), "beschlagenes_leder", "Ausrüstung nach dem Laden")
+	check(typeof(Game.inventar[0].get("anzahl", Game.inventar[0].get("haltbarkeit"))) == TYPE_INT, "Anzahlen bleiben ganze Zahlen")
+	Game.delete_slot("test")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+func _test_migration_v3() -> void:
+	var saved_state := Game.to_dict()
+	var old := {"version": 2, "ort": "berm", "position": [25, 40], "gruppe": [{"id": "seldanna", "vorlage": "seldanna", "stufe": 3, "exp": 5, "lp": 30, "werte": {"tempo": 12}}], "gefallen": [], "flags": {}}
+	Game.from_dict(old)
+	eq(str(Game.roster[0].ausruestung.waffe), "doppelklingen", "Alter Spielstand: Startausrüstung ergänzt")
+	eq(Game.geld, int(Data.campaign.start_geld), "Alter Spielstand: Startgeld ergänzt")
+	eq(Game.count_item("heiltrank"), 3, "Alter Spielstand: Startinventar ergänzt")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
 func _test_world_data() -> void:
 	var c := Data.campaign
 	check(Data.location(str(c.start_ort)).has("karte"), "Startort existiert")
@@ -264,6 +383,8 @@ func _test_world_data() -> void:
 					targets.append(o.weiter)
 				if o.has("kampf"):
 					check(FileAccess.file_exists("res://data/maps/%s.json" % o.kampf), "Kampf '%s' existiert" % o.kampf)
+				if o.has("handel"):
+					check(Data.traders.has(str(o.handel)), "Händler '%s' existiert" % o.handel)
 			for tgt in targets:
 				check(dlg.has(tgt), "Dialog '%s': Knoten '%s' existiert" % [id, tgt])
 	for f in loc.figuren:

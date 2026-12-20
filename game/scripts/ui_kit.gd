@@ -80,6 +80,16 @@ static func button(text: String, width: float = 230.0) -> Button:
 	return b
 
 
+## Hebt einen Knopf als ausgewählt hervor (für Reiter und Listen).
+static func mark_selected(b: Button, selected: bool) -> void:
+	if not selected:
+		return
+	b.toggle_mode = true
+	b.button_pressed = true
+	b.add_theme_color_override("font_pressed_color", C_GOLD)
+	b.add_theme_color_override("font_hover_pressed_color", C_GOLD)
+
+
 ## Halbdurchsichtiger Hintergrund, der alles darunter abdunkelt und Klicks abfängt.
 static func dimmer(alpha: float = 0.65) -> ColorRect:
 	var c := ColorRect.new()

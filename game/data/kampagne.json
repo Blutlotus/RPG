@@ -1,6 +1,8 @@
 {
-  "_hinweis": "Startbedingungen für ein neues Spiel.",
+  "_hinweis": "Startbedingungen für ein neues Spiel. start_geld in Bronze (10 Bronze = 1 Silber, 100 Silber = 1 Gold).",
   "start_gruppe": ["seldanna", "speertraeger", "bogenschuetzin", "axtkaempfer"],
   "start_ort": "berm",
-  "start_position": [25, 24]
+  "start_position": [25, 24],
+  "start_geld": 350,
+  "start_inventar": [{"id": "heiltrank", "anzahl": 3}, {"id": "kraeuterverband", "anzahl": 2}]
 }
