@@ -282,15 +282,10 @@ func _random_look(id: String, extra: Dictionary) -> Dictionary:
 	return look
 
 
-## Auf der Karte läuft nur Seldanna (die Anführerin); das Gefolge zeigt die Übersicht.
+## Auf der Karte läuft nur Seldanna; das Gefolge zeigt die Übersicht. Während ihrer
+## Ausbildung läuft an ihrer Stelle ein Gefährte.
 func _spawn_party() -> void:
-	var lead: Dictionary = {}
-	for d in Game.roster:
-		if bool(Data.unit_templates.get(str(d.get("vorlage", "")), {}).get("anfuehrer", false)):
-			lead = d
-			break
-	if lead.is_empty():
-		lead = Game.roster[0] if not Game.roster.is_empty() else Game.unit_data_from_template("seldanna")
+	var lead := Game.map_leader()
 	var tpl_id := str(lead.get("vorlage", "seldanna"))
 	player = Unit.new()
 	player.setup(0, tpl_id, Data.unit_templates.get(tpl_id, {}), "spieler")
@@ -305,6 +300,16 @@ func _spawn_party() -> void:
 	ghost.modulate.a = 0.32
 	ghost.z_index = 2
 	add_child(ghost)
+
+
+## Wechselt die Spielfigur, wenn Seldannas Ausbildung beginnt oder endet.
+func _check_leader() -> void:
+	if str(Game.map_leader().get("id", "")) == player.roster_id:
+		return
+	player.queue_free()
+	ghost.queue_free()
+	_spawn_party()
+	_place_party(true)
 
 
 func _setup_astar() -> void:
@@ -326,6 +331,7 @@ func _process(delta: float) -> void:
 		player.lift = 0.0
 		ghost.lift = 0.0
 		return
+	_check_leader()
 	if not Game.notices.is_empty():
 		hud.show_toast("\n".join(Game.notices))
 		Game.notices.clear()

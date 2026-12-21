@@ -45,7 +45,12 @@ func _refresh() -> void:
 		h.add_theme_constant_override("separation", 8)
 		_content.add_child(h)
 		var who := UiKit.rich(330)
-		who.text = "[b]%s[/b]\n[color=#a89a8a]%s[/color]" % [_name_of(i), "in Ausbildung" if Game.in_training(d) else WeaponRanks.summary(d.waffenpunkte)]
+		var note := WeaponRanks.summary(d.waffenpunkte)
+		if Game.in_training(d):
+			note = "in Ausbildung"
+		elif Game.is_last_present(i):
+			note = "muss bei der Gruppe bleiben"
+		who.text = "[b]%s[/b]\n[color=#a89a8a]%s[/color]" % [_name_of(i), note]
 		h.add_child(who)
 		for art in teacher.get("waffenarten", []):
 			var b := UiKit.button("lernt " + Data.display_name(str(art)), 135)
@@ -63,9 +68,8 @@ func _refresh() -> void:
 
 
 func _confirm(minutes: int) -> void:
-	var leader := bool(Data.unit_templates.get(str(Game.roster[_member].vorlage), {}).get("anfuehrer", false))
 	var r := UiKit.rich(760)
-	r.text = "[b]%s lernt: %s (Rang E).[/b]\n%s\n[color=#ff9a3c]Diese Wahl ist endgültig.[/color]" % [_name_of(_member), Data.display_name(_art), "Während sie lernt, vergeht die Zeit wie im Flug." if leader else "Wegen der Ausbildung fehlt dieser Gefährte etwa %d Minuten Spielzeit im Kampf." % minutes]
+	r.text = "[b]%s lernt: %s (Rang E).[/b]\n%s\n[color=#ff9a3c]Diese Wahl ist endgültig.[/color]" % [_name_of(_member), Data.display_name(_art), ("Seldanna fehlt etwa %d Minuten Spielzeit. Solange kämpft die Gruppe ohne sie, und Hauptmissionen sind nicht möglich." if Game.is_leader(Game.roster[_member]) else "Wegen der Ausbildung fehlt dieser Gefährte etwa %d Minuten Spielzeit im Kampf.") % minutes]
 	_content.add_child(r)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)

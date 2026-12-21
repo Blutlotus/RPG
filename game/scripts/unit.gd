@@ -133,13 +133,13 @@ func refresh_gear() -> void:
 	armor = str(Items.get_def(str(gear.get("oberteil", ""))).get("ruestungsart", "stoff"))
 
 
-## Übung mit der aktuellen Waffe. Gibt den neuen Rang zurück, wenn er steigt, sonst "".
+## Ein Treffer mit der aktuellen Waffe übt die Waffenart. Gibt den neuen Rang zurück, wenn er steigt, sonst "".
 func train_weapon() -> String:
 	var art := str(weapon.get("klasse", ""))
 	if weapon_broken() or not weapon_points.has(art):
 		return ""
 	var before := int(weapon_points[art])
-	weapon_points[art] = before + int(Data.rules.get("waffenraenge", {}).get("punkte_pro_angriff", 1))
+	weapon_points[art] = mini(WeaponRanks.max_points(), before + int(Data.rules.get("waffenraenge", {}).get("punkte_pro_treffer", 1)))
 	var rank := WeaponRanks.rank_for(int(weapon_points[art]))
 	return rank if rank != WeaponRanks.rank_for(before) else ""
 

@@ -4,7 +4,7 @@ extends Node
 ## Als Autoload unter dem Namen "Game" überall erreichbar.
 
 const SAVE_DIR := "user://saves"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const SLOTS := ["auto", "1", "2", "3"]
 
 var active := false
@@ -21,7 +21,7 @@ var geld := 0
 var inventar: Array = []
 ## Lager (gleiche Einträge wie das Inventar). Hier landet die Ausrüstung Gefallener.
 var lager: Array = []
-## Uhr der Spielwelt in Sekunden: läuft mit der Spielzeit und springt bei Zeitsprüngen.
+## Uhr der Spielwelt in Sekunden (für Ausbildungen); läuft mit der Spielzeit.
 var weltzeit := 0.0
 ## Meldungen, die die Oberwelt bei nächster Gelegenheit anzeigt.
 var notices: Array = []
@@ -190,6 +190,29 @@ func in_training(d: Dictionary) -> bool:
 	return d.has("ausbildung")
 
 
+static func is_leader(d: Dictionary) -> bool:
+	return bool(Data.unit_templates.get(str(d.get("vorlage", "")), {}).get("anfuehrer", false))
+
+
+## Ist Seldanna gerade in Ausbildung?
+func leader_away() -> bool:
+	return roster.any(func(d: Dictionary) -> bool: return is_leader(d) and in_training(d))
+
+
+## Wer auf der Karte läuft: Seldanna, während ihrer Ausbildung der erste verfügbare Gefährte.
+func map_leader() -> Dictionary:
+	var present := roster.filter(func(d: Dictionary) -> bool: return not in_training(d))
+	for d in present:
+		if is_leader(d):
+			return d
+	return present[0] if not present.is_empty() else unit_data_from_template("seldanna")
+
+
+## Der Letzte, der nicht in Ausbildung ist, muss bei der Gruppe bleiben.
+func is_last_present(member: int) -> bool:
+	return not range(roster.size()).any(func(i: int) -> bool: return i != member and not in_training(roster[i]))
+
+
 ## Restliche Ausbildungszeit in Sekunden.
 func training_left(d: Dictionary) -> float:
 	return maxf(0.0, float(d.get("ausbildung", {}).get("bis", 0.0)) - weltzeit)
@@ -201,13 +224,13 @@ func teacher_used(teacher_id: String) -> bool:
 
 ## Kann dieser Gefährte die Waffenart bei diesem Lehrer lernen?
 func can_learn(teacher_id: String, member: int, art: String) -> bool:
-	if member < 0 or member >= roster.size() or teacher_used(teacher_id) or in_training(roster[member]):
+	if member < 0 or member >= roster.size() or teacher_used(teacher_id) or in_training(roster[member]) or is_last_present(member):
 		return false
 	return art in Data.teachers.get(teacher_id, {}).get("waffenarten", []) and not roster[member].get("waffenpunkte", {}).has(art)
 
 
-## Beginnt die Ausbildung. Der Lehrer ist danach verbraucht. Seldanna selbst kann
-## im Kampf nicht fehlen: Bei ihr springt stattdessen die Zeit vor.
+## Beginnt die Ausbildung. Der Lehrer ist danach verbraucht, der Gefährte fehlt im
+## Kampf. Fehlt Seldanna, sind auch keine Hauptmissionen möglich.
 func start_training(teacher_id: String, member: int, art: String) -> bool:
 	if not can_learn(teacher_id, member, art):
 		return false
@@ -215,9 +238,6 @@ func start_training(teacher_id: String, member: int, art: String) -> bool:
 	var seconds := float(Data.teachers[teacher_id].get("dauer_minuten", 10)) * 60.0
 	set_flag("lehrer_%s_genutzt" % teacher_id)
 	d["ausbildung"] = {"art": art, "bis": weltzeit + seconds}
-	if bool(Data.unit_templates.get(str(d.vorlage), {}).get("anfuehrer", false)):
-		weltzeit += seconds
-		check_trainings()
 	return true
 
 
@@ -227,7 +247,7 @@ func check_trainings() -> void:
 		if in_training(d) and training_left(d) <= 0.0:
 			var art := str(d.ausbildung.art)
 			d.erase("ausbildung")
-			d["waffenpunkte"][art] = 0
+			d["waffenpunkte"][art] = WeaponRanks.threshold("E")
 			notices.append("%s hat die Ausbildung beendet: %s" % [Data.unit_templates.get(str(d.vorlage), {}).get("kurzname", d.vorlage), Data.display_name(art)])
 
 
@@ -247,11 +267,14 @@ func set_flag(name: String, value: bool = true) -> void:
 
 
 ## Prüft Bedingungen wie "goblins_besiegt" oder "!goblins_besiegt" (= nicht gesetzt).
+## "seldanna_dabei" gilt, solange sie nicht in Ausbildung ist (nötig für Hauptmissionen).
 func check(condition: String) -> bool:
 	if condition == "":
 		return true
 	if condition.begins_with("!"):
-		return not has_flag(condition.substr(1))
+		return not check(condition.substr(1))
+	if condition == "seldanna_dabei":
+		return not leader_away()
 	return has_flag(condition)
 
 
@@ -381,13 +404,15 @@ func _migrate(version: int) -> void:
 			m["ausruestung"] = Items.template_equipment(tpl)
 		if version < 4:
 			_migrate_gear(m, tpl)
+		if version < 5:
+			_migrate_ranks(m, tpl)
 	if not FileAccess.file_exists("res://data/orte/%s.json" % location):
 		location = str(Data.campaign.get("start_ort", ""))
 		var sp: Array = Data.campaign.get("start_position", [0, 0])
 		position = Vector2(float(sp[0]), float(sp[1]))
 
 
-## Version 4: zehn Ausrüstungsplätze statt drei, dazu Waffenränge.
+## Version 4: zehn Ausrüstungsplätze statt drei.
 func _migrate_gear(m: Dictionary, tpl: Dictionary) -> void:
 	var a: Dictionary = m.ausruestung
 	var start := Items.template_equipment(tpl)
@@ -400,11 +425,17 @@ func _migrate_gear(m: Dictionary, tpl: Dictionary) -> void:
 	for slot in Items.SLOTS:
 		if not a.has(slot):
 			a[slot] = start[slot]
-	var points := WeaponRanks.from_template(tpl)
-	# Wer schon eine bessere Waffe trägt, darf sie behalten.
-	var w: Dictionary = Data.weapons.get(str(a.waffe), {})
+
+
+## Version 5: neue Punktgrenzen, Rang E beginnt bei 1. Wer schon eine bessere Waffe
+## trägt, bekommt den nötigen Rang.
+func _migrate_ranks(m: Dictionary, tpl: Dictionary) -> void:
+	var points: Dictionary = m.get("waffenpunkte", WeaponRanks.from_template(tpl))
+	var w: Dictionary = Data.weapons.get(str(m.ausruestung.waffe), {})
 	if not w.is_empty():
 		points[w.klasse] = maxi(int(points.get(w.klasse, 0)), WeaponRanks.threshold(str(w.get("rang", "E"))))
+	for art in points:
+		points[art] = maxi(int(points[art]), WeaponRanks.threshold("E"))
 	m["waffenpunkte"] = points
 
 

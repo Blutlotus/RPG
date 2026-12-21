@@ -2207,7 +2207,15 @@
     {
       "id": "hinterhalt",
       "bereich": [25, 3, 31, 9],
-      "dialog": "hinterhalt",
+      "dialog": [
+        {
+          "wenn": "!seldanna_dabei",
+          "id": "hinterhalt_ohne_seldanna"
+        },
+        {
+          "id": "hinterhalt"
+        }
+      ],
       "bedingung": "!goblins_besiegt"
     },
     {

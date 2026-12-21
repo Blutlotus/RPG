@@ -1,5 +1,5 @@
 {
- "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
+ "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), bedingung ('flag' oder '!flag'; 'seldanna_dabei' = Seldanna ist nicht in Ausbildung, nötig für Hauptmissionen). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
  "torwache": {
   "start": {
    "sprecher": "Torwache",
@@ -146,8 +146,22 @@
    "optionen": [
     {
      "text": "Endlich. Zu den Waffen!",
-     "kampf": "hinterhalt"
+     "kampf": "hinterhalt",
+     "bedingung": "seldanna_dabei"
     },
+    {
+     "text": "(Rückzug)",
+     "ende": true,
+     "zurueck": true
+    }
+   ]
+  }
+ },
+ "hinterhalt_ohne_seldanna": {
+  "start": {
+   "sprecher": "",
+   "text": "Im Unterholz jenseits der Brücke bewegt sich etwas. Viele Augen, viele Speere. Ohne Seldanna wäre das Wahnsinn.\n\n[color=#a89a8a](Hauptmission: erst möglich, wenn Seldannas Ausbildung beendet ist.)[/color]",
+   "optionen": [
     {
      "text": "(Rückzug)",
      "ende": true,

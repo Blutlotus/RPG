@@ -2,6 +2,7 @@
   "name": "Hinterhalt am Kortum-Pfad",
   "beschreibung": "Auf dem Weg von Berm nach Kortum gerät Seldannas kleine Söldnertruppe am Fluss in einen Hinterhalt. Goblins halten die Übergänge – angeführt von einem Häuptling, der auf dem Hügel lauert.",
   "sieg_flag": "goblins_besiegt",
+  "hauptmission": true,
   "ziel": "Besiege alle Goblins.",
   "_karte_hinweis": "Zeilen von hinten (oben) nach vorne (unten). Zeichen siehe rules.json → gelaende.",
   "karte": [

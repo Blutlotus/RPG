@@ -245,14 +245,23 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - **Fähigkeiten** im und außerhalb des Kampfes ✅
 
 ### 7.5a Waffenränge und Lehrer ✅
-- Jeder Gefährte hat **Waffenränge**, die am Anfang niedrig sind ✅. Im Prototyp: Ränge E, D, C, B, A je Waffenart; alle beginnen mit einer Waffenart auf E.
-  - 💡 Der Rang steigt durch Übung (jeder Angriff gibt einen Punkt); bessere Waffen verlangen einen höheren Rang (z. B. Stahlschwert: D).
+- Jeder Gefährte hat je Waffenart einen **Waffenrang** ✅. Am Anfang sind die Ränge niedrig (alle beginnen mit einer Waffenart auf E).
+- **Ränge steigen durch Treffer** ✅: Jeder Angriff, der trifft, gibt **1 Punkt** (auch Gegenangriffe; 💡 mehrere Schläge in einem Angriff zählen zusammen als ein Punkt).
+
+| Rang | E | D | C | B | A | S (Maximum) |
+|---|---|---|---|---|---|---|
+| ab Punkten ✅ | 1 | 31 | 71 | 121 | 181 | 251 |
+
+- 💡 Bessere Waffen verlangen einen Mindestrang (z. B. Stahlschwert: D).
 - **Neue Waffenarten** lernt man bei **Lehrern**, die man in der Welt finden muss ✅.
-  - Der Spieler entscheidet, **wer was lernt**. Jeder Lehrer unterrichtet aber nur **ein einziges Mal**: ein Gefährte, eine Waffenart, danach ist er gesperrt ✅.
+  - Der Spieler entscheidet, **wer was lernt**. Jeder Lehrer bringt aber nur **ein einziges Mal** höchstens **eine** Waffe bei, danach ist er gesperrt ✅.
   - Der Gefährte trainiert danach und **fehlt eine Weile im Kampf** ✅. 💡 Zurzeit 10 Minuten Spielzeit; später eher Tage im Spiel.
-  - ❓ **Seldanna** kann auch lernen, aber ohne sie gibt es keinen Kampf. Im Prototyp springt bei ihr stattdessen die Zeit vor.
+  - **Auch Seldanna kann lernen** ✅: Solange kämpft die Gruppe ohne sie, und **Hauptmissionen sind nicht möglich** ✅. 💡 Auf der Karte läuft dann ein Gefährte an ihrer Stelle; mindestens einer muss immer bei der Gruppe bleiben.
   - Im Prototyp zwei Platzhalter-Lehrer: ein Veteran am Hafen (Schwert, Axt, Speer) und eine Jägerin westlich der Hügel (Bogen, Speer). Einstellbar in `game/data/lehrer.json`.
-- Später gibt es eine **Kaserne in der Burg** ✅: Dort geht das auch, dauert aber länger und kostet Ressourcen.
+- **Später** ✅:
+  - Weitere Lehrer, z. B. **Magielehrer**.
+  - **Nicht jeder kann alles lernen**, sobald die Gefährten richtige Charaktere sind. Bis dahin gilt für die Platzhalter keine Einschränkung.
+  - Eine **Kaserne in der Burg**: Dort geht das auch, dauert aber länger und kostet Ressourcen.
 
 ### 7.6 Gegenstände
 - **Inventar** ✅. Im Prototyp ein **gemeinsames Inventar** für die ganze Gruppe; Heilmittel daraus kann jede Einheit im Kampf benutzen (kostet die Aktion des Zuges). 💡 Später: Jede Einheit trägt wenige Plätze bei sich, der Rest liegt im Tross oder im Lager.
@@ -279,6 +288,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - **Ruf** bei Fraktionen und Regionen. 💡 Für das eigene Volk gibt es zusätzlich die Achsen Furcht und Zuneigung.
 
 ### 7.9 Missionen ✅
+- **Hauptmissionen** gehen nur mit Seldanna ✅. In den Kampfkarten steht dafür `"hauptmission": true`. 💡 Im Prototyp ist das der Goblin-Hinterhalt; die Wegelagerer sind eine Nebenmission.
 - Hauptquests (Story), Nebenquests, Gefährtenquests, Aufträge von Fraktionen
 
 ### 7.10 Zufallsevents ✅

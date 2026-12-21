@@ -85,7 +85,7 @@ func _ready() -> void:
 	if autoplay:
 		_begin()
 	else:
-		hud.show_intro(map_def)
+		hud.show_intro(map_def, units.any(func(u: Unit) -> bool: return u.is_leader and u.team == "spieler"))
 
 
 # ---------------------------------------------------------------- Karte
@@ -450,12 +450,17 @@ func _check_end() -> bool:
 	if finished:
 		return true
 	var enemies := units.filter(func(u: Unit) -> bool: return u.alive and u.team == "gegner")
-	var leader_alive := units.any(func(u: Unit) -> bool: return u.alive and u.is_leader)
+	var own := units.filter(func(u: Unit) -> bool: return u.team == "spieler")
+	# Seldanna kann wegen einer Ausbildung fehlen; dann zählt nur, ob noch jemand steht.
+	var leader_fallen := own.any(func(u: Unit) -> bool: return u.is_leader and not u.alive)
 	if enemies.is_empty():
 		_finish(true, "Alle Gegner sind besiegt.")
 		return true
-	if not leader_alive:
+	if leader_fallen:
 		_finish(false, "Seldanna Blutblüte ist gefallen.")
+		return true
+	if not own.any(func(u: Unit) -> bool: return u.alive):
+		_finish(false, "Alle Gefährten sind gefallen.")
 		return true
 	return false
 
@@ -778,7 +783,8 @@ func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
 	line += ": " + ", ".join(r1.texts)
 	var worn: Array = []
 	if ab.is_empty() and att.team == "spieler":
-		_practice(att)
+		if r1.hit:
+			_practice(att)
 		if att.wear_weapon():
 			worn.append(att)
 	var r2 := {"texts": [], "damage": 0, "killed": false}
@@ -786,7 +792,8 @@ func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
 		r2 = await _strikes(def, att, f.def)
 		line += " · Gegenangriff: " + ", ".join(r2.texts)
 		if def.team == "spieler":
-			_practice(def)
+			if r2.hit:
+				_practice(def)
 			if def.wear_weapon():
 				worn.append(def)
 	hud.add_log(line + ".")
@@ -835,12 +842,13 @@ func _grant_exp(u: Unit, amount: int) -> void:
 
 ## Führt die Schläge eines Angriffs aus und gibt die Ergebnisse als Text zurück.
 func _strikes(a: Unit, d: Unit, s: Dictionary) -> Dictionary:
-	var results := {"texts": [], "damage": 0, "killed": false}
+	var results := {"texts": [], "damage": 0, "killed": false, "hit": false}
 	for i in int(s.hits):
 		if not (a.alive and d.alive):
 			return results
 		await _lunge(a, d)
 		if rng.randi_range(1, 100) <= int(s.hit):
+			results.hit = true
 			var dmg := int(s.damage)
 			var crit := rng.randi_range(1, 100) <= int(s.crit)
 			if crit:
@@ -893,7 +901,7 @@ func _kill(u: Unit) -> void:
 		tw.tween_callback(func() -> void: u.visible = false)
 
 
-## Jeder Angriff übt die Waffenart; meldet einen neuen Waffenrang.
+## Jeder Angriff, der trifft, übt die Waffenart (ein Punkt, auch bei mehreren Schlägen); meldet einen neuen Waffenrang.
 func _practice(u: Unit) -> void:
 	var art := Data.display_name(str(u.weapon.get("klasse", "")))
 	var rank := u.train_weapon()

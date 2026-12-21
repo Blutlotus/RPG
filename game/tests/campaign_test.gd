@@ -11,5 +11,8 @@ func _ready() -> void:
 	# --test-ausbildung: Der Speerträger lernt gerade und muss im Kampf fehlen.
 	if "--test-ausbildung" in OS.get_cmdline_user_args():
 		Game.start_training("veteran", 1, "axt")
+	# --test-ohne-seldanna: Sie lernt gerade; die anderen kämpfen allein.
+	if "--test-ohne-seldanna" in OS.get_cmdline_user_args():
+		Game.start_training("jaegerin", 0, "bogen")
 	Game.pending_battle = id
 	get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")

@@ -6,7 +6,7 @@ extends RefCounted
 
 
 static func _steps() -> Dictionary:
-	return Data.rules.get("waffenraenge", {}).get("stufen", {"E": 0})
+	return Data.rules.get("waffenraenge", {}).get("stufen", {"E": 1})
 
 
 static func threshold(rank: String) -> int:
@@ -29,6 +29,10 @@ static func next_threshold(points: int) -> int:
 	return -1
 
 
+static func max_points() -> int:
+	return int(_steps().values().max())
+
+
 ## Startpunkte aus der Vorlage ("waffenraenge": {"schwert": "E"}).
 static func from_template(tpl: Dictionary) -> Dictionary:
 	var out := {}
@@ -45,7 +49,7 @@ static func can_wield(points: Dictionary, weapon_id: String) -> bool:
 	return points.has(art) and int(points[art]) >= threshold(str(w.get("rang", "E")))
 
 
-## Text für die Übersicht, z. B. "Schwert E (3/20), Bogen E (0/20)".
+## Text für die Übersicht, z. B. "Schwert E (3/31), Bogen E (1/31)".
 static func summary(points: Dictionary) -> String:
 	var parts: Array = []
 	for art in points:

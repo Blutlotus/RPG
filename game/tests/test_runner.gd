@@ -350,11 +350,16 @@ func _test_slots() -> void:
 	Game.equip(0, Game.item_index("rubinring"), "ring_2")
 	eq([str(a.ring_1), str(a.ring_2)], ["jaspisring", "rubinring"], "Bestimmten Ringplatz tauschen")
 	# Waffenränge
+	for pair in [[1, "E"], [30, "E"], [31, "D"], [71, "C"], [121, "B"], [181, "A"], [250, "A"], [251, "S"]]:
+		eq(WeaponRanks.rank_for(pair[0]), pair[1], "Waffenrang bei %d Punkten" % pair[0])
 	check(not Game.equip(0, Game.item_index("stahlschwert")), "Stahlschwert braucht Rang D")
 	var u := make("seldanna")
 	u.weapon_points["schwert"] = WeaponRanks.threshold("D") - 1
 	eq(u.train_weapon(), "D", "Übung hebt den Waffenrang")
 	eq(u.train_weapon(), "", "Rang wird nur einmal gemeldet")
+	u.weapon_points["schwert"] = WeaponRanks.max_points()
+	u.train_weapon()
+	eq(int(u.weapon_points["schwert"]), 251, "Bei Rang S ist Schluss")
 	Game.roster[0].waffenpunkte.schwert = WeaponRanks.threshold("D")
 	check(Game.equip(0, Game.item_index("stahlschwert")), "Mit Rang D geht das Stahlschwert")
 	Game.from_dict(saved_state)
@@ -383,9 +388,18 @@ func _test_training() -> void:
 	check(not Game.in_training(Game.roster[1]) and Game.roster[1].waffenpunkte.has("axt"), "Ausbildung beendet")
 	Game.add_item("handaxt")
 	check(Game.equip(1, Game.item_index("handaxt")), "Speerträger führt jetzt eine Axt")
-	var before := Game.weltzeit
+	eq(int(Game.roster[1].waffenpunkte.axt), 1, "Neue Waffenart beginnt mit 1 Punkt")
+	check(Game.check("seldanna_dabei") and str(Game.map_leader().id) == "seldanna", "Seldanna führt die Gruppe auf der Karte")
 	check(Game.start_training("jaegerin", 0, "bogen"), "Seldanna lernt Bogen")
-	check(not Game.in_training(Game.roster[0]) and Game.roster[0].waffenpunkte.has("bogen") and Game.weltzeit > before, "Bei Seldanna springt die Zeit vor")
+	check(Game.in_training(Game.roster[0]) and Game.check("!seldanna_dabei"), "Seldanna ist in Ausbildung")
+	eq(str(Game.map_leader().id), "speertraeger", "Ein Gefährte läuft an ihrer Stelle auf der Karte")
+	Game.flags.clear()
+	for i in [1, 2]:
+		Game.roster[i]["ausbildung"] = {"art": "axt", "bis": Game.weltzeit + 100.0}
+	check(not Game.can_learn("veteran", 3, "schwert"), "Der Letzte muss bei der Gruppe bleiben")
+	Game.weltzeit += 601.0
+	Game.check_trainings()
+	eq(str(Game.map_leader().id), "seldanna", "Nach der Ausbildung führt Seldanna wieder")
 	Game.from_dict(saved_state)
 	Game.active = false
 
@@ -458,6 +472,8 @@ func _test_world_data() -> void:
 					targets.append(o.weiter)
 				if o.has("kampf"):
 					check(FileAccess.file_exists("res://data/maps/%s.json" % o.kampf), "Kampf '%s' existiert" % o.kampf)
+					if bool(Data.load_json("res://data/maps/%s.json" % o.kampf).get("hauptmission", false)):
+						eq(str(o.get("bedingung", "")), "seldanna_dabei", "Hauptmission '%s' nur mit Seldanna" % o.kampf)
 				if o.has("lehrer"):
 					check(Data.teachers.has(str(o.lehrer)), "Lehrer '%s' existiert" % o.lehrer)
 				if o.has("handel"):

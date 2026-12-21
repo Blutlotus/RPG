@@ -402,9 +402,9 @@ func _overlay(title: String, body: String, buttons: Array) -> void:
 			UiKit.focus_later(b)
 
 
-func show_intro(map_def: Dictionary) -> void:
+func show_intro(map_def: Dictionary, with_leader: bool = true) -> void:
 	var t := "[i]%s[/i]\n\n" % map_def.get("beschreibung", "")
-	t += "[b]Ziel:[/b] %s [b]Niederlage:[/b] Seldanna fällt. [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n" % str(map_def.get("ziel", "Besiege alle Gegner."))
+	t += "[b]Ziel:[/b] %s [b]Niederlage:[/b] %s [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n" % [str(map_def.get("ziel", "Besiege alle Gegner.")), "Seldanna fällt." if with_leader else "Alle fallen (Seldanna ist in Ausbildung)."]
 	t += "[b]Initiative:[/b] Jede Einheit sammelt laufend Initiative – je höher ihr Tempo, desto schneller. Bei 100 ist sie am Zug. Bewegen [i]und[/i] handeln kostet 100, nur eines davon 80, nichts tun 60 – wer weniger tut, ist früher wieder dran. Die Leiste oben zeigt die kommenden Züge.\n\n"
 	t += "[b]Steuerung:[/b] Klicke auf ein blaues Feld, um dich zu bewegen. Wähle rechts [i]Angriff[/i] oder eine Fähigkeit und klicke dann auf ein rot markiertes Ziel. Fahre mit der Maus über Einheiten, um ihre Werte zu sehen – bei Gegnern zeigen orange Felder ihre Gefahrenzone. Rechtsklick oder Esc bricht ab.\n\n"
 	t += "[b]Gelände:[/b] Wald und Hügel geben Ausweichen und Verteidigung, kosten aber mehr Bewegung. Hieb ist stark gegen leichte Rüstung, Wucht gegen Platte. Schwert schlägt Axt, Axt schlägt Speer, Speer schlägt Schwert.\n\n"

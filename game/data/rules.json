@@ -106,8 +106,8 @@
     "pro_angriff": 1
   },
   "waffenraenge": {
-    "_hinweis": "Jeder Gefährte hat pro Waffenart einen Rang. stufen = ab wie vielen Punkten der Rang erreicht ist (E ist der Anfang). Punkte gibt es für jeden Angriff mit dieser Waffenart. Waffen verlangen einen Mindestrang (weapons.json: rang). Neue Waffenarten lernt man bei Lehrern (lehrer.json).",
-    "stufen": {"E": 0, "D": 20, "C": 60, "B": 120, "A": 200},
-    "punkte_pro_angriff": 1
+    "_hinweis": "Jeder Gefährte hat pro Waffenart einen Rang. stufen = ab wie vielen Punkten der Rang erreicht ist (E ist der Anfang, S der höchste Rang). Punkte gibt es für jeden Angriff mit dieser Waffenart, der trifft. Waffen verlangen einen Mindestrang (weapons.json: rang). Neue Waffenarten lernt man bei Lehrern (lehrer.json).",
+    "stufen": {"E": 1, "D": 31, "C": 71, "B": 121, "A": 181, "S": 251},
+    "punkte_pro_treffer": 1
   }
 }
