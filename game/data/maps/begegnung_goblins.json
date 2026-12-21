@@ -1,0 +1,74 @@
+{
+  "name": "Goblins am Wegesrand",
+  "beschreibung": "Eine Handvoll Goblins hat es auf Reisende abgesehen.",
+  "ziel": "Besiege alle Goblins.",
+  "sieg": {
+    "art": "alle"
+  },
+  "karte": [
+    "f..f...f.f",
+    "..hh.....f",
+    ".f....f...",
+    "....r.....",
+    ".f......h.",
+    "......f...",
+    "..f.......",
+    ".....r..f.",
+    "f.........",
+    "ff...f...f"
+  ],
+  "einheiten": [
+    {
+      "vorlage": "seldanna",
+      "seite": "spieler",
+      "pos": [4, 8]
+    },
+    {
+      "vorlage": "ernst",
+      "seite": "spieler",
+      "pos": [5, 8]
+    },
+    {
+      "vorlage": "inira",
+      "seite": "spieler",
+      "pos": [3, 9]
+    },
+    {
+      "vorlage": "kert",
+      "seite": "spieler",
+      "pos": [6, 8]
+    }
+  ],
+  "gegner_zufall": {
+    "stufe": 0,
+    "gruppen": [
+      [
+        "goblin_krieger",
+        "goblin_schlaeger",
+        "goblin_spaeher"
+      ],
+      [
+        "goblin_krieger",
+        "goblin_krieger",
+        "goblin_spaeher"
+      ],
+      [
+        "goblin_schlaeger",
+        "goblin_spaeher",
+        "goblin_spaeher"
+      ],
+      [
+        "goblin_krieger",
+        "goblin_schlaeger"
+      ]
+    ],
+    "felder": [
+      [2, 0],
+      [4, 1],
+      [5, 0],
+      [7, 1],
+      [8, 2],
+      [3, 2]
+    ]
+  }
+}

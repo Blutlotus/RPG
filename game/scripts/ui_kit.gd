@@ -109,9 +109,11 @@ static func centered(child: Control) -> CenterContainer:
 
 ## Setzt den Tastaturfokus, sobald das Element angezeigt wird.
 static func focus_later(c: Control) -> void:
+	var id := c.get_instance_id()
 	(func() -> void:
-		if is_instance_valid(c) and c.is_inside_tree():
-			c.grab_focus()).call_deferred()
+		var o := instance_from_id(id)
+		if o is Control and o.is_inside_tree() and not o.is_queued_for_deletion():
+			o.grab_focus()).call_deferred()
 
 
 static func format_time(seconds: float) -> String:

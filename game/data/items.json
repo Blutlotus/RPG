@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Gegenstände außer Waffen (Waffen stehen in weapons.json). typ = Ausrüstungsplatz (schild, hut, oberteil, hose, schuhe, ring, halskette, amulett) oder verbrauch / beute. boni = Wertänderungen beim Tragen. Nur beim oberteil: ruestungsart (stoff, leder, kette, platte) bestimmt, welche Schadensart effektiv ist. verbrauch: heilung = geheilte LP (im Kampf als Aktion). preis in Bronze. Alles Platzhalter.",
+  "_hinweis": "Gegenstände außer Waffen (Waffen stehen in weapons.json). typ = Ausrüstungsplatz (schild, hut, oberteil, hose, schuhe, ring, halskette, amulett) oder verbrauch / nahrung / beute. boni = Wertänderungen beim Tragen. Nur beim oberteil: ruestungsart (stoff, leder, kette, platte) bestimmt, welche Schadensart effektiv ist. verbrauch: heilung = geheilte LP (im Kampf als Aktion). preis in Bronze. Alles Platzhalter.",
   "kleidung": {"name": "Einfache Kleidung", "typ": "oberteil", "ruestungsart": "stoff", "boni": {}, "preis": 20, "beschreibung": "Schützt vor Wind, nicht vor Klingen."},
   "lederwams": {"name": "Lederwams", "typ": "oberteil", "ruestungsart": "leder", "boni": {}, "preis": 150, "beschreibung": "Leicht und beweglich."},
   "beschlagenes_leder": {"name": "Beschlagenes Leder", "typ": "oberteil", "ruestungsart": "leder", "boni": {"verteidigung": 1}, "preis": 450, "beschreibung": "Leder mit eingenieteten Metallplättchen."},
@@ -13,6 +13,7 @@
   "kraeuterverband": {"name": "Kräuterverband", "typ": "verbrauch", "heilung": 6, "preis": 25, "beschreibung": "Heilt 6 LP."},
   "heiltrank": {"name": "Heiltrank", "typ": "verbrauch", "heilung": 12, "preis": 60, "beschreibung": "Heilt 12 LP."},
   "starker_heiltrank": {"name": "Starker Heiltrank", "typ": "verbrauch", "heilung": 25, "preis": 180, "beschreibung": "Heilt 25 LP."},
+  "proviant": {"name": "Proviant", "typ": "nahrung", "preis": 6, "beschreibung": "Brot, Käse und Dörrfleisch für eine Person und einen Tag."},
   "goblinohr": {"name": "Goblinohr", "typ": "beute", "preis": 12, "beschreibung": "Manche zahlen eine Prämie dafür."},
   "glitzerstein": {"name": "Glitzerstein", "typ": "beute", "preis": 80, "beschreibung": "Ein hübscher, wertloser Stein? Nicht ganz wertlos."},
   "silberkette": {"name": "Silberkette", "typ": "halskette", "boni": {"resistenz": 1}, "preis": 200, "beschreibung": "Fein gearbeitet. Wem sie wohl gehört hat?"},

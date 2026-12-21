@@ -2,7 +2,10 @@
   "name": "Das Lager der Wegelagerer",
   "beschreibung": "Auf einer Lichtung im Wald nordwestlich von Berm haben sich Wegelagerer verschanzt. Zwischen Felsen und Bäumen warten sie – und ihr Anführer hat keine Lust, die gestohlenen Vorräte herzugeben.",
   "sieg_flag": "wegelagerer_besiegt",
-  "ziel": "Besiege alle Wegelagerer.",
+  "ziel": "Besiege den Bandenführer. Dann fliehen die anderen.",
+  "sieg": {
+    "art": "anfuehrer"
+  },
   "karte": [
     "ff..f..ff.",
     "f...hh...f",
@@ -19,74 +22,47 @@
     {
       "vorlage": "seldanna",
       "seite": "spieler",
-      "pos": [
-        3,
-        8
-      ]
+      "pos": [3, 8]
     },
     {
       "vorlage": "ernst",
       "seite": "spieler",
-      "pos": [
-        2,
-        9
-      ]
+      "pos": [2, 9]
     },
     {
       "vorlage": "inira",
       "seite": "spieler",
-      "pos": [
-        5,
-        9
-      ]
+      "pos": [5, 9]
     },
     {
       "vorlage": "kert",
       "seite": "spieler",
-      "pos": [
-        6,
-        8
-      ]
+      "pos": [6, 8]
     },
     {
       "vorlage": "bandenfuehrer",
       "seite": "gegner",
-      "pos": [
-        5,
-        1
-      ]
+      "pos": [5, 1]
     },
     {
       "vorlage": "wegelagerer_bogen",
       "seite": "gegner",
-      "pos": [
-        4,
-        1
-      ]
+      "pos": [4, 1]
     },
     {
       "vorlage": "wegelagerer_schwert",
       "seite": "gegner",
-      "pos": [
-        2,
-        3
-      ]
+      "pos": [2, 3]
     },
     {
       "vorlage": "wegelagerer_schwert",
       "seite": "gegner",
-      "pos": [
-        7,
-        3
-      ]
+      "pos": [7, 3]
     },
     {
       "vorlage": "wegelagerer_speer",
       "seite": "gegner",
-      "pos": [
-        5,
-        3
-      ]
+      "pos": [5, 3]
     }
   ]
 }

@@ -1,13 +1,13 @@
 {
-  "_hinweis": "Waffenlehrer in der Welt. waffenarten = was man hier lernen kann. Jeder Lehrer unterrichtet nur EIN Mal: ein Gefährte, eine Waffenart. Wer was lernen kann, steht in units.json (lernbar). dauer_minuten = so lange (Spielzeit) fehlt der Gefährte danach im Kampf. Ein Gespräch öffnet den Lehrer mit der Option 'lehrer'. Personen sind Platzhalter.",
+  "_hinweis": "Waffenlehrer in der Welt. waffenarten = was man hier lernen kann. Jeder Lehrer unterrichtet nur EIN Mal: ein Gefährte, eine Waffenart. Wer was lernen kann, steht in units.json (lernbar). dauer_tage = so viele Tage fehlt der Gefährte danach im Kampf. Ein Gespräch öffnet den Lehrer mit der Option 'lehrer'. Personen sind Platzhalter.",
   "veteran": {
     "name": "Alter Veteran",
     "waffenarten": ["schwert", "axt", "speer"],
-    "dauer_minuten": 10
+    "dauer_tage": 3
   },
   "jaegerin": {
     "name": "Jägerin",
     "waffenarten": ["bogen", "speer"],
-    "dauer_minuten": 10
+    "dauer_tage": 3
   }
 }

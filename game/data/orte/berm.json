@@ -1,6 +1,6 @@
 {
   "name": "Berm",
-  "_hinweis": "Stadt Berm, Hauptstadt der Grafschaft Jolore, mit Umland (eine gemeinsame Karte). karte: ein Zeichen pro Feld. gebaeude: begehbare Häuser (bereich [x1, y1, x2, y2] inkl. Wände, tueren auf dem Rand, moebel innen). deko: Gegenstände draußen. figuren: wandern = Bereich, in dem sie umherlaufen; route = Wegpunkte; spruch = kurze Sätze in einer Sprechblase; dialog = Gespräch aus dialoge.json. bezirke: Stadtviertel (Name erscheint beim Betreten; der erste passende gilt). ausloeser: Bereiche, die beim Betreten einen Dialog starten (bedingung: 'flag' oder '!flag'); mit wechsel: Ausgang in ein anderes Gebiet.",
+  "_hinweis": "Stadt Berm, Hauptstadt der Grafschaft Jolore, mit Umland (eine gemeinsame Karte). karte: ein Zeichen pro Feld. gebaeude: begehbare Häuser (bereich [x1, y1, x2, y2] inkl. Wände, tueren auf dem Rand, moebel innen). deko: Gegenstände draußen. figuren: wandern = Bereich, in dem sie umherlaufen; route = Wegpunkte; spruch = kurze Sätze in einer Sprechblase; dialog = Gespräch aus dialoge.json. bezirke: Stadtviertel (Name erscheint beim Betreten; der erste passende gilt). ausloeser: Bereiche, die beim Betreten einen Dialog starten (bedingung: 'flag' oder '!flag'); mit wechsel: Ausgang in ein anderes Gebiet. Bedingungen wie in Gesprächen (dialoge.json). begegnungszonen: Bereiche mit zufälligen Begegnungen (ereignisse.json), nur dort kann man im Freien lagern.",
   "stimmung": "#ece4dc",
   "tor_offen": true,
   "gelaende": {
@@ -1993,11 +1993,19 @@
       "pos": [35, 24],
       "dialog": [
         {
-          "wenn": "wegelagerer_besiegt",
+          "wenn": "quest_bereit:vorraete",
           "id": "baeuerin_dank"
         },
         {
-          "wenn": "auftrag_wegelagerer",
+          "wenn": "quest_erledigt:vorraete",
+          "id": "baeuerin_freund"
+        },
+        {
+          "wenn": "quest_verpasst:vorraete",
+          "id": "baeuerin_zu_spaet"
+        },
+        {
+          "wenn": "quest_aktiv:vorraete",
           "id": "baeuerin_warten"
         },
         {
@@ -2011,6 +2019,29 @@
         "haar": "#8a5a2b",
         "rock": true
       }
+    },
+    {
+      "id": "kaufmann",
+      "name": "Kaufmann",
+      "pos": [45, 11],
+      "nur_wenn": "quest_aktiv:haendlerwagen",
+      "versteckt_wenn": "wagen_gerettet",
+      "dialog": "kaufmann",
+      "aussehen": {
+        "koerper": "#5a3a4a",
+        "akzent": "#c8a15a",
+        "haut": "#e2c2a2",
+        "haar": "#6a4a2a",
+        "hut": "#3a2a1c"
+      }
+    },
+    {
+      "id": "kaufmann_wagen",
+      "name": "Wagen",
+      "objekt": "karren",
+      "pos": [46, 10],
+      "nur_wenn": "quest_aktiv:haendlerwagen",
+      "versteckt_wenn": "wagen_gerettet"
     },
     {
       "id": "bauer",
@@ -2073,7 +2104,7 @@
       "name": "Wegelagerer",
       "pos": [6, 6],
       "dialog": "wegelagerer",
-      "versteckt_wenn": "wegelagerer_besiegt",
+      "versteckt_wenn": ["wegelagerer_besiegt", "vorraete_verloren"],
       "feind": true,
       "aussehen": {
         "koerper": "#4a3f35",
@@ -2088,7 +2119,7 @@
       "name": "Wegelagerer",
       "pos": [8, 6],
       "dialog": "wegelagerer",
-      "versteckt_wenn": "wegelagerer_besiegt",
+      "versteckt_wenn": ["wegelagerer_besiegt", "vorraete_verloren"],
       "feind": true,
       "aussehen": {
         "koerper": "#3f3a30",
@@ -2103,7 +2134,7 @@
       "name": "Wegelagerer",
       "pos": [9, 7],
       "dialog": "wegelagerer",
-      "versteckt_wenn": "wegelagerer_besiegt",
+      "versteckt_wenn": ["wegelagerer_besiegt", "vorraete_verloren"],
       "feind": true,
       "aussehen": {
         "koerper": "#4b4136",
@@ -2202,6 +2233,9 @@
       "bereich": [0, 0, 59, 83],
       "karte": false
     }
+  ],
+  "begegnungszonen": [
+    [0, 0, 50, 26]
   ],
   "ausloeser": [
     {

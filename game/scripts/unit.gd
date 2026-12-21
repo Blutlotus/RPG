@@ -41,6 +41,10 @@ var gear: Dictionary = {}
 var weapon_points: Dictionary = {}
 ## Wertänderungen durch die Ausrüstung
 var bonus: Dictionary = {}
+## Vorübergehende Abzüge (z. B. Hunger)
+var penalty: Dictionary = {}
+## Kämpft nicht selbst und gehört nicht zur Gruppe (z. B. ein Händler, der beschützt wird)
+var guest := false
 var abilities: Array = []
 var ai_mode := "angriff"
 var is_leader := false
@@ -116,7 +120,7 @@ func to_saved() -> Dictionary:
 
 ## Wert inklusive Boni durch die Ausrüstung
 func stat(key: String) -> int:
-	return maxi(0, int(stats.get(key, 0)) + int(bonus.get(key, 0)))
+	return maxi(0, int(stats.get(key, 0)) + int(bonus.get(key, 0)) - int(penalty.get(key, 0)))
 
 
 func base_stat(key: String) -> int:

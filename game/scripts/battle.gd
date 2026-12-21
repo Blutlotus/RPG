@@ -159,8 +159,10 @@ func _spawn_units() -> void:
 	var entries: Array = map_def.get("einheiten", []).duplicate()
 	if campaign:
 		# Die Spieler-Einträge der Karte sind Startfelder für die eigene Gruppe.
-		var slots: Array = entries.filter(func(e: Dictionary) -> bool: return str(e.seite) == "spieler")
-		entries = entries.filter(func(e: Dictionary) -> bool: return str(e.seite) != "spieler")
+		# Schützlinge ("schutz") gehören nicht dazu und bleiben, wo sie sind.
+		var is_slot := func(e: Dictionary) -> bool: return str(e.seite) == "spieler" and not e.get("schutz", false)
+		var slots: Array = entries.filter(is_slot)
+		entries = entries.filter(func(e: Dictionary) -> bool: return not is_slot.call(e))
 		var free: Array = slots.duplicate()
 		var placed: Array = []
 		# Wer gerade in Ausbildung ist, fehlt im Kampf.
@@ -187,6 +189,7 @@ func _spawn_units() -> void:
 			own.append(e)
 		own.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a._kader) < int(b._kader))
 		entries = own + entries
+	entries += _random_foes()
 	var counts := {}
 	for e in entries:
 		counts[e.vorlage] = int(counts.get(e.vorlage, 0)) + 1
@@ -200,6 +203,7 @@ func _spawn_units() -> void:
 			continue
 		var u := Unit.new()
 		u.setup(id, tpl_id, tpl, str(e.seite))
+		u.guest = bool(e.get("schutz", false))
 		id += 1
 		if int(counts[tpl_id]) > 1:
 			seen[tpl_id] = int(seen.get(tpl_id, 0)) + 1
@@ -207,13 +211,38 @@ func _spawn_units() -> void:
 			u.display_name += " " + letter
 			u.short_name += " " + letter
 		if e.has("stufe"):
-			u.level = int(e.stufe)
+			while u.level < mini(int(e.stufe), Progression.max_level()):
+				Progression.roll_level_up(u, rng)
 		if e.has("_kader"):
 			u.apply_saved(Game.roster[int(e._kader)])
+			u.penalty = Game.hunger_penalty()
 		u.cell = Vector2i(int(e.pos[0]), int(e.pos[1]))
 		u.position = cell_pos(u.cell)
 		entities.add_child(u)
 		units.append(u)
+
+
+## Würfelt eine Gegnergruppe aus (Karte → gegner_zufall: gruppen, felder, stufe).
+## Die Gegner wachsen mit der Gruppe: Durchschnittsstufe der Gefährten plus "stufe".
+func _random_foes() -> Array:
+	var z: Dictionary = map_def.get("gegner_zufall", {})
+	if z.is_empty():
+		return []
+	var level := 1
+	if campaign and not Game.roster.is_empty():
+		var sum := 0
+		for d in Game.roster:
+			sum += int(d.get("stufe", 1))
+		level = roundi(float(sum) / Game.roster.size())
+	level = maxi(1, level + int(z.get("stufe", 0)))
+	var group: Array = z.gruppen[rng.randi() % z.gruppen.size()]
+	var cells: Array = z.felder.duplicate()
+	var out: Array = []
+	for id in group:
+		var i := rng.randi() % cells.size()
+		out.append({"vorlage": str(id), "seite": "gegner", "pos": cells[i], "stufe": level})
+		cells.remove_at(i)
+	return out
 
 
 # ---------------------------------------------------------------- Abfragen
@@ -413,10 +442,11 @@ func _next_turn() -> void:
 	start_cell = current.cell
 	turns += 1
 	hud.show_turn_order(_predict_order(10))
+	hud.set_goal(goal_text())
 	hud.show_unit(current, terrain(current.cell))
 	hud.hide_forecast()
 	map_view.queue_redraw()
-	if current.team == "spieler" and not autoplay:
+	if current.team == "spieler" and not autoplay and not current.guest:
 		_enter_move()
 	else:
 		hud.set_actions([], "%s ist am Zug …" % current.display_name)
@@ -450,12 +480,23 @@ func _check_end() -> bool:
 	if finished:
 		return true
 	var enemies := units.filter(func(u: Unit) -> bool: return u.alive and u.team == "gegner")
-	var own := units.filter(func(u: Unit) -> bool: return u.team == "spieler")
+	var own := units.filter(func(u: Unit) -> bool: return u.team == "spieler" and not u.guest)
 	# Seldanna kann wegen einer Ausbildung fehlen; dann zählt nur, ob noch jemand steht.
 	var leader_fallen := own.any(func(u: Unit) -> bool: return u.is_leader and not u.alive)
-	if enemies.is_empty():
-		_finish(true, "Alle Gegner sind besiegt.")
-		return true
+	if not leader_fallen and own.any(func(u: Unit) -> bool: return u.alive):
+		for u in units:
+			if u.guest and not u.alive:
+				_finish(false, "%s ist gefallen." % u.display_name)
+				return true
+		if enemies.is_empty():
+			_finish(true, "Alle Gegner sind besiegt.")
+			return true
+		if victory_type() == "anfuehrer" and not enemies.any(func(u: Unit) -> bool: return u.is_boss):
+			_finish(true, "Der Anführer ist besiegt. Die übrigen Gegner fliehen.")
+			return true
+		if victory_type() == "ueberleben" and turns_left() <= 0:
+			_finish(true, "Ihr habt durchgehalten. Die Angreifer ziehen sich zurück.")
+			return true
 	if leader_fallen:
 		_finish(false, "Seldanna Blutblüte ist gefallen.")
 		return true
@@ -463,6 +504,33 @@ func _check_end() -> bool:
 		_finish(false, "Alle Gefährten sind gefallen.")
 		return true
 	return false
+
+
+## Siegbedingung der Karte (sieg.art): alle, anfuehrer oder ueberleben. Gäste mit
+## "schutz": true müssen außerdem immer am Leben bleiben.
+func victory_type() -> String:
+	return str(map_def.get("sieg", {}).get("art", "alle"))
+
+
+func turns_left() -> int:
+	return int(map_def.get("sieg", {}).get("zuege", 0)) - turns
+
+
+## Kurzer Stand der Siegbedingung für die Anzeige im Kampf.
+func goal_text() -> String:
+	var foes := units.filter(func(u: Unit) -> bool: return u.alive and u.team == "gegner").size()
+	var t := "Besiegt alle Gegner (noch %d)" % foes
+	match victory_type():
+		"anfuehrer":
+			for u in units:
+				if u.is_boss and u.alive:
+					t = "Besiegt den Anführer: %s" % u.display_name
+		"ueberleben":
+			t = "Haltet durch: noch %d Züge" % (turns_left() + 1)
+	for u in units:
+		if u.guest:
+			t += " · Beschützt: %s (%d/%d LP)" % [u.short_name, u.hp, u.max_hp]
+	return t
 
 
 func _finish(victory: bool, reason: String) -> void:
@@ -484,6 +552,9 @@ func _finish(victory: bool, reason: String) -> void:
 			print("LAGER: %s" % [Game.lager])
 			var info: Array = Game.roster.map(func(d: Dictionary) -> String: return "%s St.%d EXP %d" % [d.vorlage, int(d.stufe), int(d.exp)])
 			print("GRUPPE: %s | Flags: %s | Gefallen: %s" % [", ".join(info), Game.flags.keys(), Game.fallen])
+		for u in units:
+			if u.guest:
+				print("SCHÜTZLING: %s %d/%d LP" % [u.display_name, u.hp, u.max_hp])
 		print("ERGEBNIS: %s | Züge %d | Gefallen: %s | Aufstiege: %s" % ["SIEG" if victory else "NIEDERLAGE", turns, lost, ", ".join(level_ups)])
 		get_tree().quit()
 		return
@@ -729,6 +800,8 @@ func _after_step() -> void:
 
 func _ai_turn(u: Unit) -> void:
 	await _wait(0.35)
+	if u.ai_mode == "passiv":
+		return
 	var p := EnemyAI.plan(self, u)
 	if p.cell != u.cell:
 		await _move_unit(u, path_to(p.reach, p.cell))
@@ -802,7 +875,7 @@ func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
 		_float(u, "Waffe stumpf!", Color("ff9a3c"))
 	for u in [def, att]:
 		if not u.alive:
-			if u.team == "spieler":
+			if u.team == "spieler" and not u.guest:
 				hud.add_log("[color=#e0485a]%s ist gefallen – für immer.[/color]" % u.display_name)
 			else:
 				hud.add_log("%s ist besiegt." % _name(u))
@@ -815,7 +888,7 @@ func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
 
 
 func _grant_exp(u: Unit, amount: int) -> void:
-	if u.level >= Progression.max_level():
+	if u.guest or u.level >= Progression.max_level():
 		return
 	u.exp_points += amount
 	_float(u, "+%d EXP" % amount, Color("9fd0ff"))
@@ -826,7 +899,7 @@ func _grant_exp(u: Unit, amount: int) -> void:
 		for k in Progression.GROWTH_KEYS:
 			before[k] = u.max_hp if k == "lp" else u.stat(k)
 		var gains := Progression.roll_level_up(u, rng)
-		level_ups.append("%s → Stufe %d" % [u.display_name, u.level])
+		level_ups.append("%s: Stufe %d" % [u.display_name, u.level])
 		var up: Array = []
 		for k in gains:
 			up.append("%s +1" % Data.display_name(k))
@@ -889,7 +962,9 @@ func _lunge(a: Unit, d: Unit) -> void:
 func _kill(u: Unit) -> void:
 	u.alive = false
 	u.active = false
-	if u.team == "spieler":
+	if u.guest:
+		pass
+	elif u.team == "spieler":
 		fallen.append(u.display_name)
 	else:
 		_roll_loot(u)
@@ -906,7 +981,7 @@ func _practice(u: Unit) -> void:
 	var art := Data.display_name(str(u.weapon.get("klasse", "")))
 	var rank := u.train_weapon()
 	if rank != "":
-		level_ups.append("%s → %s Rang %s" % [u.display_name, art, rank])
+		level_ups.append("%s: %s Rang %s" % [u.display_name, art, rank])
 		hud.add_log("[color=#d9b26a]%s erreicht den Waffenrang %s mit: %s[/color]" % [u.display_name, rank, art])
 		_float(u, "%s Rang %s!" % [art, rank], Color("d9b26a"))
 

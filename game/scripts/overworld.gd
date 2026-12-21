@@ -49,6 +49,9 @@ var bark_t := 4.0
 var leaving := false
 var walk_phase := 0.0
 var area_map: Control
+var tint: CanvasModulate
+var last_cell := Vector2i(-1, -1)
+var sync_t := 0.0
 
 var map_view: Node2D
 var entities: Node2D
@@ -73,10 +76,9 @@ func _ready() -> void:
 		for y in range(int(r[1]), int(r[3]) + 1):
 			for x in range(int(r[0]), int(r[2]) + 1):
 				floor_over[Vector2i(x, y)] = str(g.get("boden", "i"))
-	if loc.has("stimmung"):
-		var cm := CanvasModulate.new()
-		cm.color = Color(str(loc.stimmung))
-		add_child(cm)
+	tint = CanvasModulate.new()
+	add_child(tint)
+	_update_daylight()
 	map_view = MapView.new()
 	map_view.battle = self
 	add_child(map_view)
@@ -97,6 +99,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.set_place(str(loc.get("name", "")))
 	hud.option_chosen.connect(_on_option)
+	hud.rest_requested.connect(ask_rest)
 	area_map = AreaMap.new()
 	area_map.ow = self
 	hud.set_area_map(area_map)
@@ -106,6 +109,7 @@ func _ready() -> void:
 	last_outside = pos
 	for t in loc.get("ausloeser", []):
 		inside[t.id] = _in_area(t, _cell_of(pos))
+	last_cell = _cell_of(pos)
 	_place_party(true)
 	camera.position = player.position
 	camera.reset_smoothing()
@@ -233,36 +237,73 @@ func _add_deko(d: Dictionary) -> void:
 
 func _spawn_figures() -> void:
 	for f in loc.get("figuren", []):
-		if f.has("versteckt_wenn") and Game.check(str(f.versteckt_wenn)):
+		if _figure_visible(f):
+			_spawn_figure(f)
+
+
+## versteckt_wenn kann eine Bedingung oder eine Liste sein (eine davon genügt).
+func _figure_visible(f: Dictionary) -> bool:
+	var hide: Variant = f.get("versteckt_wenn", [])
+	for cond in (hide if hide is Array else [hide]):
+		if Game.check(str(cond)):
+			return false
+	return Game.check(str(f.get("nur_wenn", "")))
+
+
+func _spawn_figure(f: Dictionary) -> void:
+	var c := Vector2i(int(f.pos[0]), int(f.pos[1]))
+	var node: Node2D
+	if f.has("objekt"):
+		if str(f.objekt) in ["schild", "karren"]:
+			var p := Prop.new()
+			p.kind = "sign" if str(f.objekt) == "schild" else str(f.objekt)
+			p.tile_w = TW
+			p.tile_h = TH
+			node = p
+	else:
+		var u := Unit.new()
+		var look: Dictionary = f.get("aussehen", {})
+		if look.is_empty() or look.has("zufall"):
+			look = _random_look(str(f.id), look)
+		var tpl := {"name": f.get("name", ""), "aussehen": look, "waffe": f.get("waffe", "")}
+		u.setup(-1, str(f.id), tpl, "gegner" if f.get("feind", false) else "npc")
+		u.show_status = false
+		node = u
+	var moving: bool = f.has("wandern") or f.has("route")
+	if node != null:
+		node.position = cell_pos(c)
+		entities.add_child(node)
+	var blocks := not moving and node != null
+	if blocks:
+		solid[c] = true
+	var pause: Array = f.get("pause", [1.5, 5.0])
+	figures.append({"data": f, "cell": c, "p": Vector2(c), "node": node, "moving": moving, "blocks": blocks,
+		"path": [], "wait": rng.randf_range(0.0, 2.0), "route_i": 0, "phase": rng.randf() * TAU,
+		"speed": float(f.get("tempo", 1.5)), "pause": pause, "bubble": null})
+
+
+## Lässt Figuren erscheinen oder verschwinden, wenn sich ihre Bedingungen geändert
+## haben (Quest angenommen, Frist verstrichen …).
+func _sync_figures() -> void:
+	var here := {}
+	for f in figures.duplicate():
+		if _figure_visible(f.data):
+			here[f.data.id] = true
 			continue
-		if f.has("nur_wenn") and not Game.check(str(f.nur_wenn)):
-			continue
+		figures.erase(f)
+		if f.blocks:
+			solid.erase(f.cell)
+			astar.set_point_solid(f.cell, not passable(f.cell))
+		if f.node != null:
+			f.node.queue_free()
+		if pending_interact == f:
+			pending_interact = {}
+	for f in loc.get("figuren", []):
 		var c := Vector2i(int(f.pos[0]), int(f.pos[1]))
-		var node: Node2D
-		if f.has("objekt"):
-			if str(f.objekt) == "schild":
-				var p := Prop.new()
-				p.kind = "sign"
-				node = p
-		else:
-			var u := Unit.new()
-			var look: Dictionary = f.get("aussehen", {})
-			if look.is_empty() or look.has("zufall"):
-				look = _random_look(str(f.id), look)
-			var tpl := {"name": f.get("name", ""), "aussehen": look, "waffe": f.get("waffe", "")}
-			u.setup(-1, str(f.id), tpl, "gegner" if f.get("feind", false) else "npc")
-			u.show_status = false
-			node = u
-		var moving: bool = f.has("wandern") or f.has("route")
-		if node != null:
-			node.position = cell_pos(c)
-			entities.add_child(node)
-		if not moving and (not f.has("objekt") or str(f.objekt) == "schild"):
-			solid[c] = true
-		var pause: Array = f.get("pause", [1.5, 5.0])
-		figures.append({"data": f, "cell": c, "p": Vector2(c), "node": node, "moving": moving,
-			"path": [], "wait": rng.randf_range(0.0, 2.0), "route_i": 0, "phase": rng.randf() * TAU,
-			"speed": float(f.get("tempo", 1.5)), "pause": pause, "bubble": null})
+		if here.has(f.id) or not _figure_visible(f) or Vector2(c).distance_to(pos) < 1.5:
+			continue
+		_spawn_figure(f)
+		astar.set_point_solid(c, not passable(c))
 
 
 ## Zufälliges, aber für jede Figur gleichbleibendes Aussehen.
@@ -335,6 +376,12 @@ func _process(delta: float) -> void:
 	if not Game.notices.is_empty():
 		hud.show_toast("\n".join(Game.notices))
 		Game.notices.clear()
+	sync_t -= delta
+	if sync_t <= 0.0:
+		sync_t = 0.4
+		_sync_figures()
+		_update_daylight()
+		hud.refresh_status()
 	_update_npcs(delta)
 	_update_barks(delta)
 	var input := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -374,12 +421,101 @@ func _process(delta: float) -> void:
 		_place_party(false)
 		_check_triggers()
 		_check_district(false)
+		var c := _cell_of(pos)
+		if c != last_cell:
+			last_cell = c
+			_on_new_cell(c)
 		walk_phase += delta * 10.0
 	else:
 		walk_phase = 0.0
 	player.lift = absf(sin(walk_phase)) * 2.5
 	ghost.lift = player.lift
 	_update_prompt()
+
+
+## Jedes gelaufene Feld kostet Zeit; im Freien kann dabei etwas geschehen.
+func _on_new_cell(c: Vector2i) -> void:
+	Game.advance_time(float(Game.time_rules().get("stunden_pro_feld", 0.0)))
+	if leaving or hud.dialog_open or not in_the_wild(c):
+		return
+	Game.steps_since_event += 1
+	var r: Dictionary = Data.events.get("unterwegs", {})
+	if Game.steps_since_event < int(r.get("mindestabstand", 45)):
+		return
+	var chance := float(r.get("chance", 0.0)) * (float(r.get("nacht_faktor", 1.0)) if Game.is_night() else 1.0)
+	if rng.randf() * 100.0 < chance:
+		_start_encounter()
+
+
+func in_the_wild(c: Vector2i) -> bool:
+	for a in loc.get("begegnungszonen", []):
+		if c.x >= int(a[0]) and c.y >= int(a[1]) and c.x <= int(a[2]) and c.y <= int(a[3]):
+			return true
+	return false
+
+
+func _start_encounter() -> void:
+	var pool: Array = []
+	var sum := 0
+	for e in Data.events.get("begegnungen", []):
+		var time := str(e.get("zeit", ""))
+		if (time == "tag" and Game.is_night()) or (time == "nacht" and not Game.is_night()) or not Game.check(str(e.get("bedingung", ""))):
+			continue
+		pool.append(e)
+		sum += int(e.get("gewicht", 1))
+	if sum <= 0:
+		return
+	Game.steps_since_event = 0
+	var roll := rng.randi() % sum
+	for e in pool:
+		roll -= int(e.get("gewicht", 1))
+		if roll < 0:
+			path.clear()
+			pending_interact = {}
+			_start_dialog(str(e.dialog))
+			return
+
+
+## Rasten im Freien (Taste R). In der Stadt vermietet der Wirt Zimmer.
+func ask_rest() -> void:
+	path.clear()
+	if in_the_wild(_cell_of(pos)):
+		_start_dialog("rast_lager")
+	else:
+		hud.show_toast("In der Stadt könnt ihr in der Taverne übernachten.")
+
+
+func _rest(kind: String) -> void:
+	if kind == "taverne":
+		Game.geld -= Game.inn_price()
+	Game.advance_time(Game.hours_until_morning(), kind != "taverne")
+	_update_daylight()
+	hud.refresh_status()
+	var r: Dictionary = Data.events.get("rast", {})
+	if kind == "lager" and rng.randf() * 100.0 < float(r.get("ueberfall_chance", 0)):
+		_start_dialog(str(r.dialog))
+		return
+	Game.notices.push_front("Tag %d. Ein neuer Morgen." % Game.day())
+	Game.save_game("auto")
+
+
+## Licht je nach Tageszeit, auf die Grundstimmung des Gebiets gelegt.
+func _update_daylight() -> void:
+	var h := fmod(Game.weltzeit, 24.0)
+	var night := Color(0.45, 0.5, 0.78)
+	var dusk := Color(1.0, 0.76, 0.6)
+	var col := Color.WHITE
+	if h < 5.0 or h >= 21.5:
+		col = night
+	elif h < 6.5:
+		col = night.lerp(dusk, (h - 5.0) / 1.5)
+	elif h < 8.0:
+		col = dusk.lerp(Color.WHITE, (h - 6.5) / 1.5)
+	elif h >= 20.0:
+		col = dusk.lerp(night, (h - 20.0) / 1.5)
+	elif h >= 18.0:
+		col = Color.WHITE.lerp(dusk, (h - 18.0) / 2.0)
+	tint.color = Color(str(loc.get("stimmung", "#ffffff"))) * col
 
 
 func _step(v: Vector2) -> bool:
@@ -451,6 +587,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.open_party()
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
+		if hud.menu_kind == "quests":
+			hud.close_menu()
+		elif not hud.dialog_open and not hud.menu_is_open() and not hud.map_is_open():
+			hud.open_quests()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_M, KEY_TAB]:
 		if not hud.dialog_open and not hud.menu_is_open():
 			hud.toggle_map()
@@ -458,7 +601,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if hud.dialog_open or hud.menu_is_open() or hud.map_is_open() or leaving:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		ask_rest()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
 		var f := _nearest_figure()
 		var exit := _nearby_exit()
 		if not exit.is_empty() and (f.is_empty() or _exit_distance(exit) <= f.p.distance_to(pos) + 0.05):
@@ -622,20 +767,60 @@ func _show_node(node_id: String) -> void:
 			dialog_opts.append(o)
 	if dialog_opts.is_empty():
 		var implicit := {"text": "Weiter" if dialog_node.has("weiter") else "Ende"}
-		for k in ["weiter", "setze", "kampf", "zurueck", "handel", "lehrer"]:
+		for k in ["weiter", "setze", "kampf", "zurueck", "handel", "lehrer", "annehmen", "abgeben", "gib", "nimm", "zeit", "rasten"]:
 			if dialog_node.has(k):
 				implicit[k] = dialog_node[k]
 		if not dialog_node.has("weiter"):
 			implicit["ende"] = true
 		dialog_opts.append(implicit)
-	var texts: Array = dialog_opts.map(func(o: Dictionary) -> String: return str(o.text))
-	hud.show_dialog(str(dialog_node.get("sprecher", "")), str(dialog_node.get("text", "")), texts)
+	var texts: Array = dialog_opts.map(func(o: Dictionary) -> String: return Game.fill_text(str(o.text)))
+	var allowed: Array = dialog_opts.map(_affordable)
+	hud.show_dialog(str(dialog_node.get("sprecher", "")), Game.fill_text(str(dialog_node.get("text", ""))), texts, allowed)
+
+
+## Kann sich die Gruppe diese Antwort leisten (Geld, Gegenstände, Zimmerpreis)?
+func _affordable(o: Dictionary) -> bool:
+	if str(o.get("rasten", "")) == "taverne" and Game.geld < Game.inn_price():
+		return false
+	var n: Dictionary = o.get("nimm", {})
+	if Game.geld < int(n.get("geld", 0)):
+		return false
+	for e in n.get("gegenstaende", []):
+		if Game.count_item(str(e.id)) < int(e.get("anzahl", 1)):
+			return false
+	return true
+
+
+## Führt Quests, Geschenke, Kosten und vergehende Zeit einer Antwort aus.
+func _apply_option(o: Dictionary) -> void:
+	if o.has("annehmen"):
+		Quests.accept(str(o.annehmen))
+	if o.has("abgeben"):
+		Quests.complete(str(o.abgeben))
+	var n: Dictionary = o.get("nimm", {})
+	Game.geld -= int(n.get("geld", 0))
+	for e in n.get("gegenstaende", []):
+		Game.remove_items(str(e.id), int(e.get("anzahl", 1)))
+	var g: Dictionary = o.get("gib", {})
+	Game.geld += int(g.get("geld", 0))
+	var got: Array = [Items.format_money(int(g.geld))] if g.has("geld") else []
+	for e in g.get("gegenstaende", []):
+		Game.add_item(str(e.id), int(e.get("anzahl", 1)))
+		got.append("%d× %s" % [int(e.get("anzahl", 1)), Items.name_of(str(e.id))])
+	if not got.is_empty():
+		Game.notices.append("Erhalten: %s" % ", ".join(got))
+	if o.has("zeit"):
+		Game.advance_time(float(o.zeit))
+	hud.refresh_money()
 
 
 func _on_option(i: int) -> void:
 	if i < 0 or i >= dialog_opts.size():
 		return
 	var o: Dictionary = dialog_opts[i]
+	if not _affordable(o):
+		return
+	_apply_option(o)
 	if o.has("setze"):
 		var fl: Variant = o.setze
 		for name in (fl if fl is Array else [fl]):
@@ -649,6 +834,10 @@ func _on_option(i: int) -> void:
 	if o.has("kampf"):
 		hud.hide_dialog()
 		Game.start_battle.call_deferred(str(o.kampf))
+		return
+	if o.has("rasten"):
+		hud.hide_dialog()
+		_rest(str(o.rasten))
 		return
 	if o.has("handel"):
 		hud.hide_dialog()

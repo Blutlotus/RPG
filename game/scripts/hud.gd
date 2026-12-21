@@ -24,6 +24,7 @@ var hint: Label
 var log_box: RichTextLabel
 var lines: Array = []
 var overlay: Control
+var goal_label: Label
 var level_panel: PanelContainer
 
 
@@ -48,11 +49,14 @@ func _ready() -> void:
 	turn_bar = HBoxContainer.new()
 	turn_bar.add_theme_constant_override("separation", 4)
 	tv.add_child(turn_bar)
+	goal_label = _label("", 13, C_GOLD)
+	goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tv.add_child(goal_label)
 
 	# Einheiteninfo oben links
 	var ip := _panel()
 	ip.offset_left = 10
-	ip.offset_top = 86
+	ip.offset_top = 106
 	root.add_child(ip)
 	info = _rich(300)
 	ip.add_child(info)
@@ -179,6 +183,10 @@ func _button(text: String) -> Button:
 
 func team_color(u: Unit) -> Color:
 	return C_PLAYER if u.team == "spieler" else C_ENEMY
+
+
+func set_goal(text: String) -> void:
+	goal_label.text = text
 
 
 func show_turn_order(order: Array) -> void:
@@ -404,7 +412,9 @@ func _overlay(title: String, body: String, buttons: Array) -> void:
 
 func show_intro(map_def: Dictionary, with_leader: bool = true) -> void:
 	var t := "[i]%s[/i]\n\n" % map_def.get("beschreibung", "")
-	t += "[b]Ziel:[/b] %s [b]Niederlage:[/b] %s [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n" % [str(map_def.get("ziel", "Besiege alle Gegner.")), "Seldanna fällt." if with_leader else "Alle fallen (Seldanna ist in Ausbildung)."]
+	t += "[b]Ziel:[/b] %s [b]Niederlage:[/b] %s [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n" % [str(map_def.get("ziel", "Besiege alle Gegner.")), ("Seldanna fällt" if with_leader else "Alle fallen (Seldanna ist in Ausbildung)") + str(map_def.get("niederlage", "")) + "."]
+	if not Game.hunger_penalty().is_empty() and Game.active:
+		t += "[color=#ff9a3c]Die Gruppe hungert: %s[/color]\n\n" % Items.bonus_text(Game.hunger_text_values())
 	t += "[b]Initiative:[/b] Jede Einheit sammelt laufend Initiative – je höher ihr Tempo, desto schneller. Bei 100 ist sie am Zug. Bewegen [i]und[/i] handeln kostet 100, nur eines davon 80, nichts tun 60 – wer weniger tut, ist früher wieder dran. Die Leiste oben zeigt die kommenden Züge.\n\n"
 	t += "[b]Steuerung:[/b] Klicke auf ein blaues Feld, um dich zu bewegen. Wähle rechts [i]Angriff[/i] oder eine Fähigkeit und klicke dann auf ein rot markiertes Ziel. Fahre mit der Maus über Einheiten, um ihre Werte zu sehen – bei Gegnern zeigen orange Felder ihre Gefahrenzone. Rechtsklick oder Esc bricht ab.\n\n"
 	t += "[b]Gelände:[/b] Wald und Hügel geben Ausweichen und Verteidigung, kosten aber mehr Bewegung. Hieb ist stark gegen leichte Rüstung, Wucht gegen Platte. Schwert schlägt Axt, Axt schlägt Speer, Speer schlägt Schwert.\n\n"

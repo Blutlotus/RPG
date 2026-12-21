@@ -4,5 +4,6 @@
   "start_ort": "berm",
   "start_position": [25, 24],
   "start_geld": 350,
-  "start_inventar": [{"id": "heiltrank", "anzahl": 3}, {"id": "kraeuterverband", "anzahl": 2}]
+  "start_quests": ["kortum"],
+  "start_inventar": [{"id": "proviant", "anzahl": 10}, {"id": "heiltrank", "anzahl": 3}, {"id": "kraeuterverband", "anzahl": 2}]
 }

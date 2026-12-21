@@ -96,7 +96,7 @@ static func info_text(id: String) -> String:
 			return t
 		"verbrauch":
 			return "Heilt %d LP" % int(d.get("heilung", 0))
-		"beute":
+		"beute", "nahrung":
 			return str(d.get("beschreibung", ""))
 	var parts: Array = [Data.display_name(typ(id))]
 	if d.has("ruestungsart"):
@@ -111,6 +111,17 @@ static func range_text(src: Dictionary) -> String:
 	var a := int(src.get("reichweite_min", 1))
 	var b := int(src.get("reichweite_max", 1))
 	return str(a) if a == b else "%d–%d" % [a, b]
+
+
+## Kaufpreis beim Händler. Wirkungen in der Welt (haendler.json → _preise) machen Waren teurer oder billiger.
+static func buy_price(id: String) -> int:
+	var p := float(price(id))
+	var rules: Dictionary = Data.traders.get("_preise", {})
+	for effect in rules:
+		var r: Dictionary = rules[effect]
+		if Game.has_effect(effect) and (not r.has("nur") or id in r.nur):
+			p *= float(r.get("faktor", 1.0))
+	return maxi(1, roundi(p))
 
 
 ## Was ein Händler für einen Gegenstand zahlt. Stumpfe Waffen bringen weniger.

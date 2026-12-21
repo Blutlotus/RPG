@@ -1,6 +1,6 @@
 extends Control
 ## Übersichtskarte des aktuellen Gebiets (Taste M). Zeigt Gelände, Gebäude mit
-## Namen, Stadtviertel, Ausgänge, wichtige Personen und Seldannas Position.
+## Namen, Stadtviertel, Ausgänge, wichtige Personen, Questziele und Seldannas Position.
 
 const MapView := preload("res://scripts/map_view.gd")
 
@@ -74,12 +74,18 @@ func _draw() -> void:
 			var r: Array = t.bereich
 			var c := _p((float(r[0]) + float(r[2])) / 2.0, (float(r[1]) + float(r[3])) / 2.0)
 			draw_circle(c, a * 0.6, Color("c8a15a"))
-			_text(c + Vector2(0, -a * 1.6), "→ " + label, 12, UiKit.C_GOLD)
+			_text(c + Vector2(0, -a * 1.6), "nach " + label, 12, UiKit.C_GOLD)
 	for f in ow.figures:
 		if f.data.has("dialog") and not f.data.has("objekt"):
 			draw_circle(_p(f.p.x, f.p.y), a * 0.35, Color("e0c27a"))
+	for id in Quests.active_ids():
+		var d := Quests.get_def(id)
+		if d.has("ort") and not Quests.is_ready(id):
+			var q := _p(float(d.ort[0]), float(d.ort[1]))
+			draw_colored_polygon(PackedVector2Array([q + Vector2(0, -9), q + Vector2(7, 0), q + Vector2(0, 9), q + Vector2(-7, 0)]), Color("ffd34d"))
+			_text(q + Vector2(0, 16), str(d.titel), 12, Color("ffd34d"))
 	var me := _p(ow.pos.x, ow.pos.y)
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 200.0)
 	draw_circle(me, a * (0.9 + 0.3 * pulse), Color(0.8, 0.1, 0.15, 0.35))
 	draw_circle(me, a * 0.55, Color("d0303a"))
-	_text(me + Vector2(0, -a * 1.8), "Seldanna", 12, Color("ff8a8a"))
+	_text(me + Vector2(0, -a * 1.8), str(Data.unit_templates.get(str(Game.map_leader().vorlage), {}).get("kurzname", "")), 12, Color("ff8a8a"))

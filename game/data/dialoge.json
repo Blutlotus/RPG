@@ -1,5 +1,5 @@
 {
- "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), bedingung ('flag' oder '!flag'; 'seldanna_dabei' = Seldanna ist nicht in Ausbildung, nötig für Hauptmissionen). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
+ "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), annehmen / abgeben (Quest-ID aus quests.json), gib (geld in Bronze, gegenstaende), nimm (dasselbe; kann man es sich nicht leisten, ist die Option gesperrt), zeit (so viele Stunden vergehen), rasten (taverne oder lager), bedingung ('flag' oder '!flag'; 'seldanna_dabei' = Seldanna ist nicht in Ausbildung, nötig für Hauptmissionen; quest_…:id siehe quests.json). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'. Platzhalter im Text: {frist:quest}, {belohnung:quest}, {rastpreis}, {bedarf} (Proviant pro Tag), {proviant}.",
  "torwache": {
   "start": {
    "sprecher": "Torwache",
@@ -63,12 +63,12 @@
   },
   "zusage": {
    "sprecher": "Bäuerin",
-   "text": "Den Göttern sei Dank! Geht über die Brücke und dann nach links, am Waldrand entlang. Dort führt ein Pfad zu ihrer Lichtung.",
+   "text": "Den Göttern sei Dank! Geht über die Brücke und dann nach links, am Waldrand entlang. Dort führt ein Pfad zu ihrer Lichtung. Aber wartet nicht zu lange. Noch {frist:vorraete}, dann ziehen sie weiter, und unser Essen mit ihnen.",
    "optionen": [
     {
-     "text": "Ende",
+     "text": "Ich beeile mich.",
      "ende": true,
-     "setze": "auftrag_wegelagerer"
+     "annehmen": "vorraete"
     }
    ]
   }
@@ -82,7 +82,14 @@
  "baeuerin_dank": {
   "start": {
    "sprecher": "Bäuerin",
-   "text": "Ihr habt es wirklich getan. Wir werden den Winter überstehen. Wenn Ihr jemals etwas braucht, Herrin – auf diesem Hof habt Ihr Freunde."
+   "text": "Ihr habt es wirklich getan. Wir werden den Winter überstehen. Nehmt das hier, wir teilen gern: {belohnung:vorraete}.",
+   "optionen": [
+    {
+     "text": "Habt Dank.",
+     "abgeben": "vorraete",
+     "ende": true
+    }
+   ]
   }
  },
  "haendler": {
@@ -115,7 +122,7 @@
     {
      "text": "Ihr habt etwas, das einem Hof gehört. Gebt es zurück – oder sterbt.",
      "weiter": "kampf",
-     "bedingung": "auftrag_wegelagerer"
+     "bedingung": "quest_aktiv:vorraete"
     },
     {
      "text": "Mein Haar gefällt dir? Komm näher und sieh es dir genau an.",
@@ -208,6 +215,14 @@
     {
      "text": "Gibt es hier Arbeit für eine Söldnerin?",
      "weiter": "arbeit"
+    },
+    {
+     "text": "Zeigt mir Eure Vorratskammer.",
+     "handel": "wirt"
+    },
+    {
+     "text": "Ein Zimmer für die Nacht ({rastpreis}, mit Essen).",
+     "rasten": "taverne"
     },
     {
      "text": "Nichts. Ich sehe mich nur um.",
@@ -304,6 +319,17 @@
      "weiter": "auftrag"
     },
     {
+     "text": "Zahlt Ihr für erlegte Goblins?",
+     "weiter": "ohren",
+     "bedingung": "quest_offen:goblinohren"
+    },
+    {
+     "text": "Hier sind Eure Ohren.",
+     "abgeben": "goblinohren",
+     "weiter": "ohren_dank",
+     "bedingung": "quest_bereit:goblinohren"
+    },
+    {
      "text": "Nur auf der Durchreise.",
      "ende": true
     }
@@ -312,12 +338,77 @@
   "auftrag": {
    "sprecher": "Hauptmann der Wache",
    "text": "Goblins überfallen Händler auf dem Pfad nach Kortum, hinter der Brücke. Meine Leute sind hier in der Stadt gebunden. Räumt den Pfad, dann reden wir über Bezahlung."
+  },
+  "ohren": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Fünf Ohren, und Ihr bekommt {belohnung:goblinohren}. Aber trödelt nicht. Ich warte {frist:goblinohren}, dann geht die Prämie an den Nächsten.",
+   "optionen": [
+    {
+     "text": "Abgemacht.",
+     "annehmen": "goblinohren",
+     "ende": true
+    },
+    {
+     "text": "Kein Bedarf.",
+     "ende": true
+    }
+   ]
+  },
+  "ohren_dank": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Widerlich. Und genau richtig. Hier ist Euer Geld."
   }
  },
  "hauptmann_dank": {
   "start": {
    "sprecher": "Hauptmann der Wache",
-   "text": "Der Pfad nach Kortum ist frei, höre ich. Saubere Arbeit. Berm hat Verwendung für Leute wie Euch."
+   "text": "Der Pfad nach Kortum ist frei, höre ich. Saubere Arbeit. Berm hat Verwendung für Leute wie Euch.",
+   "optionen": [
+    {
+     "text": "Ihr habt von Bezahlung gesprochen.",
+     "abgeben": "kortum",
+     "weiter": "lohn",
+     "bedingung": "quest_bereit:kortum"
+    },
+    {
+     "text": "Zahlt Ihr für erlegte Goblins?",
+     "weiter": "ohren",
+     "bedingung": "quest_offen:goblinohren"
+    },
+    {
+     "text": "Hier sind Eure Ohren.",
+     "abgeben": "goblinohren",
+     "weiter": "ohren_dank",
+     "bedingung": "quest_bereit:goblinohren"
+    },
+    {
+     "text": "Bis bald.",
+     "ende": true
+    }
+   ]
+  },
+  "lohn": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Das habe ich. {belohnung:kortum}, wie es sich gehört. Zählt ruhig nach."
+  },
+  "ohren": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Fünf Ohren, und Ihr bekommt {belohnung:goblinohren}. Aber trödelt nicht. Ich warte {frist:goblinohren}, dann geht die Prämie an den Nächsten.",
+   "optionen": [
+    {
+     "text": "Abgemacht.",
+     "annehmen": "goblinohren",
+     "ende": true
+    },
+    {
+     "text": "Kein Bedarf.",
+     "ende": true
+    }
+   ]
+  },
+  "ohren_dank": {
+   "sprecher": "Hauptmann der Wache",
+   "text": "Widerlich. Und genau richtig. Hier ist Euer Geld."
   }
  },
  "festungswache": {
@@ -434,6 +525,17 @@
      "weiter": "handel"
     },
     {
+     "text": "Ihr seht besorgt aus.",
+     "weiter": "wagen",
+     "bedingung": "quest_offen:haendlerwagen"
+    },
+    {
+     "text": "Euer Kaufmann ist in Sicherheit.",
+     "abgeben": "haendlerwagen",
+     "weiter": "wagen_dank",
+     "bedingung": "quest_bereit:haendlerwagen"
+    },
+    {
      "text": "Nichts. Macht weiter.",
      "ende": true
     }
@@ -442,6 +544,25 @@
   "handel": {
    "sprecher": "Hafenmeister",
    "text": "Getreide, Wolle, Salz, Wein. Alles, was den Fluss herunterkommt, geht durch Berm. Und alles, was durch Berm geht, zahlt Zoll an die Gräfin."
+  },
+  "wagen": {
+   "sprecher": "Hafenmeister",
+   "text": "Ein Kaufmann ist überfällig. Er wollte die Uferstraße nehmen, jenseits des Bachs, im Nordosten. Findet ihn, und Ihr bekommt {belohnung:haendlerwagen}. Länger als {frist:haendlerwagen} hält er da draußen nicht durch.",
+   "optionen": [
+    {
+     "text": "Ich finde ihn.",
+     "annehmen": "haendlerwagen",
+     "ende": true
+    },
+    {
+     "text": "Schickt jemand anderen.",
+     "ende": true
+    }
+   ]
+  },
+  "wagen_dank": {
+   "sprecher": "Hafenmeister",
+   "text": "Er lebt? Und die Ladung? Beides? Dann hat sich das Geld gelohnt."
   }
  },
  "veteran": {
@@ -486,6 +607,224 @@
   "start": {
    "sprecher": "Jägerin",
    "text": "Alles, was ich weitergeben wollte, habe ich weitergegeben. Der Rest ist Übung."
+  }
+ },
+ "baeuerin_freund": {
+  "start": {
+   "sprecher": "Bäuerin",
+   "text": "Wenn Ihr jemals etwas braucht, Herrin – auf diesem Hof habt Ihr Freunde."
+  }
+ },
+ "baeuerin_zu_spaet": {
+  "start": {
+   "sprecher": "Bäuerin",
+   "text": "Sie sind fort. Und mit ihnen alles, was uns durch den Winter bringen sollte. Geht einfach."
+  }
+ },
+ "kaufmann": {
+  "start": {
+   "sprecher": "Kaufmann",
+   "text": "Den Göttern sei Dank, Menschen! Das Rad ist gebrochen, und da drüben im Gebüsch zählt schon jemand meine Fässer.",
+   "optionen": [
+    {
+     "text": "Bleibt hinter uns.",
+     "kampf": "haendlerwagen"
+    },
+    {
+     "text": "Haltet noch etwas aus.",
+     "ende": true
+    }
+   ]
+  }
+ },
+ "beg_goblins": {
+  "start": {
+   "sprecher": "",
+   "text": "Vor euch raschelt es im Gras. Goblins, und sie haben euch noch nicht bemerkt.",
+   "optionen": [
+    {
+     "text": "Angreifen.",
+     "kampf": "begegnung_goblins"
+    },
+    {
+     "text": "Einen Umweg nehmen (kostet 3 Stunden).",
+     "zeit": 3,
+     "ende": true
+    }
+   ]
+  }
+ },
+ "beg_banditen": {
+  "start": {
+   "sprecher": "Wegelagerer",
+   "text": "Halt! Der Weg kostet etwas. 5 Silber, dann vergessen wir euch.",
+   "optionen": [
+    {
+     "text": "Dann kommt und holt sie euch.",
+     "kampf": "begegnung_banditen"
+    },
+    {
+     "text": "(5 Silber zahlen)",
+     "nimm": {
+      "geld": 50
+     },
+     "ende": true
+    },
+    {
+     "text": "Zurückweichen und einen Umweg nehmen (kostet 3 Stunden).",
+     "zeit": 3,
+     "ende": true
+    }
+   ]
+  }
+ },
+ "beg_haendler": {
+  "start": {
+   "sprecher": "Wandernder Krämer",
+   "text": "So weit draußen, und dann Kundschaft! Seht Euch um, ich habe es nicht eilig.",
+   "optionen": [
+    {
+     "text": "Zeigt her.",
+     "handel": "kraemer"
+    },
+    {
+     "text": "Keine Zeit.",
+     "ende": true
+    }
+   ]
+  }
+ },
+ "beg_reisende": {
+  "start": {
+   "sprecher": "Reisende",
+   "text": "Verzeiht … habt Ihr etwas zu essen? Wir sind seit gestern unterwegs, und die Kinder …",
+   "optionen": [
+    {
+     "text": "Nehmt das. (2 Proviant geben)",
+     "nimm": {
+      "gegenstaende": [
+       {
+        "id": "proviant",
+        "anzahl": 2
+       }
+      ]
+     },
+     "weiter": "dank"
+    },
+    {
+     "text": "Wir haben selbst kaum genug.",
+     "ende": true
+    }
+   ]
+  },
+  "dank": {
+   "sprecher": "Reisende",
+   "text": "Das vergesse ich Euch nicht. Nehmt wenigstens das, es hat mir immer Glück gebracht.",
+   "optionen": [
+    {
+     "text": "Gute Reise.",
+     "gib": {
+      "gegenstaende": [
+       {
+        "id": "glitzerstein",
+        "anzahl": 1
+       }
+      ]
+     },
+     "ende": true
+    }
+   ]
+  }
+ },
+ "beg_fund": {
+  "start": {
+   "sprecher": "",
+   "text": "Am Wegesrand liegt ein umgestürzter Karren, längst geplündert. Aber nicht gründlich.",
+   "optionen": [
+    {
+     "text": "Durchsuchen (kostet 1 Stunde).",
+     "zeit": 1,
+     "weiter": "fund"
+    },
+    {
+     "text": "Weitergehen.",
+     "ende": true
+    }
+   ]
+  },
+  "fund": {
+   "sprecher": "",
+   "text": "Unter den Brettern findet ihr etwas Proviant und ein paar Münzen.",
+   "optionen": [
+    {
+     "text": "Einstecken.",
+     "gib": {
+      "geld": 25,
+      "gegenstaende": [
+       {
+        "id": "proviant",
+        "anzahl": 3
+       }
+      ]
+     },
+     "ende": true
+    }
+   ]
+  }
+ },
+ "beg_nebel": {
+  "start": {
+   "sprecher": "",
+   "text": "Nebel zieht auf und verschluckt den Weg. In der Dunkelheit weiterzugehen, wäre leichtsinnig.",
+   "optionen": [
+    {
+     "text": "Warten, bis er sich lichtet (2 Stunden).",
+     "zeit": 2,
+     "ende": true
+    },
+    {
+     "text": "Trotzdem weiter.",
+     "weiter": "weiter"
+    }
+   ]
+  },
+  "weiter": {
+   "sprecher": "",
+   "text": "Etwas bewegt sich im Nebel. Zu spät, um umzukehren.",
+   "optionen": [
+    {
+     "text": "Zu den Waffen!",
+     "kampf": "begegnung_goblins"
+    }
+   ]
+  }
+ },
+ "rast_lager": {
+  "start": {
+   "sprecher": "",
+   "text": "Hier lagern und bis zum Morgen warten? Die Gruppe braucht {bedarf} Proviant pro Tag, ihr habt noch {proviant}. Im Freien ist man nachts nie ganz sicher.",
+   "optionen": [
+    {
+     "text": "Lager aufschlagen.",
+     "rasten": "lager"
+    },
+    {
+     "text": "Noch nicht.",
+     "ende": true
+    }
+   ]
+  }
+ },
+ "rast_ueberfall": {
+  "start": {
+   "sprecher": "",
+   "text": "Kurz vor Morgengrauen reißt euch ein Knacken aus dem Schlaf. Gelbe Augen zwischen den Bäumen.",
+   "optionen": [
+    {
+     "text": "Zu den Waffen!",
+     "kampf": "nachtlager"
+    }
+   ]
   }
  }
 }

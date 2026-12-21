@@ -34,7 +34,7 @@ func _refresh() -> void:
 	var teacher: Dictionary = Data.teachers.get(teacher_id, {})
 	_content.add_child(UiKit.label(str(teacher.get("name", "Lehrer")), 24, UiKit.C_GOLD))
 	if _member >= 0:
-		_confirm(int(teacher.get("dauer_minuten", 10)))
+		_confirm(int(teacher.get("dauer_tage", 3)))
 		return
 	var r := UiKit.rich(760)
 	r.text = "Wer soll was lernen? [color=#ff9a3c]Nur ein Gefährte und nur eine Waffenart[/color], danach nimmt dieser Lehrer niemanden mehr an."
@@ -67,9 +67,9 @@ func _refresh() -> void:
 	UiKit.focus_later(back)
 
 
-func _confirm(minutes: int) -> void:
+func _confirm(days: int) -> void:
 	var r := UiKit.rich(760)
-	r.text = "[b]%s lernt: %s (Rang E).[/b]\n%s\n[color=#ff9a3c]Diese Wahl ist endgültig.[/color]" % [_name_of(_member), Data.display_name(_art), ("Seldanna fehlt etwa %d Minuten Spielzeit. Solange kämpft die Gruppe ohne sie, und Hauptmissionen sind nicht möglich." if Game.is_leader(Game.roster[_member]) else "Wegen der Ausbildung fehlt dieser Gefährte etwa %d Minuten Spielzeit im Kampf.") % minutes]
+	r.text = "[b]%s lernt: %s (Rang E).[/b]\n%s\n[color=#ff9a3c]Diese Wahl ist endgültig.[/color]" % [_name_of(_member), Data.display_name(_art), ("Seldanna fehlt %d Tage. Solange kämpft die Gruppe ohne sie, und Hauptmissionen sind nicht möglich." if Game.is_leader(Game.roster[_member]) else "Wegen der Ausbildung fehlt dieser Gefährte %d Tage lang im Kampf. Die Fristen eurer Quests laufen weiter.") % days]
 	_content.add_child(r)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)

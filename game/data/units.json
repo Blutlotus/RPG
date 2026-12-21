@@ -265,5 +265,24 @@
     "aussehen": {"koerper": "#2f2a26", "akzent": "#7a1f1f", "haut": "#cfa98a", "haar": "#151010"},
     "geld": [15, 50],
     "beute": [{"id": "lederbeutel", "chance": 30}, {"id": "heiltrank", "chance": 20}, {"id": "silberkette", "chance": 8}]
+  },
+  "kaufmann": {
+    "name": "Kaufmann",
+    "kurzname": "Kaufmann",
+    "klasse": "Schützling",
+    "stufe": 1,
+    "lp": 24,
+    "staerke": 3,
+    "magie": 0,
+    "geschick": 4,
+    "tempo": 5,
+    "glueck": 6,
+    "verteidigung": 3,
+    "resistenz": 2,
+    "bewegung": 4,
+    "ausruestung": {"oberteil": "lederwams"},
+    "waffe": "",
+    "ki": "passiv",
+    "aussehen": {"koerper": "#5a3a4a", "akzent": "#c8a15a", "haut": "#e2c2a2", "haar": "#6a4a2a", "hut": "#3a2a1c"}
   }
 }

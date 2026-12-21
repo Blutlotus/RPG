@@ -1,5 +1,6 @@
 {
-  "_hinweis": "Händler. waren = was man kaufen kann (Vorrat unbegrenzt). ankauf = Anteil vom Preis, den der Händler beim Kauf von Euch zahlt. reparatur = Schmied kann Waffen schärfen; reparatur_faktor = Anteil vom Waffenpreis für eine ganz stumpfe Waffe.",
+  "_hinweis": "Händler. waren = was man kaufen kann (Vorrat unbegrenzt). ankauf = Anteil vom Preis, den der Händler beim Kauf von Euch zahlt. reparatur = Schmied kann Waffen schärfen; reparatur_faktor = Anteil vom Waffenpreis für eine ganz stumpfe Waffe. _preise = Wirkungen, die Preise vorübergehend verändern (faktor; nur = nur diese Waren).",
+  "_preise": {"markttag": {"faktor": 0.85}, "handel_stockt": {"faktor": 1.25}, "essen_knapp": {"faktor": 2.0, "nur": ["proviant"]}},
   "schmied": {
     "name": "Schmiede",
     "waren": ["eisenschwert", "stahlschwert", "speer", "stahlspeer", "wurfspeer", "streitaxt", "handaxt", "jagdbogen", "langbogen", "lederwams", "beschlagenes_leder", "kettenhemd", "schuppenpanzer", "holzschild", "eisenschild", "eisenhelm", "beinlinge"],
@@ -19,7 +20,17 @@
   },
   "haendler": {
     "name": "Fahrender Händler",
-    "waren": ["kraeuterverband", "heiltrank", "kleidung", "schlapphut", "stoffhose", "lederstiefel", "weiche_stiefel", "lederwams", "jagdbogen", "glueckstaler"],
+    "waren": ["proviant", "kraeuterverband", "heiltrank", "kleidung", "schlapphut", "stoffhose", "lederstiefel", "weiche_stiefel", "lederwams", "jagdbogen", "glueckstaler"],
+    "ankauf": 0.5
+  },
+  "wirt": {
+    "name": "Vorratskammer der Taverne",
+    "waren": ["proviant", "kraeuterverband"],
+    "ankauf": 0.3
+  },
+  "kraemer": {
+    "name": "Wandernder Krämer",
+    "waren": ["proviant", "kraeuterverband", "heiltrank", "schlapphut", "glueckstaler"],
     "ankauf": 0.5
   }
 }

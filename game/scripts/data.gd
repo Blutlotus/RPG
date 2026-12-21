@@ -11,6 +11,8 @@ var dialogues: Dictionary = {}
 var items: Dictionary = {}
 var traders: Dictionary = {}
 var teachers: Dictionary = {}
+var quests: Dictionary = {}
+var events: Dictionary = {}
 var _locations: Dictionary = {}
 
 
@@ -28,6 +30,8 @@ func reload() -> void:
 	items = load_json("res://data/items.json")
 	traders = load_json("res://data/haendler.json")
 	teachers = load_json("res://data/lehrer.json")
+	quests = load_json("res://data/quests.json")
+	events = load_json("res://data/ereignisse.json")
 	_locations.clear()
 
 

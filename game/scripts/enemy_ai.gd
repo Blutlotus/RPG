@@ -75,6 +75,8 @@ static func _score(u: Unit, target: Unit, fc: Dictionary, ability: Dictionary) -
 		score -= float(d.damage * d.hits) * float(d.hit) / 100.0 * 0.6
 	if target.is_leader:
 		score += 6.0
+	elif target.guest:
+		score += 3.0
 	score -= float(ability.get("lp_kosten", 0)) * 0.8
 	if expected <= 0.0:
 		score -= 100.0

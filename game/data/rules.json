@@ -72,6 +72,7 @@
     "waffe": "Waffe",
     "verbrauch": "Verbrauchsgut",
     "beute": "Beute",
+    "nahrung": "Nahrung",
     "schild": "Schild",
     "hut": "Hut",
     "oberteil": "Oberteil",
@@ -104,6 +105,20 @@
   "haltbarkeit": {
     "_hinweis": "Jeder Angriff mit einer Waffe (auch ein Gegenangriff) kostet so viel Haltbarkeit. Gegnerwaffen nutzen sich nicht ab. Bei 0 ist die Waffe stumpf, bis ein Schmied sie repariert.",
     "pro_angriff": 1
+  },
+  "zeit": {
+    "_hinweis": "Weltuhr. Zeit vergeht nur beim Gehen (stunden_pro_feld), beim Kämpfen und beim Rasten. morgen = Uhrzeit nach dem Rasten. nacht_ab / nacht_bis = Uhrzeiten der Nacht. Jeden Tag isst jeder anwesende Gefährte proviant_pro_kopf. Reicht es nicht, sinken die hunger_werte im Kampf pro Hungertag um hunger_malus_pro_tag. taverne_preis_pro_kopf in Bronze, mit Essen.",
+    "start_stunde": 8,
+    "stunden_pro_feld": 0.015,
+    "kampf_stunden": 2,
+    "morgen": 7,
+    "nacht_ab": 21,
+    "nacht_bis": 6,
+    "proviant_pro_kopf": 1,
+    "hunger_werte": ["staerke", "geschick", "tempo"],
+    "hunger_malus_pro_tag": 1,
+    "hunger_malus_hoechstens": 3,
+    "taverne_preis_pro_kopf": 20
   },
   "waffenraenge": {
     "_hinweis": "Jeder Gefährte hat pro Waffenart einen Rang. stufen = ab wie vielen Punkten der Rang erreicht ist (E ist der Anfang, S der höchste Rang). Punkte gibt es für jeden Angriff mit dieser Waffenart, der trifft. Waffen verlangen einen Mindestrang (weapons.json: rang). Neue Waffenarten lernt man bei Lehrern (lehrer.json).",

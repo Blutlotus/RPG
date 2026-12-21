@@ -1,0 +1,52 @@
+{
+  "_hinweis": "Quests für das Questbuch (Taste Q). Alles Platzhalter, frei umschreibbar. art = haupt oder neben. ziel: entweder flag (Merker, den z. B. ein gewonnener Kampf setzt) oder gegenstand + anzahl (einsammeln und abgeben). abgabe = Hinweis, sobald das Ziel erreicht ist. frist_tage = so viele Tage hat man nach dem Annehmen Zeit (ohne Angabe: keine Frist). angebot: ab_tag / bis_tag = nur in dieser Zeit wird die Quest angeboten; wer sie bis dahin nicht annimmt, verpasst sie. belohnung: geld in Bronze, gegenstaende. scheitern: Folgen, wenn man zu spät ist (meldung, setze = Merker, wirkung = vorübergehende Folge, siehe haendler.json _preise). wiederholbar + pause_tage = kann später erneut angenommen werden. ort = Feld für die Markierung auf der Karte. Im Gespräch: Option 'annehmen' und 'abgeben' mit der Quest-ID; Bedingungen quest_offen:id, quest_aktiv:id, quest_bereit:id, quest_erledigt:id, quest_verpasst:id.",
+  "kortum": {
+    "titel": "Der Weg nach Kortum",
+    "art": "haupt",
+    "von": "Seldanna",
+    "beschreibung": "Kortum steht Seldanna zu, davon ist sie überzeugt. Doch auf dem Pfad dorthin lauern Goblins.",
+    "ziel": {"text": "Vertreibt die Goblins vom Pfad nach Kortum.", "flag": "goblins_besiegt"},
+    "abgabe": "Der Pfad ist frei. Der Hauptmann in der Kaserne zahlt dafür.",
+    "belohnung": {"geld": 300},
+    "ort": [28, 6]
+  },
+  "vorraete": {
+    "titel": "Gestohlene Wintervorräte",
+    "art": "neben",
+    "von": "Bäuerin",
+    "beschreibung": "Wegelagerer haben die Wintervorräte des Hofs gestohlen. Bald ziehen sie weiter, und die Vorräte mit ihnen.",
+    "ziel": {"text": "Besiegt die Wegelagerer auf der Lichtung im Nordwesten.", "flag": "wegelagerer_besiegt"},
+    "abgabe": "Bringt der Bäuerin die gute Nachricht.",
+    "frist_tage": 4,
+    "angebot": {"bis_tag": 8},
+    "belohnung": {"geld": 40, "gegenstaende": [{"id": "proviant", "anzahl": 10}]},
+    "scheitern": {"meldung": "Die Wegelagerer sind mit den Vorräten weitergezogen. In Berm wird das Essen teuer.", "setze": ["vorraete_verloren"], "wirkung": {"id": "essen_knapp", "tage": 10}},
+    "ort": [7, 6]
+  },
+  "haendlerwagen": {
+    "titel": "Der überfällige Wagen",
+    "art": "neben",
+    "von": "Hafenmeister",
+    "beschreibung": "Ein Kaufmann ist mit seiner Ladung überfällig. Zuletzt wurde er auf der Uferstraße jenseits des Bachs gesehen.",
+    "ziel": {"text": "Findet den Kaufmann am Flussufer im Nordosten und beschützt ihn.", "flag": "wagen_gerettet"},
+    "abgabe": "Der Kaufmann ist in Sicherheit. Der Hafenmeister zahlt.",
+    "frist_tage": 2,
+    "angebot": {"ab_tag": 2, "bis_tag": 6},
+    "belohnung": {"geld": 180, "gegenstaende": [{"id": "heiltrank", "anzahl": 1}]},
+    "scheitern": {"meldung": "Von dem überfälligen Kaufmann fand man nur den Wagen. Händler meiden Berm, die Preise steigen.", "wirkung": {"id": "handel_stockt", "tage": 7}},
+    "ort": [45, 11]
+  },
+  "goblinohren": {
+    "titel": "Prämie auf Goblinohren",
+    "art": "neben",
+    "von": "Hauptmann der Wache",
+    "beschreibung": "Der Hauptmann zahlt für jeden Goblin weniger im Umland. Als Beweis genügen ihm die Ohren.",
+    "ziel": {"text": "Sammelt Goblinohren im Umland.", "gegenstand": "goblinohr", "anzahl": 5},
+    "abgabe": "Bringt dem Hauptmann die Ohren.",
+    "frist_tage": 6,
+    "belohnung": {"geld": 150},
+    "scheitern": {"meldung": "Der Hauptmann hat die Prämie anderen Söldnern ausgezahlt."},
+    "wiederholbar": true,
+    "pause_tage": 2
+  }
+}

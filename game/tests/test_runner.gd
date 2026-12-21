@@ -20,8 +20,13 @@ func _ready() -> void:
 	_test_training()
 	_test_migration_v3()
 	_test_migration_names()
+	_test_time_and_food()
+	_test_quests()
 	_test_world_data()
+	_test_event_data()
 	_test_locations()
+	_test_overworld_events()
+	_test_victory_conditions()
 	print("TESTS: %d Prüfungen, %d Fehler" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -51,7 +56,7 @@ func _test_data() -> void:
 		if id.begins_with("_"):
 			continue
 		var w := str(Data.unit_templates[id].get("waffe", ""))
-		check(Data.weapons.has(w), "Waffe '%s' von '%s' existiert" % [w, id])
+		check(Data.weapons.has(w) or (w == "" and Data.unit_templates[id].get("ki", "") == "passiv"), "Waffe '%s' von '%s' existiert" % [w, id])
 		for ab in Data.unit_templates[id].get("faehigkeiten", []):
 			check(Data.abilities.has(ab), "Fähigkeit '%s' existiert" % ab)
 
@@ -232,7 +237,7 @@ func _test_items() -> void:
 			check(int(Data.weapons[id].get("preis", 0)) > 0 and int(Data.weapons[id].get("haltbarkeit", 0)) > 0, "Waffe '%s' hat Preis und Haltbarkeit" % id)
 	for id in Data.items:
 		if not id.begins_with("_"):
-			check(Data.items[id].get("typ", "") in ["schild", "hut", "oberteil", "hose", "schuhe", "ring", "halskette", "amulett", "verbrauch", "beute"], "Gegenstand '%s' hat einen gültigen Typ" % id)
+			check(Data.items[id].get("typ", "") in ["schild", "hut", "oberteil", "hose", "schuhe", "ring", "halskette", "amulett", "verbrauch", "nahrung", "beute"], "Gegenstand '%s' hat einen gültigen Typ" % id)
 			check(not Data.weapons.has(id), "Gegenstand '%s' heißt nicht wie eine Waffe" % id)
 	for id in Data.unit_templates:
 		if id.begins_with("_"):
@@ -385,7 +390,7 @@ func _test_training() -> void:
 	Game.delete_slot("test")
 	Game.finish_battle([], "")
 	eq(Game.roster.size(), 4, "Wer in Ausbildung ist, bleibt nach einem Kampf in der Gruppe")
-	Game.weltzeit += 601.0
+	Game.weltzeit += 73.0
 	Game.check_trainings()
 	check(not Game.in_training(Game.roster[1]) and Game.roster[1].waffenpunkte.has("axt"), "Ausbildung beendet")
 	Game.add_item("handaxt")
@@ -400,7 +405,7 @@ func _test_training() -> void:
 	for i in [1, 2]:
 		Game.roster[i]["ausbildung"] = {"art": "axt", "bis": Game.weltzeit + 100.0}
 	check(not Game.can_learn("veteran", 3, "schwert"), "Der Letzte muss bei der Gruppe bleiben")
-	Game.weltzeit += 601.0
+	Game.weltzeit += 73.0
 	Game.check_trainings()
 	eq(str(Game.map_leader().id), "seldanna", "Nach der Ausbildung führt Seldanna wieder")
 	Game.from_dict(saved_state)
@@ -438,6 +443,187 @@ func _test_migration_names() -> void:
 	Game.check_trainings()
 	eq(int(e.waffenpunkte.schwert), 40, "Ernst behält die Waffenpunkte")
 	check(Game.count_item("stahlspeer") == 1, "Der alte Speer liegt im Inventar")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+func _test_time_and_food() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	eq([Game.day(), Game.hour()], [1, 8], "Das Spiel beginnt an Tag 1 um 8 Uhr")
+	eq(Game.duration_text(53.0), "2 Tage 5 Std.", "Dauer als Text")
+	var food := Game.count_item("proviant")
+	Game.advance_time(5.0)
+	eq(Game.count_item("proviant"), food, "Am selben Tag wird nichts verbraucht")
+	Game.advance_time(12.0)
+	eq([Game.day(), Game.count_item("proviant")], [2, food - 4], "Ein neuer Tag kostet Proviant für vier")
+	Game.start_training("veteran", 1, "axt")
+	Game.remove_items("proviant", 99)
+	Game.add_item("proviant", 3)
+	Game.advance_time(24.0)
+	eq([Game.count_item("proviant"), Game.hunger], [0, 0], "Wer in Ausbildung ist, isst nicht mit")
+	Game.advance_time(24.0)
+	eq(Game.hunger, 1, "Ohne Proviant hungert die Gruppe")
+	var u := make("kert")
+	var before := u.stat("staerke")
+	u.penalty = Game.hunger_penalty()
+	eq(u.stat("staerke"), before - 1, "Hunger schwächt im Kampf")
+	eq(int(u.to_saved().werte.staerke), before, "Hunger verändert die gespeicherten Werte nicht")
+	Game.advance_time(24.0 * 9)
+	eq(int(Game.hunger_penalty().tempo), 3, "Der Abzug durch Hunger ist begrenzt")
+	check(not Game.in_training(Game.roster[1]), "Die Ausbildung endet nach drei Tagen")
+	Game.advance_time(Game.hours_until_morning(), false)
+	eq([Game.hour(), Game.hunger], [7, 0], "Die Nacht in der Taverne macht satt und endet morgens")
+	# Spielstand v6: Sekunden werden zu Tagen
+	Game.from_dict({"version": 6, "ort": "berm", "position": [25, 40], "weltzeit": 1000.0, "flags": {"auftrag_wegelagerer": true}, "gruppe": [{"id": "ernst", "vorlage": "ernst", "ausruestung": {"waffe": ""}, "waffenpunkte": {"schwert": 1.0}, "ausbildung": {"art": "axt", "bis": 1300.0}}]})
+	eq(roundi(Game.training_left(Game.roster[0])), 36, "Stand v6: halbe Ausbildung dauert noch anderthalb Tage")
+	check(Quests.is_active("vorraete") and Quests.is_active("kortum"), "Stand v6: Aufträge stehen im Questbuch")
+	check(Game.count_item("proviant") > 0, "Stand v6: Proviant ergänzt")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+func _test_quests() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	Game.add_item("proviant", 200)
+	eq(Quests.active_ids(), ["kortum"], "Die Hauptquest läuft von Anfang an")
+	check(Game.check("quest_offen:vorraete") and not Quests.can_accept("haendlerwagen"), "Angebote richten sich nach dem Tag")
+	check(Quests.accept("vorraete") and not Quests.accept("vorraete"), "Eine Quest nimmt man nur einmal an")
+	check(Game.save_game("test") and Game.load_game("test"), "Speichern mit Quests")
+	Game.delete_slot("test")
+	eq(roundi(Quests.hours_left("vorraete")), 96, "Frist nach dem Laden")
+	# rechtzeitig erledigt: Die Abgabe hat Zeit
+	Game.set_flag("wegelagerer_besiegt")
+	Game.advance_time(24.0 * 5)
+	check(Game.check("quest_bereit:vorraete"), "Erfüllte Quest verfällt nicht")
+	var money := Game.geld
+	check(Quests.complete("vorraete") and not Quests.complete("vorraete"), "Belohnung gibt es nur einmal")
+	eq(Game.geld, money + 40, "Belohnung ausgezahlt")
+	# Sammelquest, wiederholbar
+	check(Quests.accept("goblinohren"), "Sammelquest annehmen")
+	Game.add_item("goblinohr", 7)
+	check(Quests.complete("goblinohren"), "Sammelquest abgeben")
+	eq(Game.count_item("goblinohr"), 2, "Abgegebene Gegenstände sind weg")
+	check(not Quests.can_accept("goblinohren"), "Wiederholbare Quest braucht eine Pause")
+	Game.advance_time(49.0)
+	check(Quests.can_accept("goblinohren"), "Danach gibt es sie wieder")
+	# zu spät
+	Game.new_game()
+	Game.add_item("proviant", 200)
+	var bread := Items.buy_price("proviant")
+	Quests.accept("vorraete")
+	Game.advance_time(24.0 * 4 + 1)
+	eq(Quests.status("vorraete"), "gescheitert", "Nach der Frist ist die Quest gescheitert")
+	check(Game.has_flag("vorraete_verloren") and Items.buy_price("proviant") == bread * 2, "Scheitern hat Folgen: Essen wird teurer")
+	Game.advance_time(24.0 * 3)
+	eq(Quests.status("haendlerwagen"), "verpasst", "Ein nie angenommenes Angebot verstreicht")
+	check(Quests.is_active("kortum"), "Hauptquests laufen nie ab")
+	Game.advance_time(24.0 * 12)
+	eq(Items.buy_price("proviant"), bread, "Die Folgen gehen vorbei")
+	Game.advance_time(24.0 * float(7 - Game.day() % 7))
+	check(Game.has_effect("markttag") and Items.buy_price("heiltrank") < Items.price("heiltrank"), "Am Markttag ist es günstiger")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+func _test_event_data() -> void:
+	for e in Data.events.begegnungen:
+		check(Data.dialogues.has(str(e.dialog)), "Begegnung '%s': Gespräch existiert" % e.id)
+	check(Data.dialogues.has(str(Data.events.rast.dialog)), "Überfall beim Rasten: Gespräch existiert")
+	for id in Quests.ids():
+		var z: Dictionary = Data.quests[id].ziel
+		check(z.has("flag") or Items.exists(str(z.get("gegenstand", ""))), "Quest '%s' hat ein Ziel" % id)
+		for e in Data.quests[id].get("belohnung", {}).get("gegenstaende", []):
+			check(Items.exists(str(e.id)), "Quest '%s': Belohnung existiert" % id)
+	for effect in Data.traders._preise:
+		var known: bool = Data.events.welt.any(func(e: Dictionary) -> bool: return e.id == effect)
+		for id in Quests.ids():
+			known = known or Data.quests[id].get("scheitern", {}).get("wirkung", {}).get("id", "") == effect
+		check(known, "Preiswirkung '%s' wird irgendwo ausgelöst" % effect)
+
+
+## Begegnungen, Rasten und erscheinende Figuren in der echten Oberwelt.
+func _test_overworld_events() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	Game.position = Vector2(20, 11)
+	var ow: Node = load("res://scenes/overworld.tscn").instantiate()
+	add_child(ow)
+	check(ow.in_the_wild(Vector2i(20, 11)) and not ow.in_the_wild(Vector2i(20, 45)), "Begegnungen gibt es nur draußen")
+	var seen := {}
+	for i in 60:
+		ow._start_encounter()
+		seen[ow.dialog_id] = true
+		ow.hud.hide_dialog()
+	check(seen.size() >= 4, "Verschiedene Begegnungen kommen vor")
+	ow._start_dialog("beg_reisende")
+	Game.remove_items("proviant", 99)
+	check(not ow._affordable(ow.dialog_opts[0]), "Ohne Proviant kann man keinen verschenken")
+	Game.add_item("proviant", 5)
+	ow._on_option(0)
+	ow._on_option(0)
+	eq([Game.count_item("proviant"), Game.count_item("glitzerstein")], [3, 1], "Tausch mit den Reisenden")
+	var t := Game.weltzeit
+	ow._start_dialog("beg_goblins")
+	ow._on_option(1)
+	eq(Game.weltzeit, t + 3.0, "Ein Umweg kostet Zeit")
+	ow._start_dialog("wirt")
+	var room: int = ow.dialog_opts.find_custom(func(o: Dictionary) -> bool: return o.has("rasten"))
+	var money := Game.geld
+	ow._on_option(room)
+	eq([Game.day(), Game.hour(), Game.geld, Game.count_item("proviant")], [2, 7, money - 80, 3], "Übernachten in der Taverne")
+	var has := func(id: String) -> bool: return ow.figures.any(func(f: Dictionary) -> bool: return f.data.id == id)
+	check(not has.call("kaufmann") and has.call("wegelagerer_2"), "Der Kaufmann ist noch nicht da")
+	Quests.accept("haendlerwagen")
+	ow._sync_figures()
+	check(has.call("kaufmann") and not ow.passable(Vector2i(45, 11)), "Mit der Quest erscheint der Kaufmann")
+	check(ow.astar.get_id_path(Vector2i(20, 11), Vector2i(44, 11)).size() > 0, "Der Kaufmann ist erreichbar")
+	Game.set_flag("vorraete_verloren")
+	Game.advance_time(24.0 * 3)
+	ow._sync_figures()
+	check(not has.call("wegelagerer_2") and not has.call("kaufmann") and ow.passable(Vector2i(45, 11)), "Nach der Frist sind sie verschwunden")
+	ow.free()
+	Game.delete_slot("auto")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+## Startet echte Kämpfe und prüft die Siegbedingungen (ohne sie auszuspielen).
+func _test_victory_conditions() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	for d in Game.roster:
+		d.stufe = 5
+	var start := func(id: String) -> Node:
+		Game.pending_battle = id
+		var b: Node = load("res://scenes/battle.tscn").instantiate()
+		add_child(b)
+		return b
+	var foes := func(b: Node) -> Array: return b.units.filter(func(u: Unit) -> bool: return u.team == "gegner")
+	var b: Node = start.call("haendlerwagen")
+	var guests: Array = b.units.filter(func(u: Unit) -> bool: return u.guest)
+	eq([guests.size(), b.units.size()], [1, 9], "Der Kaufmann steht neben der ganzen Gruppe auf dem Feld")
+	check(foes.call(b).all(func(u: Unit) -> bool: return u.level == 5), "Zufällige Gegner haben die Stufe der Gruppe")
+	check(b.goal_text().contains("Beschützt"), "Das Ziel nennt den Schützling")
+	check(not b._check_end(), "Der Kampf läuft")
+	b._kill(guests[0])
+	check(b._check_end() and b.finished and b.fallen.is_empty(), "Stirbt der Schützling, ist der Kampf verloren")
+	b.free()
+	b = start.call("wegelagerer")
+	check(not b._check_end(), "Der Kampf gegen den Anführer läuft")
+	for u in foes.call(b):
+		if u.is_boss:
+			u.alive = false
+	check(b._check_end() and Game.has_flag("wegelagerer_besiegt"), "Fällt der Anführer, ist der Kampf gewonnen")
+	b.free()
+	b = start.call("nachtlager")
+	b.turns = 27
+	check(not b._check_end(), "Durchhalten: noch nicht geschafft")
+	b.turns = 28
+	check(b._check_end(), "Durchhalten: nach 28 Zügen gewonnen")
+	b.free()
+	Game.pending_battle = ""
 	Game.from_dict(saved_state)
 	Game.active = false
 
@@ -496,6 +682,12 @@ func _test_world_data() -> void:
 						eq(str(o.get("bedingung", "")), "seldanna_dabei", "Hauptmission '%s' nur mit Seldanna" % o.kampf)
 				if o.has("lehrer"):
 					check(Data.teachers.has(str(o.lehrer)), "Lehrer '%s' existiert" % o.lehrer)
+				for key in ["annehmen", "abgeben"]:
+					if o.has(key):
+						check(Data.quests.has(str(o[key])), "Quest '%s' existiert" % o[key])
+				for cond in [str(o.get("bedingung", ""))]:
+					if cond.contains("quest_"):
+						check(Data.quests.has(cond.get_slice(":", 1)), "Bedingung '%s' nennt eine Quest" % cond)
 				if o.has("handel"):
 					check(Data.traders.has(str(o.handel)), "Händler '%s' existiert" % o.handel)
 			for tgt in targets:
@@ -503,9 +695,16 @@ func _test_world_data() -> void:
 	for f in loc.figuren:
 		if not f.has("objekt"):
 			check(walk.call(int(f.pos[0]), int(f.pos[1])), "Figur '%s' steht auf begehbarem Feld" % f.id)
-	for m in ["hinterhalt", "wegelagerer"]:
+	for m in ["hinterhalt", "wegelagerer", "haendlerwagen", "nachtlager", "begegnung_goblins", "begegnung_banditen"]:
 		var md := Data.load_json("res://data/maps/%s.json" % m)
-		check(md.has("sieg_flag"), "Kampf '%s' setzt ein Sieg-Flag" % m)
+		check(md.has("sieg_flag") or m.begins_with("begegnung") or m == "nachtlager", "Kampf '%s' setzt ein Sieg-Flag" % m)
+		var foes: Dictionary = md.get("gegner_zufall", {})
+		for cell in foes.get("felder", []):
+			check(bool(Data.terrain(str(md.karte[int(cell[1])])[int(cell[0])]).get("begehbar", false)), "Kampf '%s': Gegnerfeld %s begehbar" % [m, cell])
+		for group in foes.get("gruppen", []):
+			check(group.size() <= foes.felder.size(), "Kampf '%s': genug Felder für die Gruppe" % m)
+			for id in group:
+				check(Data.unit_templates.has(id), "Kampf '%s': Vorlage '%s' existiert" % [m, id])
 		for e in md.einheiten:
 			var ch := str(md.karte[int(e.pos[1])])[int(e.pos[0])]
 			check(bool(Data.terrain(ch).get("begehbar", false)), "Kampf '%s': Startfeld %s begehbar" % [m, e.pos])

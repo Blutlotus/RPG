@@ -108,7 +108,7 @@ func _buy_list(list: VBoxContainer) -> void:
 		var item_id := str(id)
 		if not Items.exists(item_id):
 			continue
-		var cost := Items.price(item_id)
+		var cost := Items.buy_price(item_id)
 		var owned := Game.count_item(item_id)
 		var t := "[b]%s[/b]%s\n[color=#a89a8a][font_size=12]%s[/font_size][/color]" % [Items.name_of(item_id), ("  [color=#a89a8a](im Inventar: %d)[/color]" % owned) if owned > 0 else "", Items.info_text(item_id)]
 		_row(list, t, cost, "Kaufen", Game.geld >= cost, func() -> void:
@@ -118,6 +118,14 @@ func _buy_list(list: VBoxContainer) -> void:
 			Game.add_item(item_id)
 			_message = "Gekauft: %s" % Items.name_of(item_id)
 			_refresh())
+		if Items.typ(item_id) == "nahrung":
+			_row(list, "[color=#a89a8a]Vorrat für unterwegs: 10 Stück[/color]", cost * 10, "10 kaufen", Game.geld >= cost * 10, func() -> void:
+				if Game.geld < cost * 10:
+					return
+				Game.geld -= cost * 10
+				Game.add_item(item_id, 10)
+				_message = "Gekauft: 10× %s" % Items.name_of(item_id)
+				_refresh())
 
 
 func _sell_list(list: VBoxContainer) -> void:

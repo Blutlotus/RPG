@@ -1,0 +1,70 @@
+{
+  "name": "Überfall",
+  "beschreibung": "Bewaffnete Gestalten treten aus dem Unterholz und versperren den Weg.",
+  "ziel": "Besiege alle Angreifer.",
+  "sieg": {
+    "art": "alle"
+  },
+  "karte": [
+    "ff.f..f.ff",
+    "f...f....f",
+    "..f....f..",
+    ".r....f...",
+    "....f.....",
+    ".f.....f..",
+    "...f...h..",
+    "f.....hh..",
+    "..f.....f.",
+    "f....f...f"
+  ],
+  "einheiten": [
+    {
+      "vorlage": "seldanna",
+      "seite": "spieler",
+      "pos": [4, 8]
+    },
+    {
+      "vorlage": "ernst",
+      "seite": "spieler",
+      "pos": [5, 8]
+    },
+    {
+      "vorlage": "inira",
+      "seite": "spieler",
+      "pos": [3, 9]
+    },
+    {
+      "vorlage": "kert",
+      "seite": "spieler",
+      "pos": [6, 9]
+    }
+  ],
+  "gegner_zufall": {
+    "stufe": 0,
+    "gruppen": [
+      [
+        "wegelagerer_schwert",
+        "wegelagerer_speer",
+        "wegelagerer_bogen"
+      ],
+      [
+        "wegelagerer_schwert",
+        "wegelagerer_schwert",
+        "wegelagerer_bogen"
+      ],
+      [
+        "wegelagerer_speer",
+        "wegelagerer_speer",
+        "wegelagerer_schwert"
+      ]
+    ],
+    "felder": [
+      [2, 1],
+      [3, 2],
+      [5, 1],
+      [6, 2],
+      [7, 1],
+      [4, 0]
+    ]
+  }
+}

@@ -1,10 +1,10 @@
 extends Node
 ## Der laufende Spielstand: Gruppe (mit Ausrüstung), gefallene Gefährten, Geld,
-## Inventar, Lager, Ausbildung, Story-Flags, Ort, Position und Spielzeit. Speichern und Laden als JSON-Datei in user://saves.
+## Inventar, Lager, Ausbildung, Weltuhr, Proviant, Quests, Story-Flags, Ort, Position und Spielzeit. Speichern und Laden als JSON-Datei in user://saves.
 ## Als Autoload unter dem Namen "Game" überall erreichbar.
 
 const SAVE_DIR := "user://saves"
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 const SLOTS := ["auto", "1", "2", "3"]
 
 var active := false
@@ -21,8 +21,19 @@ var geld := 0
 var inventar: Array = []
 ## Lager (gleiche Einträge wie das Inventar). Hier landet die Ausrüstung Gefallener.
 var lager: Array = []
-## Uhr der Spielwelt in Sekunden (für Ausbildungen); läuft mit der Spielzeit.
+## Uhr der Spielwelt in Stunden seit Tag 1, 0 Uhr. Sie läuft nur beim Gehen, Kämpfen
+## und Rasten weiter (advance_time), nie beim Lesen oder Herumstehen.
 var weltzeit := 0.0
+## Tage in Folge ohne genug Proviant
+var hunger := 0
+## Stand der Quests, siehe Quests
+var quests: Dictionary = {}
+## Vorübergehende Wirkungen auf die Welt: {id: Ende in Stunden der Weltuhr}
+var effects: Dictionary = {}
+## Neuigkeiten für das Questbuch, neueste zuletzt: {"tag", "text"}
+var news: Array = []
+## Gelaufene Felder seit der letzten zufälligen Begegnung
+var steps_since_event := 0
 ## Meldungen, die die Oberwelt bei nächster Gelegenheit anzeigt.
 var notices: Array = []
 
@@ -30,8 +41,6 @@ var notices: Array = []
 func _process(delta: float) -> void:
 	if active:
 		play_time += delta
-		weltzeit += delta
-		check_trainings()
 
 
 # ---------------------------------------------------------------- Spielbeginn
@@ -51,10 +60,17 @@ func new_game() -> void:
 	geld = int(c.get("start_geld", 0))
 	inventar = []
 	lager = []
-	weltzeit = 0.0
-	notices = []
+	weltzeit = float(time_rules().get("start_stunde", 8))
+	hunger = 0
+	quests = {}
+	effects = {}
+	news = []
+	steps_since_event = 0
 	for e in c.get("start_inventar", []):
 		add_item(str(e.id), int(e.get("anzahl", 1)))
+	for id in c.get("start_quests", []):
+		Quests.accept(str(id))
+	notices = []
 	active = true
 
 
@@ -64,6 +80,139 @@ static func unit_data_from_template(id: String) -> Dictionary:
 	for k in Unit.STAT_KEYS:
 		werte[k] = int(tpl.get(k, 0))
 	return {"id": id, "vorlage": id, "stufe": int(tpl.get("stufe", 1)), "exp": int(tpl.get("exp", 0)), "lp": int(tpl.get("lp", 10)), "werte": werte, "ausruestung": Items.template_equipment(tpl), "waffenpunkte": WeaponRanks.from_template(tpl)}
+
+
+# ---------------------------------------------------------------- Weltuhr, Proviant und Ereignisse
+
+func time_rules() -> Dictionary:
+	return Data.rules.get("zeit", {})
+
+
+func day() -> int:
+	return int(weltzeit / 24.0) + 1
+
+
+func hour() -> int:
+	return int(fmod(weltzeit, 24.0))
+
+
+func is_night() -> bool:
+	return hour() >= int(time_rules().get("nacht_ab", 21)) or hour() < int(time_rules().get("nacht_bis", 6))
+
+
+## Dauer in Stunden als Text, z. B. "2 Tage 5 Std.".
+static func duration_text(hours: float) -> String:
+	var h := ceili(hours)
+	var d := h / 24
+	if d == 0:
+		return "%d Std." % h
+	var t := "1 Tag" if d == 1 else "%d Tage" % d
+	return t if h % 24 == 0 else "%s %d Std." % [t, h % 24]
+
+
+## Lässt Zeit vergehen. An jedem neuen Tag wird gegessen und in der Welt kann etwas geschehen.
+## with_meals = false: Die Gruppe wird bewirtet (Taverne) und verbraucht keinen Proviant.
+func advance_time(hours: float, with_meals: bool = true) -> void:
+	var end := weltzeit + maxf(0.0, hours)
+	if not with_meals:
+		hunger = 0
+	while day() < int(end / 24.0) + 1:
+		weltzeit = float(day()) * 24.0
+		if with_meals:
+			_eat()
+		_world_events()
+		_check_clock()
+	weltzeit = end
+	_check_clock()
+
+
+func _check_clock() -> void:
+	for id in effects.keys():
+		if float(effects[id]) <= weltzeit:
+			effects.erase(id)
+	check_trainings()
+	Quests.check_deadlines()
+
+
+## Proviant pro Tag: eine Portion für jeden, der gerade bei der Gruppe ist.
+func food_need() -> int:
+	return roster.filter(func(d: Dictionary) -> bool: return not in_training(d)).size() * int(time_rules().get("proviant_pro_kopf", 1))
+
+
+func _eat() -> void:
+	var need := food_need()
+	var have := mini(need, count_item("proviant"))
+	remove_items("proviant", have)
+	if have >= need:
+		hunger = 0
+	else:
+		hunger += 1
+		notify("Der Proviant reicht nicht. Die Gruppe hungert und kämpft schlechter.")
+
+
+## Abzüge auf Werte im Kampf durch Hunger.
+func hunger_penalty() -> Dictionary:
+	var r := time_rules()
+	var n := mini(hunger * int(r.get("hunger_malus_pro_tag", 1)), int(r.get("hunger_malus_hoechstens", 3)))
+	var out := {}
+	if n > 0:
+		for k in r.get("hunger_werte", []):
+			out[k] = n
+	return out
+
+
+func hunger_text_values() -> Dictionary:
+	var out := {}
+	var p := hunger_penalty()
+	for k in p:
+		out[k] = -int(p[k])
+	return out
+
+
+func hours_until_morning() -> float:
+	var m := float(time_rules().get("morgen", 7))
+	var h := fmod(weltzeit, 24.0)
+	return m - h if h < m - 1.0 else 24.0 - h + m
+
+
+func inn_price() -> int:
+	return food_need() * int(time_rules().get("taverne_preis_pro_kopf", 20))
+
+
+## Regelmäßige Ereignisse in der Welt (ereignisse.json → welt).
+func _world_events() -> void:
+	for e in Data.events.get("welt", []):
+		if day() % maxi(1, int(e.get("alle_tage", 1))) == 0 and check(str(e.get("bedingung", ""))):
+			add_effect(str(e.id), float(e.get("dauer_tage", 1)))
+			notify(str(e.get("meldung", "")))
+
+
+func add_effect(id: String, days: float) -> void:
+	effects[id] = weltzeit + days * 24.0
+
+
+func has_effect(id: String) -> bool:
+	return effects.has(id)
+
+
+## Meldung für den Bildschirm und die Neuigkeiten im Questbuch.
+func notify(text: String) -> void:
+	if text == "":
+		return
+	notices.append(text)
+	news.append({"tag": day(), "text": text})
+	if news.size() > 30:
+		news.pop_front()
+
+
+## Setzt Platzhalter in Gesprächstexten ein, z. B. {frist:vorraete} oder {rastpreis}.
+func fill_text(text: String) -> String:
+	if not text.contains("{"):
+		return text
+	for id in Quests.ids():
+		text = text.replace("{belohnung:%s}" % id, Quests.reward_text(id))
+		text = text.replace("{frist:%s}" % id, duration_text(float(Quests.get_def(id).get("frist_tage", 0)) * 24.0))
+	return text.replace("{rastpreis}", Items.format_money(inn_price())).replace("{bedarf}", str(food_need())).replace("{proviant}", str(count_item("proviant")))
 
 
 # ---------------------------------------------------------------- Inventar und Ausrüstung
@@ -124,6 +273,13 @@ func count_item(id: String) -> int:
 		if str(e.id) == id:
 			n += int(e.get("anzahl", 1))
 	return n
+
+
+## Entfernt bis zu count Stück eines stapelbaren Gegenstands.
+func remove_items(id: String, count: int) -> void:
+	var i := item_index(id)
+	if i >= 0 and count > 0:
+		take_item(i, mini(count, int(inventar[i].get("anzahl", 1))))
 
 
 ## Verbraucht einen Gegenstand (z. B. einen Heiltrank im Kampf).
@@ -213,7 +369,7 @@ func is_last_present(member: int) -> bool:
 	return not range(roster.size()).any(func(i: int) -> bool: return i != member and not in_training(roster[i]))
 
 
-## Restliche Ausbildungszeit in Sekunden.
+## Restliche Ausbildungszeit in Stunden.
 func training_left(d: Dictionary) -> float:
 	return maxf(0.0, float(d.get("ausbildung", {}).get("bis", 0.0)) - weltzeit)
 
@@ -238,9 +394,9 @@ func start_training(teacher_id: String, member: int, art: String) -> bool:
 	if not can_learn(teacher_id, member, art):
 		return false
 	var d: Dictionary = roster[member]
-	var seconds := float(Data.teachers[teacher_id].get("dauer_minuten", 10)) * 60.0
+	var hours := float(Data.teachers[teacher_id].get("dauer_tage", 3)) * 24.0
 	set_flag("lehrer_%s_genutzt" % teacher_id)
-	d["ausbildung"] = {"art": art, "bis": weltzeit + seconds}
+	d["ausbildung"] = {"art": art, "bis": weltzeit + hours}
 	return true
 
 
@@ -251,7 +407,7 @@ func check_trainings() -> void:
 			var art := str(d.ausbildung.art)
 			d.erase("ausbildung")
 			d["waffenpunkte"][art] = maxi(int(d.waffenpunkte.get(art, 0)), WeaponRanks.threshold("E"))
-			notices.append("%s hat die Ausbildung beendet: %s" % [Data.unit_templates.get(str(d.vorlage), {}).get("kurzname", d.vorlage), Data.display_name(art)])
+			notify("%s hat die Ausbildung beendet: %s" % [Data.unit_templates.get(str(d.vorlage), {}).get("kurzname", d.vorlage), Data.display_name(art)])
 
 
 ## Beute nach einem gewonnenen Kampf.
@@ -270,6 +426,8 @@ func set_flag(name: String, value: bool = true) -> void:
 
 
 ## Prüft Bedingungen wie "goblins_besiegt" oder "!goblins_besiegt" (= nicht gesetzt).
+## Quests: "quest_offen:id" (annehmbar), "quest_aktiv:id", "quest_bereit:id" (Ziel erfüllt),
+## "quest_erledigt:id", "quest_verpasst:id" (gescheitert oder nie angenommen). "wirkung:id" = läuft gerade.
 ## "seldanna_dabei" gilt, solange sie nicht in Ausbildung ist (nötig für Hauptmissionen).
 func check(condition: String) -> bool:
 	if condition == "":
@@ -278,6 +436,24 @@ func check(condition: String) -> bool:
 		return not check(condition.substr(1))
 	if condition == "seldanna_dabei":
 		return not leader_away()
+	if condition.contains(":"):
+		var what := condition.get_slice(":", 0)
+		var id := condition.get_slice(":", 1)
+		match what:
+			"quest_offen":
+				return Quests.can_accept(id)
+			"quest_aktiv":
+				return Quests.is_active(id)
+			"quest_bereit":
+				return Quests.is_ready(id)
+			"quest_erledigt":
+				return Quests.status(id) == "erledigt"
+			"quest_verpasst":
+				return Quests.status(id) in ["gescheitert", "verpasst"]
+			"wirkung":
+				return has_effect(id)
+		push_warning("Unbekannte Bedingung: %s" % condition)
+		return false
 	return has_flag(condition)
 
 
@@ -331,6 +507,8 @@ func finish_battle(units: Array, victory_flag: String) -> void:
 	roster = new_roster
 	if victory_flag != "":
 		set_flag(victory_flag)
+	steps_since_event = 0
+	advance_time(float(time_rules().get("kampf_stunden", 2)))
 
 
 # ---------------------------------------------------------------- Speichern / Laden
@@ -353,6 +531,11 @@ func to_dict() -> Dictionary:
 		"inventar": inventar,
 		"lager": lager,
 		"weltzeit": weltzeit,
+		"hunger": hunger,
+		"quests": quests,
+		"wirkungen": effects,
+		"neuigkeiten": news,
+		"seit_begegnung": steps_since_event,
 	}
 
 
@@ -369,6 +552,11 @@ func from_dict(d: Dictionary) -> void:
 	inventar = _entries_from(d.get("inventar", []))
 	lager = _entries_from(d.get("lager", []))
 	weltzeit = float(d.get("weltzeit", play_time))
+	hunger = int(d.get("hunger", 0))
+	quests = d.get("quests", {})
+	effects = d.get("wirkungen", {})
+	news = d.get("neuigkeiten", [])
+	steps_since_event = int(d.get("seit_begegnung", 0))
 	notices = []
 	_migrate(int(d.get("version", 1)))
 
@@ -413,6 +601,8 @@ func _migrate(version: int) -> void:
 			_migrate_ranks(m, tpl)
 		if version < 6 and str(m.vorlage) == "ernst":
 			_migrate_ernst(m)
+	if version < 7:
+		_migrate_time()
 	if not FileAccess.file_exists("res://data/orte/%s.json" % location):
 		location = str(Data.campaign.get("start_ort", ""))
 		var sp: Array = Data.campaign.get("start_position", [0, 0])
@@ -476,6 +666,25 @@ func _migrate_ernst(m: Dictionary) -> void:
 		a["schild"] = "holzschild"
 
 
+## Version 7: Die Weltuhr zählt Stunden und Tage statt Sekunden. Laufende Ausbildungen
+## werden umgerechnet (früher 10 Minuten, jetzt 3 Tage), Aufträge kommen ins Questbuch.
+func _migrate_time() -> void:
+	var old := weltzeit
+	weltzeit = float(time_rules().get("start_stunde", 8))
+	for m in roster:
+		if in_training(m):
+			m.ausbildung["bis"] = weltzeit + clampf((float(m.ausbildung.bis) - old) / 600.0, 0.0, 1.0) * 72.0
+	if count_item("proviant") == 0:
+		for e in Data.campaign.get("start_inventar", []):
+			if str(e.id) == "proviant":
+				add_item("proviant", int(e.get("anzahl", 1)))
+	for id in Data.campaign.get("start_quests", []):
+		if not quests.has(id):
+			quests[id] = {"status": "aktiv", "seit": weltzeit}
+	if has_flag("auftrag_wegelagerer"):
+		Quests.accept("vorraete")
+
+
 func save_game(slot: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
@@ -537,4 +746,5 @@ func slot_summary(slot: String) -> String:
 	var t := int(d.get("gespeichert", 0)) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 	var dt := Time.get_datetime_dict_from_unix_time(t)
 	var when := "%02d.%02d.%d %02d:%02d" % [dt.day, dt.month, dt.year, dt.hour, dt.minute]
-	return "%s – %s · %s · %s · %s" % [slot_label(slot), leader, place, UiKit.format_time(float(d.get("spielzeit", 0))), when]
+	var day_text := ("Tag %d · " % (int(float(d.get("weltzeit", 0.0)) / 24.0) + 1)) if int(d.get("version", 1)) >= 7 else ""
+	return "%s – %s · %s · %s%s · %s" % [slot_label(slot), leader, place, day_text, UiKit.format_time(float(d.get("spielzeit", 0))), when]

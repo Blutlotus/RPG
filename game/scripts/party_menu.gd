@@ -118,7 +118,9 @@ func _detail(i: int) -> Control:
 	if tpl.has("beschreibung"):
 		t += "[i]%s[/i]\n" % tpl.beschreibung
 	if Game.in_training(d):
-		t += "[color=#ff9a3c]In Ausbildung (%s), fehlt im Kampf noch etwa %d Min.[/color]\n" % [Data.display_name(str(d.ausbildung.art)), ceili(Game.training_left(d) / 60.0)]
+		t += "[color=#ff9a3c]In Ausbildung (%s), fehlt noch %s.[/color]\n" % [Data.display_name(str(d.ausbildung.art)), Game.duration_text(Game.training_left(d))]
+	elif not Game.hunger_penalty().is_empty():
+		t += "[color=#ff9a3c]Hungert, im Kampf: %s[/color]\n" % Items.bonus_text(Game.hunger_text_values())
 	t += "Stufe [b]%d[/b] · EXP %d / %d · LP %d\n" % [int(d.get("stufe", 1)), int(d.get("exp", 0)), Progression.exp_needed(), int(d.get("lp", 0))]
 	var w: Dictionary = d.get("werte", {})
 	var cells: Array = []
@@ -258,7 +260,7 @@ func _inventory_view() -> Control:
 	if Game.inventar.is_empty():
 		v.add_child(UiKit.label("Das Inventar ist leer.", 15, UiKit.C_DIM))
 		return v
-	var order := ["waffe", "schild", "hut", "oberteil", "hose", "schuhe", "ring", "halskette", "amulett", "verbrauch", "beute"]
+	var order := ["waffe", "schild", "hut", "oberteil", "hose", "schuhe", "ring", "halskette", "amulett", "verbrauch", "nahrung", "beute"]
 	var entries: Array = Game.inventar.duplicate()
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ta := order.find(Items.typ(str(a.id)))

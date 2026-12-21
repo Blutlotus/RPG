@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.9 · Stand 21.12.2026
+> **Status:** Entwurf · Version 0.10 · Stand 21.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -278,7 +278,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - 💡 Bessere Waffen verlangen einen Mindestrang (z. B. Stahlschwert: D).
 - **Neue Waffenarten** lernt man bei **Lehrern**, die man in der Welt finden muss ✅.
   - Der Spieler entscheidet, **wer was lernt**. Jeder Lehrer bringt aber nur **ein einziges Mal** höchstens **eine** Waffe bei, danach ist er gesperrt ✅.
-  - Der Gefährte trainiert danach und **fehlt eine Weile im Kampf** ✅. 💡 Zurzeit 10 Minuten Spielzeit; später eher Tage im Spiel.
+  - Der Gefährte trainiert danach und **fehlt eine Weile im Kampf** ✅. 💡 Zurzeit 3 Tage im Spiel (siehe 7.10a).
   - **Auch Seldanna kann lernen** ✅: Solange kämpft die Gruppe ohne sie, und **Hauptmissionen sind nicht möglich** ✅. 💡 Auf der Karte läuft dann ein Gefährte an ihrer Stelle; mindestens einer muss immer bei der Gruppe bleiben.
   - Im Prototyp zwei Platzhalter-Lehrer: ein Veteran am Hafen (Schwert, Axt, Speer) und eine Jägerin westlich der Hügel (Bogen, Speer). Einstellbar in `game/data/lehrer.json`.
 - **Später** ✅:
@@ -313,9 +313,28 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 ### 7.9 Missionen ✅
 - **Hauptmissionen** gehen nur mit Seldanna ✅. In den Kampfkarten steht dafür `"hauptmission": true`. 💡 Im Prototyp ist das der Goblin-Hinterhalt; die Wegelagerer sind eine Nebenmission.
 - Hauptquests (Story), Nebenquests, Gefährtenquests, Aufträge von Fraktionen
+- **Questbuch** ✅ (Taste Q): offene Quests mit Ziel, Restzeit und Belohnung, dazu Neuigkeiten und abgeschlossene Quests. Ziele sind auf der Karte markiert.
+- **Fristen** ✅: Ein Teil der Quests läuft ab, manche werden nur in einem bestimmten Zeitraum angeboten. Zu spät zu sein hat Folgen in der Welt. 💡 Hauptquests laufen nie ab. Wer das Ziel rechtzeitig erreicht hat, darf sich mit der Abgabe Zeit lassen.
+- **Verschiedene Siegbedingungen** ✅: alle besiegen, den Anführer besiegen, eine Zahl von Zügen durchhalten, jemanden beschützen. 💡 Später: ein Feld erreichen, etwas stehlen, fliehen.
+- 💡 **Quests im Prototyp** (Platzhalter, `game/data/quests.json`):
+  - Der Weg nach Kortum (Hauptquest, ohne Frist)
+  - Gestohlene Wintervorräte (Bäuerin, 4 Tage). Zu spät: Essen kostet in Berm 10 Tage lang das Doppelte.
+  - Der überfällige Wagen (Hafenmeister, nur an Tag 2 bis 6, dann 2 Tage Zeit; Kaufmann beschützen). Zu spät: 7 Tage lang höhere Preise.
+  - Prämie auf Goblinohren (Hauptmann, 6 Tage, wiederholbar)
 
 ### 7.10 Zufallsevents ✅
+- **Zufällige Begegnungen** ✅ (im Prototyp umgesetzt): im Umland beim Laufen, nachts häufiger. 💡 Goblins, Wegelagerer, Krämer, hungrige Reisende, geplünderter Karren, Nebel. Kämpfen kann man meist mit einem Umweg vermeiden, der aber Stunden kostet. Die Gegner haben ungefähr die Stufe der Gruppe. Einstellbar in `game/data/ereignisse.json`.
+- **Ereignisse mit Zeitfenster** ✅: 💡 im Prototyp ein Markttag alle 7 Tage (15 % günstiger).
 - Auf Reisen (Überfälle, Händler, Fundstücke), in der Burg (Streit, Krankheit, Besuch), in der Welt (Echos des Buches)
+
+### 7.10a Zeit, Proviant und Rasten ✅
+- Die Welt rechnet in **Tagen** ✅. Warten soll immer etwas kosten (Nahrung, Fristen), damit man nicht einfach drei Tage auf eine Ausbildung wartet ✅.
+- 💡 Zeit vergeht beim Gehen (rund 65 Felder = 1 Stunde), Kämpfen (2 Stunden) und Rasten, nie beim Lesen oder Stehenbleiben.
+- 💡 **Proviant:** Jeder Anwesende isst eine Portion am Tag. Reicht es nicht, hungert die Gruppe: Stärke, Geschick und Tempo sinken im Kampf um 1 pro Hungertag (höchstens 3).
+- 💡 **Rasten** bis zum nächsten Morgen: im Freien (Taste R, kostet Proviant, 25 % Gefahr eines Überfalls) oder in der Taverne (2 Silber pro Kopf, mit Essen, sicher).
+- 💡 Ausbildung bei Lehrern dauert 3 Tage. Wer in Ausbildung ist, isst beim Lehrer.
+- ❓ Isst Seldanna als Vampir überhaupt normales Essen, oder tut sie nur so? Zurzeit zählt sie beim Proviant mit.
+- Einstellbar in `game/data/rules.json → zeit`.
 
 ### 7.11 Lernende Gegner ✅
 - Regelbasierte, **adaptive KI**, kein maschinelles Lernen:
@@ -325,7 +344,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 
 ### 7.12 Weitere Systeme 💡
 - **Speichern und Laden** ✅ (im Prototyp): drei Speicherplätze plus ein automatischer Spielstand vor jedem Kampf; „Fortsetzen“ im Hauptmenü lädt den neuesten. Bei einer Niederlage kann der automatische Spielstand geladen werden. Im Browser liegen die Spielstände im Speicher des Browsers. 💡 Ironman-Modus
-- **Tag-/Nacht-Zyklus**: Seldanna ist Vampir. Was Sonnenlicht in Nymbrea bewirkt, hängt von den Vampirregeln ab (❓ siehe Abschnitt 12).
+- **Tag-/Nacht-Zyklus** (Licht wechselt im Prototyp mit der Uhrzeit): Seldanna ist Vampir. Was Sonnenlicht in Nymbrea bewirkt, hängt von den Vampirregeln ab (❓ siehe Abschnitt 12).
 - **Kodex/Lexikon** mit Lore-Einträgen zu Nymbrea
 - **Journal** und Kartenansicht
 - **Schwierigkeitsgrade**
