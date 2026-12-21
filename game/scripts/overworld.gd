@@ -326,6 +326,9 @@ func _process(delta: float) -> void:
 		player.lift = 0.0
 		ghost.lift = 0.0
 		return
+	if not Game.notices.is_empty():
+		hud.show_toast("\n".join(Game.notices))
+		Game.notices.clear()
 	_update_npcs(delta)
 	_update_barks(delta)
 	var input := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -613,7 +616,7 @@ func _show_node(node_id: String) -> void:
 			dialog_opts.append(o)
 	if dialog_opts.is_empty():
 		var implicit := {"text": "Weiter" if dialog_node.has("weiter") else "Ende"}
-		for k in ["weiter", "setze", "kampf", "zurueck", "handel"]:
+		for k in ["weiter", "setze", "kampf", "zurueck", "handel", "lehrer"]:
 			if dialog_node.has(k):
 				implicit[k] = dialog_node[k]
 		if not dialog_node.has("weiter"):
@@ -644,6 +647,10 @@ func _on_option(i: int) -> void:
 	if o.has("handel"):
 		hud.hide_dialog()
 		hud.open_shop(str(o.handel))
+		return
+	if o.has("lehrer"):
+		hud.hide_dialog()
+		hud.open_teacher(str(o.lehrer))
 		return
 	if o.has("weiter"):
 		_show_node(str(o.weiter))

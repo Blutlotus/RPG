@@ -35,9 +35,11 @@ var weapon: Dictionary = {}
 var weapon_id := ""
 ## Haltbarkeit der Waffe; -1 = nutzt sich nicht ab (Gegner)
 var durability := -1
-var armor_id := ""
-var trinket_id := ""
-## Wertänderungen durch Rüstung und Schmuck
+## Alle übrigen Plätze (Platz -> Gegenstand), siehe Items.SLOTS
+var gear: Dictionary = {}
+## Waffenpunkte je erlernter Waffenart, siehe WeaponRanks
+var weapon_points: Dictionary = {}
+## Wertänderungen durch die Ausrüstung
 var bonus: Dictionary = {}
 var abilities: Array = []
 var ai_mode := "angriff"
@@ -70,8 +72,8 @@ func setup(id: int, tpl_id: String, tpl: Dictionary, team_name: String) -> void:
 	hp = max_hp
 	weapon_id = str(tpl.get("waffe", ""))
 	durability = -1 if team_name == "gegner" else Items.max_durability(weapon_id)
-	armor_id = str(tpl.get("ruestung", ""))
-	trinket_id = ""
+	gear = Items.template_equipment(tpl)
+	weapon_points = WeaponRanks.from_template(tpl)
 	refresh_gear()
 	abilities = tpl.get("faehigkeiten", []).duplicate()
 	ai_mode = str(tpl.get("ki", "angriff"))
@@ -95,8 +97,9 @@ func apply_saved(d: Dictionary) -> void:
 		var a: Dictionary = d.ausruestung
 		weapon_id = str(a.get("waffe", ""))
 		durability = int(a.get("haltbarkeit", Items.max_durability(weapon_id)))
-		armor_id = str(a.get("ruestung", ""))
-		trinket_id = str(a.get("schmuck", ""))
+		gear = a.duplicate()
+	if d.has("waffenpunkte"):
+		weapon_points = d.waffenpunkte.duplicate()
 	refresh_gear()
 
 
@@ -105,11 +108,13 @@ func to_saved() -> Dictionary:
 	var werte := {}
 	for k in STAT_KEYS:
 		werte[k] = base_stat(k)
-	var gear := {"waffe": weapon_id, "haltbarkeit": maxi(durability, 0), "ruestung": armor_id, "schmuck": trinket_id}
-	return {"id": roster_id, "vorlage": template_id, "stufe": level, "exp": exp_points, "lp": max_hp, "werte": werte, "ausruestung": gear}
+	var a := gear.duplicate()
+	a["waffe"] = weapon_id
+	a["haltbarkeit"] = maxi(durability, 0)
+	return {"id": roster_id, "vorlage": template_id, "stufe": level, "exp": exp_points, "lp": max_hp, "werte": werte, "ausruestung": a, "waffenpunkte": weapon_points.duplicate()}
 
 
-## Wert inklusive Boni durch Rüstung und Schmuck
+## Wert inklusive Boni durch die Ausrüstung
 func stat(key: String) -> int:
 	return maxi(0, int(stats.get(key, 0)) + int(bonus.get(key, 0)))
 
@@ -124,13 +129,19 @@ func refresh_gear() -> void:
 		weapon = Data.weapons[weapon_id].duplicate()
 	else:
 		weapon = Data.rules.get("unbewaffnet", {"name": "Fäuste", "macht": 0, "treffer": 70, "reichweite_min": 1, "reichweite_max": 1, "schlaege": 1, "schadensart": "wucht"}).duplicate()
-	bonus = Items.gear_bonus(armor_id, trinket_id)
-	var ad := Items.get_def(armor_id)
-	if ad.is_empty():
-		# ältere Vorlagen: Rüstungsklasse direkt angegeben
-		armor = armor_id if armor_id in ["stoff", "leder", "kette", "platte"] else "stoff"
-	else:
-		armor = str(ad.get("ruestungsart", "stoff"))
+	bonus = Items.gear_bonus(gear)
+	armor = str(Items.get_def(str(gear.get("oberteil", ""))).get("ruestungsart", "stoff"))
+
+
+## Übung mit der aktuellen Waffe. Gibt den neuen Rang zurück, wenn er steigt, sonst "".
+func train_weapon() -> String:
+	var art := str(weapon.get("klasse", ""))
+	if weapon_broken() or not weapon_points.has(art):
+		return ""
+	var before := int(weapon_points[art])
+	weapon_points[art] = before + int(Data.rules.get("waffenraenge", {}).get("punkte_pro_angriff", 1))
+	var rank := WeaponRanks.rank_for(int(weapon_points[art]))
+	return rank if rank != WeaponRanks.rank_for(before) else ""
 
 
 ## Ist die Waffe stumpf (Haltbarkeit 0)?

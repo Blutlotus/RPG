@@ -70,10 +70,18 @@
     "keule": "Keule",
     "bewegung": "BEW",
     "waffe": "Waffe",
-    "ruestung": "Rüstung",
-    "schmuck": "Schmuck",
     "verbrauch": "Verbrauchsgut",
-    "beute": "Beute"
+    "beute": "Beute",
+    "schild": "Schild",
+    "hut": "Hut",
+    "oberteil": "Oberteil",
+    "hose": "Hose",
+    "schuhe": "Schuhe",
+    "ring": "Ring",
+    "ring_1": "Ring 1",
+    "ring_2": "Ring 2",
+    "halskette": "Kette",
+    "amulett": "Amulett"
   },
   "waehrung": {
     "_hinweis": "Alle Preise im Spiel werden in Bronze angegeben. 10 Bronze = 1 Silber, 100 Silber = 1 Gold.",
@@ -96,5 +104,10 @@
   "haltbarkeit": {
     "_hinweis": "Jeder Angriff mit einer Waffe (auch ein Gegenangriff) kostet so viel Haltbarkeit. Gegnerwaffen nutzen sich nicht ab. Bei 0 ist die Waffe stumpf, bis ein Schmied sie repariert.",
     "pro_angriff": 1
+  },
+  "waffenraenge": {
+    "_hinweis": "Jeder Gefährte hat pro Waffenart einen Rang. stufen = ab wie vielen Punkten der Rang erreicht ist (E ist der Anfang). Punkte gibt es für jeden Angriff mit dieser Waffenart. Waffen verlangen einen Mindestrang (weapons.json: rang). Neue Waffenarten lernt man bei Lehrern (lehrer.json).",
+    "stufen": {"E": 0, "D": 20, "C": 60, "B": 120, "A": 200},
+    "punkte_pro_angriff": 1
   }
 }

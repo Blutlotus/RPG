@@ -2111,6 +2111,49 @@
         "haut": "#d0a888"
       },
       "waffe": "rostspeer"
+    },
+    {
+      "id": "veteran",
+      "name": "Alter Veteran",
+      "pos": [41, 74],
+      "dialog": [
+        {
+          "wenn": "lehrer_veteran_genutzt",
+          "id": "veteran_fertig"
+        },
+        {
+          "id": "veteran"
+        }
+      ],
+      "aussehen": {
+        "koerper": "#5a4a3a",
+        "akzent": "#4a4f58",
+        "haut": "#d0a888",
+        "haar": "#b8b4ac"
+      },
+      "waffe": "streitaxt"
+    },
+    {
+      "id": "jaegerin",
+      "name": "Jägerin",
+      "pos": [3, 20],
+      "dialog": [
+        {
+          "wenn": "lehrer_jaegerin_genutzt",
+          "id": "jaegerin_fertig"
+        },
+        {
+          "id": "jaegerin"
+        }
+      ],
+      "aussehen": {
+        "koerper": "#3a4a30",
+        "akzent": "#6a4a2a",
+        "haut": "#d9b99b",
+        "haar": "#5a3a1e",
+        "kapuze": "#2f3d28"
+      },
+      "waffe": "jagdbogen"
     }
   ],
   "bezirke": [

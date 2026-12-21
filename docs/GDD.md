@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.7 · Stand 20.12.2026
+> **Status:** Entwurf · Version 0.8 · Stand 21.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -244,16 +244,26 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - **Skillbäume** pro Charakter ✅, 💡 mit einem persönlichen Zweig je benanntem Gefährten
 - **Fähigkeiten** im und außerhalb des Kampfes ✅
 
+### 7.5a Waffenränge und Lehrer ✅
+- Jeder Gefährte hat **Waffenränge**, die am Anfang niedrig sind ✅. Im Prototyp: Ränge E, D, C, B, A je Waffenart; alle beginnen mit einer Waffenart auf E.
+  - 💡 Der Rang steigt durch Übung (jeder Angriff gibt einen Punkt); bessere Waffen verlangen einen höheren Rang (z. B. Stahlschwert: D).
+- **Neue Waffenarten** lernt man bei **Lehrern**, die man in der Welt finden muss ✅.
+  - Der Spieler entscheidet, **wer was lernt**. Jeder Lehrer unterrichtet aber nur **ein einziges Mal**: ein Gefährte, eine Waffenart, danach ist er gesperrt ✅.
+  - Der Gefährte trainiert danach und **fehlt eine Weile im Kampf** ✅. 💡 Zurzeit 10 Minuten Spielzeit; später eher Tage im Spiel.
+  - ❓ **Seldanna** kann auch lernen, aber ohne sie gibt es keinen Kampf. Im Prototyp springt bei ihr stattdessen die Zeit vor.
+  - Im Prototyp zwei Platzhalter-Lehrer: ein Veteran am Hafen (Schwert, Axt, Speer) und eine Jägerin westlich der Hügel (Bogen, Speer). Einstellbar in `game/data/lehrer.json`.
+- Später gibt es eine **Kaserne in der Burg** ✅: Dort geht das auch, dauert aber länger und kostet Ressourcen.
+
 ### 7.6 Gegenstände
 - **Inventar** ✅. Im Prototyp ein **gemeinsames Inventar** für die ganze Gruppe; Heilmittel daraus kann jede Einheit im Kampf benutzen (kostet die Aktion des Zuges). 💡 Später: Jede Einheit trägt wenige Plätze bei sich, der Rest liegt im Tross oder im Lager.
-- **Ausrüstung** ✅: je Gefährte ein Platz für **Waffe, Rüstung und Schmuck** (im Prototyp umgesetzt)
-  - Die **Rüstung** bestimmt die Rüstungsklasse (Stoff, Leder, Kette, Platte, siehe 7.3) und kann Werte ändern (z. B. Schuppenpanzer: VER +2, TEM −1).
-  - **Schmuck** gibt Boni (z. B. Glückstaler: GLÜ +2). 💡 Passt zu Seldanna als Kunstsammlerin: seltene Schmuckstücke als Sammelobjekte.
-  - 💡 Jeder Gefährte kann nur bestimmte Waffenarten führen (Seldanna Schwerter, Speerträger Speere …). Steht in `units.json → waffenarten`.
-  - 💡 Die Ausrüstung gefallener Gefährten wird nach dem Kampf geborgen und landet im Inventar.
-- **Waffenhaltbarkeit** ✅ (im Prototyp umgesetzt): 💡 Jeder Angriff, auch ein Gegenangriff, kostet 1 Haltbarkeit. Bei 0 ist die Waffe **stumpf**; die Einheit kämpft dann mit bloßen Fäusten, bis der **Schmied** die Waffe schärft (je stumpfer, desto teurer). Gegnerwaffen nutzen sich nicht ab. 💡 Später auch Handwerker in der Truppe.
+- **Ausrüstung** ✅ (Entscheidung des Inhabers, im Prototyp umgesetzt): zehn Plätze je Gefährte: **Waffe, Schild, Hut, Oberteil, Hose, Schuhe, zwei Ringe, Kette, Amulett**.
+  - **Zweihändige Waffen** belegen Waffen- und Schildplatz ✅. 💡 Im Prototyp zweihändig: Doppelklingen, Bögen, Streitaxt.
+  - 💡 Das **Oberteil** bestimmt die Rüstungsklasse (Stoff, Leder, Kette, Platte, siehe 7.3). Alle Plätze können Werte ändern (z. B. Eisenschild: VER +2, TEM −1).
+  - Es wird verschiedene Waffen, Rüstungen und Schmuckstücke geben ✅. 💡 Seltene Schmuckstücke als Sammelobjekte für Seldanna.
+  - Stirbt ein Gefährte, landet seine Ausrüstung im **Lager** ✅.
+- **Waffenhaltbarkeit** ✅ (im Prototyp umgesetzt): Jeder Angriff kostet Haltbarkeit ✅. Die genauen Werte legen wir später fest ❓ (zurzeit 1 pro Angriff, auch bei Gegenangriffen). 💡 Bei 0 ist die Waffe **stumpf**; die Einheit kämpft dann mit bloßen Fäusten, bis der **Schmied** sie schärft. 💡 Gegnerwaffen nutzen sich nicht ab.
 - **Beute** (im Prototyp): Besiegte Gegner lassen Geld und manchmal Gegenstände fallen (Goblinohren, Heiltränke …). Gutgeschrieben wird sie nur bei einem Sieg.
-- **Lager** ✅ in der Burg
+- **Lager** ✅ in der Burg. 💡 Solange es keine Burg gibt, ist es in der Gefolge-Übersicht überall erreichbar.
 - **Handel** ✅ (im Prototyp umgesetzt): kaufen, verkaufen, Waffen schärfen. Händler zahlen beim Ankauf nur einen Teil des Preises (meist die Hälfte). 💡 Preise hängen vom Ruf und von Ereignissen ab (Krieg → teures Eisen).
 - 💡 Startausstattung: 35 Silber, 3 Heiltränke, 2 Kräuterverbände.
 - Alle Gegenstände, Preise und Händler stehen in `game/data/items.json`, `weapons.json` und `haendler.json`. **Namen, Preise und Werte sind Platzhalter** ❓ und können frei geändert werden.
@@ -332,6 +342,8 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Eine große, zusammenhängende Weltkarte.
 - Währung: Bronze, Silber, Gold (10 Bronze = 1 Silber, 100 Silber = 1 Gold).
 - Auf der Karte läuft nur Seldanna; das Gefolge zeigt eine eigene Übersicht.
+- Waffenränge, einmalige Lehrer in der Welt, später eine Kaserne in der Burg.
+- Zehn Ausrüstungsplätze; Zweihandwaffen belegen den Schildplatz; Ausrüstung Gefallener kommt ins Lager.
 
 **Wichtig für die nächsten Schritte**
 1. **Vampirregeln in Nymbrea:** Was bewirkt Sonnenlicht? Wie oft müssen Vampire trinken? Was bewirkt der Biss (Bindung wie bei Natalie und Norn)? Wie entsteht ein Vampir?

@@ -1,5 +1,5 @@
 {
- "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
+ "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), bedingung ('flag' oder '!flag'). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'.",
  "torwache": {
   "start": {
    "sprecher": "Torwache",
@@ -428,6 +428,50 @@
   "handel": {
    "sprecher": "Hafenmeister",
    "text": "Getreide, Wolle, Salz, Wein. Alles, was den Fluss herunterkommt, geht durch Berm. Und alles, was durch Berm geht, zahlt Zoll an die Gräfin."
+  }
+ },
+ "veteran": {
+  "start": {
+   "sprecher": "Alter Veteran",
+   "text": "Dreißig Jahre Schwert, Axt und Speer. Jetzt tut mir das Knie weh. Einen von euch nehme ich noch in die Lehre. Einen, hört Ihr? Dann ist Schluss.",
+   "optionen": [
+    {
+     "text": "Dann lasst uns darüber reden.",
+     "lehrer": "veteran"
+    },
+    {
+     "text": "Ich überlege es mir.",
+     "ende": true
+    }
+   ]
+  }
+ },
+ "veteran_fertig": {
+  "start": {
+   "sprecher": "Alter Veteran",
+   "text": "Ich habe Euch gesagt, einer, und dabei bleibt es. Mein Knie und ich haben Feierabend."
+  }
+ },
+ "jaegerin": {
+  "start": {
+   "sprecher": "Jägerin",
+   "text": "Leise. Ihr verscheucht das Wild. Ihr wollt etwas lernen? Bogen oder Speer, für einen von euch. Mehr Geduld habe ich nicht.",
+   "optionen": [
+    {
+     "text": "Zeigt es uns.",
+     "lehrer": "jaegerin"
+    },
+    {
+     "text": "Ein andermal.",
+     "ende": true
+    }
+   ]
+  }
+ },
+ "jaegerin_fertig": {
+  "start": {
+   "sprecher": "Jägerin",
+   "text": "Alles, was ich weitergeben wollte, habe ich weitergegeben. Der Rest ist Übung."
   }
  }
 }

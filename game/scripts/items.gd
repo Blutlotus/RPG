@@ -4,7 +4,8 @@ extends RefCounted
 ## Waffen stehen in data/weapons.json, alle anderen Gegenstände in data/items.json,
 ## Händler in data/haendler.json. Geld wird immer als ganze Zahl in Bronze gezählt.
 
-const SLOTS := ["waffe", "ruestung", "schmuck"]
+## Ausrüstungsplätze. Der Typ eines Gegenstands nennt seinen Platz; Ringe passen in zwei.
+const SLOTS := ["waffe", "schild", "hut", "oberteil", "hose", "schuhe", "ring_1", "ring_2", "halskette", "amulett"]
 
 
 ## Beschreibung eines Gegenstands. Waffen bekommen typ "waffe".
@@ -43,16 +44,17 @@ static func stackable(id: String) -> bool:
 	return typ(id) != "waffe"
 
 
-## In welchen Ausrüstungsplatz gehört der Gegenstand? "" = nicht ausrüstbar.
-static func slot_of(id: String) -> String:
+## In welche Ausrüstungsplätze passt der Gegenstand? Leer = nicht ausrüstbar.
+static func slots_for(id: String) -> Array:
 	var t := typ(id)
-	return t if t in SLOTS else ""
+	if t == "ring":
+		return ["ring_1", "ring_2"]
+	return [t] if t in SLOTS else []
 
 
-## Darf ein Gefährte (Vorlage) diese Waffe führen?
-static func can_wield(template_id: String, weapon_id: String) -> bool:
-	var allowed: Array = Data.unit_templates.get(template_id, {}).get("waffenarten", [])
-	return allowed.is_empty() or str(Data.weapons.get(weapon_id, {}).get("klasse", "")) in allowed
+## Zweihändige Waffen belegen auch den Schildplatz.
+static func is_two_handed(id: String) -> bool:
+	return bool(get_def(id).get("zweihaendig", false))
 
 
 ## Geldbetrag in Bronze als Text, z. B. "1 G 23 S 4 B".
@@ -88,18 +90,21 @@ static func info_text(id: String) -> String:
 	var d := get_def(id)
 	match str(d.get("typ", "")):
 		"waffe":
-			var t := "%s · Macht %d · Treffer %d · Krit %d · Reichweite %s" % [Data.display_name(str(d.get("klasse", ""))), int(d.get("macht", 0)), int(d.get("treffer", 0)), int(d.get("krit", 0)), range_text(d)]
+			var t := "%s, Rang %s%s · Macht %d · Treffer %d · Krit %d · Reichweite %s" % [Data.display_name(str(d.get("klasse", ""))), d.get("rang", "E"), ", zweihändig" if is_two_handed(id) else "", int(d.get("macht", 0)), int(d.get("treffer", 0)), int(d.get("krit", 0)), range_text(d)]
 			if int(d.get("schlaege", 1)) > 1:
 				t += " · %d Schläge" % int(d.get("schlaege", 1))
 			return t
-		"ruestung":
-			var b := bonus_text(d.get("boni", {}))
-			return Data.display_name(str(d.get("ruestungsart", ""))) + ((" · " + b) if b != "" else "")
-		"schmuck":
-			return bonus_text(d.get("boni", {}))
 		"verbrauch":
 			return "Heilt %d LP" % int(d.get("heilung", 0))
-	return str(d.get("beschreibung", ""))
+		"beute":
+			return str(d.get("beschreibung", ""))
+	var parts: Array = [Data.display_name(typ(id))]
+	if d.has("ruestungsart"):
+		parts.append(Data.display_name(str(d.ruestungsart)))
+	var b := bonus_text(d.get("boni", {}))
+	if b != "":
+		parts.append(b)
+	return " · ".join(parts)
 
 
 static func range_text(src: Dictionary) -> String:
@@ -124,24 +129,27 @@ static func repair_cost(id: String, durability: int, factor: float) -> int:
 	return maxi(1, int(ceil(float(price(id)) * factor * float(m - maxi(durability, 0)) / float(m))))
 
 
-## Summe der Wertänderungen durch Rüstung und Schmuck.
-static func gear_bonus(armor_id: String, trinket_id: String) -> Dictionary:
+## Summe der Wertänderungen durch die ganze Ausrüstung (Platz -> Gegenstand).
+static func gear_bonus(gear: Dictionary) -> Dictionary:
 	var bonus := {}
-	for id in [armor_id, trinket_id]:
-		var boni: Dictionary = get_def(id).get("boni", {})
+	for slot in SLOTS:
+		var boni: Dictionary = get_def(str(gear.get(slot, ""))).get("boni", {})
 		for k in boni:
 			bonus[k] = int(bonus.get(k, 0)) + int(boni[k])
 	return bonus
 
 
-## Ausrüstung aus einer Einheiten-Vorlage (für neue Gefährten und alte Spielstände).
-static func default_equipment(template_id: String) -> Dictionary:
-	var tpl: Dictionary = Data.unit_templates.get(template_id, {})
+## Startausrüstung aus einer Einheiten-Vorlage (für neue Gefährten und alte Spielstände).
+static func template_equipment(tpl: Dictionary) -> Dictionary:
+	var gear := {}
+	for slot in SLOTS:
+		gear[slot] = ""
+	var start: Dictionary = tpl.get("ausruestung", {})
+	for slot in start:
+		if exists(str(start[slot])):
+			gear[slot] = str(start[slot])
 	var w := str(tpl.get("waffe", ""))
-	var r := str(tpl.get("ruestung", ""))
-	return {
-		"waffe": w if Data.weapons.has(w) else "",
-		"haltbarkeit": max_durability(w),
-		"ruestung": r if exists(r) else "",
-		"schmuck": "",
-	}
+	if Data.weapons.has(w):
+		gear["waffe"] = w
+	gear["haltbarkeit"] = max_durability(w)
+	return gear

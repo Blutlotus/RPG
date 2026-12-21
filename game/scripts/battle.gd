@@ -163,7 +163,9 @@ func _spawn_units() -> void:
 		entries = entries.filter(func(e: Dictionary) -> bool: return str(e.seite) != "spieler")
 		var free: Array = slots.duplicate()
 		var placed: Array = []
-		for d in Game.roster:
+		# Wer gerade in Ausbildung ist, fehlt im Kampf.
+		var fighters: Array = Game.roster.filter(func(d: Dictionary) -> bool: return not Game.in_training(d))
+		for d in fighters:
 			var slot: Variant = null
 			for s in free:
 				if str(s.vorlage) == str(d.vorlage):
@@ -172,7 +174,7 @@ func _spawn_units() -> void:
 			if slot != null:
 				free.erase(slot)
 				placed.append([d, slot])
-		for d in Game.roster:
+		for d in fighters:
 			if placed.any(func(p: Array) -> bool: return p[0] == d):
 				continue
 			if not free.is_empty():
@@ -466,7 +468,7 @@ func _finish(victory: bool, reason: String) -> void:
 	var lost := "keine" if fallen.is_empty() else ", ".join(fallen)
 	var t := "%s\n\nZüge: %d\nGefallene Gefährten: %s" % [reason, turns, lost]
 	if not level_ups.is_empty():
-		t += "\nStufenaufstiege: %s" % ", ".join(level_ups)
+		t += "\nAufstiege: %s" % ", ".join(level_ups)
 	if victory and campaign:
 		t += "\n[color=#d9b26a]Beute: %s[/color]" % _spoils_text()
 	if autoplay:
@@ -474,6 +476,7 @@ func _finish(victory: bool, reason: String) -> void:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
 			Game.add_spoils(spoils_money, spoils_items)
 			print("BEUTE: %s | Geld jetzt %s | Inventar: %s" % [_spoils_text(), Items.format_money(Game.geld), Game.inventar])
+			print("LAGER: %s" % [Game.lager])
 			var info: Array = Game.roster.map(func(d: Dictionary) -> String: return "%s St.%d EXP %d" % [d.vorlage, int(d.stufe), int(d.exp)])
 			print("GRUPPE: %s | Flags: %s | Gefallen: %s" % [", ".join(info), Game.flags.keys(), Game.fallen])
 		print("ERGEBNIS: %s | Züge %d | Gefallen: %s | Aufstiege: %s" % ["SIEG" if victory else "NIEDERLAGE", turns, lost, ", ".join(level_ups)])
@@ -484,7 +487,7 @@ func _finish(victory: bool, reason: String) -> void:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
 			Game.add_spoils(spoils_money, spoils_items)
 			if not fallen.is_empty():
-				t += "\n\n[color=#e0485a]Die Gefallenen kehren nicht zurück.[/color]"
+				t += "\n\n[color=#e0485a]Die Gefallenen kehren nicht zurück.[/color] Ihre Ausrüstung liegt jetzt im Lager."
 			hud.show_end(true, t, [["Weiter", func() -> void: Game.return_to_overworld()]])
 		else:
 			hud.show_end(false, t, [["Automatischen Spielstand laden", _load_auto], ["Hauptmenü", _to_menu]])
@@ -774,14 +777,18 @@ func _perform_attack(att: Unit, def: Unit, ab: Dictionary) -> void:
 	var r1: Dictionary = await _strikes(att, def, f.atk)
 	line += ": " + ", ".join(r1.texts)
 	var worn: Array = []
-	if ab.is_empty() and att.team == "spieler" and att.wear_weapon():
-		worn.append(att)
+	if ab.is_empty() and att.team == "spieler":
+		_practice(att)
+		if att.wear_weapon():
+			worn.append(att)
 	var r2 := {"texts": [], "damage": 0, "killed": false}
 	if def.alive and att.alive and f.def.get("can_counter", false):
 		r2 = await _strikes(def, att, f.def)
 		line += " · Gegenangriff: " + ", ".join(r2.texts)
-		if def.team == "spieler" and def.wear_weapon():
-			worn.append(def)
+		if def.team == "spieler":
+			_practice(def)
+			if def.wear_weapon():
+				worn.append(def)
 	hud.add_log(line + ".")
 	for u in worn:
 		hud.add_log("[color=#ff9a3c]%s ist stumpf geworden – %s kämpft jetzt mit bloßen Fäusten.[/color]" % [Items.name_of(u.weapon_id), u.display_name])
@@ -884,6 +891,16 @@ func _kill(u: Unit) -> void:
 		var tw := create_tween()
 		tw.tween_property(u, "modulate:a", 0.0, 0.5)
 		tw.tween_callback(func() -> void: u.visible = false)
+
+
+## Jeder Angriff übt die Waffenart; meldet einen neuen Waffenrang.
+func _practice(u: Unit) -> void:
+	var art := Data.display_name(str(u.weapon.get("klasse", "")))
+	var rank := u.train_weapon()
+	if rank != "":
+		level_ups.append("%s → %s Rang %s" % [u.display_name, art, rank])
+		hud.add_log("[color=#d9b26a]%s erreicht den Waffenrang %s mit: %s[/color]" % [u.display_name, rank, art])
+		_float(u, "%s Rang %s!" % [art, rank], Color("d9b26a"))
 
 
 ## Würfelt Geld und Beute eines besiegten Gegners aus (units.json: geld, beute).

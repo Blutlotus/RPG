@@ -2,7 +2,7 @@
   "_hinweis": "Händler. waren = was man kaufen kann (Vorrat unbegrenzt). ankauf = Anteil vom Preis, den der Händler beim Kauf von Euch zahlt. reparatur = Schmied kann Waffen schärfen; reparatur_faktor = Anteil vom Waffenpreis für eine ganz stumpfe Waffe.",
   "schmied": {
     "name": "Schmiede",
-    "waren": ["eisenschwert", "stahlschwert", "speer", "stahlspeer", "wurfspeer", "streitaxt", "handaxt", "jagdbogen", "langbogen", "lederwams", "beschlagenes_leder", "kettenhemd", "schuppenpanzer"],
+    "waren": ["eisenschwert", "stahlschwert", "speer", "stahlspeer", "wurfspeer", "streitaxt", "handaxt", "jagdbogen", "langbogen", "lederwams", "beschlagenes_leder", "kettenhemd", "schuppenpanzer", "holzschild", "eisenschild", "eisenhelm", "beinlinge"],
     "ankauf": 0.5,
     "reparatur": true,
     "reparatur_faktor": 0.4
@@ -14,12 +14,12 @@
   },
   "juwelier": {
     "name": "Juwelier",
-    "waren": ["glueckstaler", "jaspisring", "silberreif", "rubinring"],
+    "waren": ["glueckstaler", "jaspisring", "silberreif", "rubinring", "silberkette", "bernsteinamulett"],
     "ankauf": 0.6
   },
   "haendler": {
     "name": "Fahrender Händler",
-    "waren": ["kraeuterverband", "heiltrank", "kleidung", "lederwams", "jagdbogen", "glueckstaler"],
+    "waren": ["kraeuterverband", "heiltrank", "kleidung", "schlapphut", "stoffhose", "lederstiefel", "weiche_stiefel", "lederwams", "jagdbogen", "glueckstaler"],
     "ankauf": 0.5
   }
 }

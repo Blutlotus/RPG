@@ -1,6 +1,6 @@
 extends PanelContainer
-## Übersicht über das Gefolge (Taste G): Werte mit Boni, Ausrüstung anlegen und
-## ablegen, gemeinsames Inventar, Geld und die Gefallenen.
+## Übersicht über das Gefolge (Taste G): Werte mit Boni, Waffenränge, Ausrüstung
+## anlegen und ablegen, Inventar, Lager, Geld und die Gefallenen.
 
 signal closed
 
@@ -45,7 +45,7 @@ func _refresh() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	_content.add_child(tabs)
-	for t in [["gefolge", "Gefährten"], ["inventar", "Inventar"]]:
+	for t in [["gefolge", "Gefährten"], ["inventar", "Inventar"], ["lager", "Lager"]]:
 		var b := UiKit.button(t[1], 160)
 		UiKit.mark_selected(b, tab == t[0])
 		var id: String = t[0]
@@ -61,6 +61,8 @@ func _refresh() -> void:
 	_content.add_child(scroll)
 	if tab == "gefolge":
 		scroll.add_child(_members_view())
+	elif tab == "lager":
+		scroll.add_child(_storage_view())
 	else:
 		scroll.add_child(_inventory_view())
 	if not Game.fallen.is_empty():
@@ -89,7 +91,7 @@ func _members_view() -> Control:
 	for i in Game.roster.size():
 		var d: Dictionary = Game.roster[i]
 		var tpl: Dictionary = Data.unit_templates.get(str(d.get("vorlage", "")), {})
-		var b := UiKit.button("%s  · St. %d" % [tpl.get("kurzname", tpl.get("name", "?")), int(d.get("stufe", 1))], 230)
+		var b := UiKit.button("%s  · %s" % [tpl.get("kurzname", tpl.get("name", "?")), "lernt" if Game.in_training(d) else "St. %d" % int(d.get("stufe", 1))], 200)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		UiKit.mark_selected(b, i == member)
 		var idx := i
@@ -106,99 +108,146 @@ func _members_view() -> Control:
 
 func _detail(i: int) -> Control:
 	var d: Dictionary = Game.roster[i]
-	var tpl_id := str(d.get("vorlage", ""))
-	var tpl: Dictionary = Data.unit_templates.get(tpl_id, {})
-	var gear: Dictionary = d.get("ausruestung", {})
-	var bonus := Items.gear_bonus(str(gear.get("ruestung", "")), str(gear.get("schmuck", "")))
+	var tpl: Dictionary = Data.unit_templates.get(str(d.get("vorlage", "")), {})
+	var gear: Dictionary = d.ausruestung
+	var bonus := Items.gear_bonus(gear)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	var r := UiKit.rich(680)
+	var r := UiKit.rich(700)
 	var t := "[b][color=#6fa8dc]%s[/color][/b]  [color=#a89a8a]%s[/color]\n" % [tpl.get("name", "?"), tpl.get("klasse", "")]
+	if Game.in_training(d):
+		t += "[color=#ff9a3c]In Ausbildung (%s), fehlt im Kampf noch etwa %d Min.[/color]\n" % [Data.display_name(str(d.ausbildung.art)), ceili(Game.training_left(d) / 60.0)]
 	t += "Stufe [b]%d[/b] · EXP %d / %d · LP %d\n" % [int(d.get("stufe", 1)), int(d.get("exp", 0)), Progression.exp_needed(), int(d.get("lp", 0))]
 	var w: Dictionary = d.get("werte", {})
 	var cells: Array = []
 	for k in STAT_ORDER:
-		var base := int(w.get(k, 0))
 		var b := int(bonus.get(k, 0))
-		var cell := "%s [b]%d[/b]" % [Data.display_name(k), maxi(0, base + b)]
+		var cell := "%s [b]%d[/b]" % [Data.display_name(k), maxi(0, int(w.get(k, 0)) + b)]
 		if b > 0:
 			cell += " [color=#7fbf4d](+%d)[/color]" % b
 		elif b < 0:
 			cell += " [color=#e0485a](−%d)[/color]" % -b
 		cells.append(cell)
 	t += " · ".join(cells.slice(0, 4)) + "\n" + " · ".join(cells.slice(4)) + "\n"
-	var arts: Array = tpl.get("waffenarten", [])
-	if not arts.is_empty():
-		t += "[color=#a89a8a]Führt: %s[/color]" % ", ".join(arts.map(func(a: String) -> String: return Data.display_name(a)))
+	t += "[color=#a89a8a]Waffenränge:[/color] " + WeaponRanks.summary(d.get("waffenpunkte", {}))
 	r.text = t
 	v.add_child(r)
-	v.add_child(UiKit.label("Ausrüstung", 17, UiKit.C_GOLD))
+	if choosing != "":
+		_chooser(v, i)
+		return v
+	v.add_child(UiKit.label("Ausrüstung (Platz anklicken zum Wechseln)", 15, UiKit.C_GOLD))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(grid)
 	for slot in Items.SLOTS:
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		v.add_child(h)
 		var id := str(gear.get(slot, ""))
-		var line := UiKit.rich(440)
-		var lt := "[color=#a89a8a]%s:[/color] " % Data.display_name(slot)
-		if id == "":
-			lt += "–"
-		else:
-			lt += "[b]%s[/b]" % Items.name_of(id)
-			if slot == "waffe":
-				var hb := int(gear.get("haltbarkeit", 0))
-				lt += " · " + ("[color=#ff9a3c]stumpf[/color]" if hb <= 0 else "Haltbarkeit %d/%d" % [hb, Items.max_durability(id)])
-			lt += "\n[color=#a89a8a][font_size=12]%s[/font_size][/color]" % Items.info_text(id)
-		line.text = lt
-		h.add_child(line)
-		var change := UiKit.button("Wechseln", 110)
-		change.disabled = _candidates(tpl_id, slot).is_empty()
+		var text := "%s: %s" % [Data.display_name(slot), Items.name_of(id) if id != "" else "–"]
+		if slot == "waffe" and id != "":
+			text += " (%s)" % _wear_text(id, int(gear.get("haltbarkeit", 0)))
+		var blocked: bool = slot == "schild" and Items.is_two_handed(str(gear.get("waffe", "")))
+		if blocked:
+			text = "Schild: belegt (Zweihandwaffe)"
+		var b := UiKit.button(text, 346)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.disabled = blocked or (id == "" and _candidates(i, slot).is_empty())
+		if id != "":
+			b.tooltip_text = Items.info_text(id)
 		var sl: String = slot
-		change.pressed.connect(func() -> void:
+		b.pressed.connect(func() -> void:
 			choosing = sl
 			_refresh())
-		h.add_child(change)
-		var off := UiKit.button("Ablegen", 100)
-		off.disabled = id == ""
-		off.pressed.connect(func() -> void:
-			Game.unequip(i, sl)
-			_refresh())
-		h.add_child(off)
-	if choosing != "":
-		v.add_child(UiKit.label("%s wählen:" % Data.display_name(choosing), 15, UiKit.C_GOLD))
-		var first := true
-		for inv_index in _candidates(tpl_id, choosing):
-			var e: Dictionary = Game.inventar[inv_index]
-			var label := Items.name_of(str(e.id))
-			if e.has("haltbarkeit"):
-				label += " (%s)" % ("stumpf" if int(e.haltbarkeit) <= 0 else "%d/%d" % [int(e.haltbarkeit), Items.max_durability(str(e.id))])
-			label += " – " + Items.info_text(str(e.id))
-			var b := UiKit.button(label, 680)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			var ii: int = inv_index
-			b.pressed.connect(func() -> void:
-				Game.equip(i, ii)
-				choosing = ""
-				_refresh())
-			v.add_child(b)
-			if first:
-				first = false
-				UiKit.focus_later(b)
-		var cancel := UiKit.button("Abbrechen", 160)
-		cancel.pressed.connect(func() -> void:
-			choosing = ""
-			_refresh())
-		v.add_child(cancel)
+		grid.add_child(b)
 	return v
 
 
-## Inventar-Indizes, die in diesen Platz passen.
-func _candidates(tpl_id: String, slot: String) -> Array:
-	var out: Array = []
-	for i in Game.inventar.size():
-		var id := str(Game.inventar[i].id)
-		if Items.slot_of(id) == slot and (slot != "waffe" or Items.can_wield(tpl_id, id)):
-			out.append(i)
-	return out
+## Auswahl für einen Platz: passende Gegenstände, Ablegen, Abbrechen.
+func _chooser(v: VBoxContainer, i: int) -> void:
+	var gear: Dictionary = Game.roster[i].ausruestung
+	var worn := str(gear.get(choosing, ""))
+	v.add_child(UiKit.label("%s wählen" % Data.display_name(choosing), 16, UiKit.C_GOLD))
+	if worn != "":
+		v.add_child(UiKit.label("Angelegt: %s (%s)" % [Items.name_of(worn), Items.info_text(worn)], 13, UiKit.C_DIM))
+	var options: Array = _candidates(i, choosing)
+	for inv_index in options:
+		var e: Dictionary = Game.inventar[inv_index]
+		var id := str(e.id)
+		var text := Items.name_of(id)
+		if e.has("haltbarkeit"):
+			text += " (%s)" % _wear_text(id, int(e.haltbarkeit))
+		var b := UiKit.button("%s – %s" % [text, Items.info_text(id)], 700)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		var ii: int = inv_index
+		b.pressed.connect(func() -> void:
+			Game.equip(i, ii, choosing)
+			choosing = ""
+			_refresh())
+		v.add_child(b)
+	if options.is_empty():
+		v.add_child(UiKit.label("Im Inventar liegt nichts anderes, das hier passt.", 13, UiKit.C_DIM))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	v.add_child(row)
+	var off := UiKit.button("Ablegen", 160)
+	off.disabled = worn == ""
+	off.pressed.connect(func() -> void:
+		Game.unequip(i, choosing)
+		choosing = ""
+		_refresh())
+	row.add_child(off)
+	var cancel := UiKit.button("Abbrechen", 160)
+	cancel.pressed.connect(func() -> void:
+		choosing = ""
+		_refresh())
+	row.add_child(cancel)
+	UiKit.focus_later(cancel)
+
+
+static func _wear_text(id: String, durability: int) -> String:
+	return "stumpf" if durability <= 0 else "%d/%d" % [durability, Items.max_durability(id)]
+
+
+## Inventar-Indizes, die dieser Gefährte in diesem Platz tragen kann.
+func _candidates(member_index: int, slot: String) -> Array:
+	return range(Game.inventar.size()).filter(func(i: int) -> bool: return Game.can_equip(member_index, str(Game.inventar[i].id), slot))
+
+
+## Lager: Hier landet die Ausrüstung Gefallener. Stücke lassen sich hin- und herräumen.
+func _storage_view() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	for part in [["Im Lager", Game.lager, Game.inventar, "Nehmen"], ["Im Inventar", Game.inventar, Game.lager, "Einlagern"]]:
+		var from: Array = part[1]
+		var to: Array = part[2]
+		v.add_child(UiKit.label(part[0], 16, UiKit.C_GOLD))
+		if from.is_empty():
+			v.add_child(UiKit.label("Leer.", 14, UiKit.C_DIM))
+		for i in from.size():
+			var h := HBoxContainer.new()
+			v.add_child(h)
+			var r := UiKit.rich(760)
+			r.text = _entry_text(from[i])
+			h.add_child(r)
+			var b := UiKit.button(part[3], 130)
+			var idx := i
+			b.pressed.connect(func() -> void:
+				Game.move_item(from, to, idx)
+				_refresh())
+			h.add_child(b)
+	return v
+
+
+func _entry_text(e: Dictionary) -> String:
+	var id := str(e.id)
+	var t := "[b]%s[/b]" % Items.name_of(id)
+	if int(e.get("anzahl", 1)) > 1:
+		t += " ×%d" % int(e.anzahl)
+	if e.has("haltbarkeit"):
+		t += " · " + ("[color=#ff9a3c]stumpf[/color]" if int(e.haltbarkeit) <= 0 else "Haltbarkeit %d/%d" % [int(e.haltbarkeit), Items.max_durability(id)])
+	return t + "  [color=#a89a8a]%s[/color]" % Items.info_text(id)
 
 
 func _inventory_view() -> Control:
@@ -207,7 +256,7 @@ func _inventory_view() -> Control:
 	if Game.inventar.is_empty():
 		v.add_child(UiKit.label("Das Inventar ist leer.", 15, UiKit.C_DIM))
 		return v
-	var order := ["waffe", "ruestung", "schmuck", "verbrauch", "beute"]
+	var order := ["waffe", "schild", "hut", "oberteil", "hose", "schuhe", "ring", "halskette", "amulett", "verbrauch", "beute"]
 	var entries: Array = Game.inventar.duplicate()
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ta := order.find(Items.typ(str(a.id)))
@@ -221,12 +270,6 @@ func _inventory_view() -> Control:
 			last = ty
 			v.add_child(UiKit.label(Data.display_name(ty), 16, UiKit.C_GOLD))
 		var r := UiKit.rich(920)
-		var t := "[b]%s[/b]" % Items.name_of(id)
-		if e.has("anzahl") and int(e.anzahl) > 1:
-			t += " ×%d" % int(e.anzahl)
-		if e.has("haltbarkeit"):
-			t += " · " + ("[color=#ff9a3c]stumpf[/color]" if int(e.haltbarkeit) <= 0 else "Haltbarkeit %d/%d" % [int(e.haltbarkeit), Items.max_durability(id)])
-		t += "  [color=#a89a8a]%s · Wert %s[/color]" % [Items.info_text(id), Items.format_money(Items.price(id))]
-		r.text = t
+		r.text = _entry_text(e) + "[color=#a89a8a] · Wert %s[/color]" % Items.format_money(Items.price(id))
 		v.add_child(r)
 	return v

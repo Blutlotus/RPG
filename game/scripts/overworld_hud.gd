@@ -10,6 +10,7 @@ signal menu_closed
 const SaveMenu := preload("res://scripts/save_menu.gd")
 const PartyMenu := preload("res://scripts/party_menu.gd")
 const ShopMenu := preload("res://scripts/shop_menu.gd")
+const TeacherMenu := preload("res://scripts/teacher_menu.gd")
 
 var root: Control
 var place_label: Label
@@ -260,6 +261,18 @@ func open_shop(trader_id: String) -> void:
 	m.closed.connect(close_menu)
 	_new_layer(m)
 	menu_kind = "handel"
+
+
+## Fenster eines Waffenlehrers aus data/lehrer.json.
+func open_teacher(teacher_id: String) -> void:
+	if menu_layer != null:
+		return
+	menu_opened.emit()
+	var m := TeacherMenu.new()
+	m.teacher_id = teacher_id
+	m.closed.connect(close_menu)
+	_new_layer(m)
+	menu_kind = "lehrer"
 
 
 func _new_layer(content: Control) -> void:

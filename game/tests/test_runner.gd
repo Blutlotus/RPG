@@ -16,6 +16,8 @@ func _ready() -> void:
 	_test_progression()
 	_test_save_load()
 	_test_items()
+	_test_slots()
+	_test_training()
 	_test_migration_v3()
 	_test_world_data()
 	_test_locations()
@@ -229,17 +231,18 @@ func _test_items() -> void:
 			check(int(Data.weapons[id].get("preis", 0)) > 0 and int(Data.weapons[id].get("haltbarkeit", 0)) > 0, "Waffe '%s' hat Preis und Haltbarkeit" % id)
 	for id in Data.items:
 		if not id.begins_with("_"):
-			check(Data.items[id].get("typ", "") in ["ruestung", "schmuck", "verbrauch", "beute"], "Gegenstand '%s' hat einen gültigen Typ" % id)
+			check(Data.items[id].get("typ", "") in ["schild", "hut", "oberteil", "hose", "schuhe", "ring", "halskette", "amulett", "verbrauch", "beute"], "Gegenstand '%s' hat einen gültigen Typ" % id)
 			check(not Data.weapons.has(id), "Gegenstand '%s' heißt nicht wie eine Waffe" % id)
 	for id in Data.unit_templates:
 		if id.begins_with("_"):
 			continue
 		var tpl: Dictionary = Data.unit_templates[id]
-		check(Items.typ(str(tpl.get("ruestung", ""))) == "ruestung", "Rüstung von '%s' existiert" % id)
+		for slot in tpl.get("ausruestung", {}):
+			check(slot in Items.slots_for(str(tpl.ausruestung[slot])), "Startausrüstung '%s' von '%s' passt" % [slot, id])
 		for b in tpl.get("beute", []):
 			check(Items.exists(str(b.id)), "Beute '%s' von '%s' existiert" % [b.id, id])
-		if tpl.has("waffenarten"):
-			check(Items.can_wield(id, str(tpl.waffe)), "'%s' kann die eigene Startwaffe führen" % id)
+		if tpl.has("waffenraenge"):
+			check(WeaponRanks.can_wield(WeaponRanks.from_template(tpl), str(tpl.waffe)), "'%s' kann die eigene Startwaffe führen" % id)
 	for tid in Data.traders:
 		if tid.begins_with("_"):
 			continue
@@ -248,8 +251,8 @@ func _test_items() -> void:
 	# Boni der Ausrüstung
 	var s := make("seldanna")
 	var base := s.stat("verteidigung")
-	s.armor_id = "beschlagenes_leder"
-	s.trinket_id = "glueckstaler"
+	s.gear["oberteil"] = "beschlagenes_leder"
+	s.gear["amulett"] = "glueckstaler"
 	s.refresh_gear()
 	eq(s.stat("verteidigung"), base + 1, "Rüstung erhöht die Verteidigung")
 	eq(s.stat("glueck"), s.base_stat("glueck") + 2, "Schmuck erhöht das Glück")
@@ -286,14 +289,14 @@ func _test_items() -> void:
 	eq(Game.count_item("heiltrank"), 4, "Ein Heiltrank weniger")
 	Game.add_item("beschlagenes_leder")
 	check(Game.equip(0, Game.item_index("beschlagenes_leder")), "Rüstung anlegen")
-	eq(str(Game.roster[0].ausruestung.ruestung), "beschlagenes_leder", "Neue Rüstung angelegt")
+	eq(str(Game.roster[0].ausruestung.oberteil), "beschlagenes_leder", "Neue Rüstung angelegt")
 	eq(Game.count_item("lederwams"), 1, "Alte Rüstung liegt im Inventar")
 	check(not Game.equip(1, Game.item_index("eisenschwert")), "Speerträger kann kein Schwert führen")
 	Game.roster[0].ausruestung.haltbarkeit = 7
 	check(Game.equip(0, Game.item_index("eisenschwert")), "Seldanna nimmt das Eisenschwert")
 	var di := Game.item_index("doppelklingen")
 	check(di >= 0 and int(Game.inventar[di].haltbarkeit) == 7, "Abgelegte Waffe behält ihre Haltbarkeit")
-	Game.unequip(0, "schmuck")
+	Game.unequip(0, "amulett")
 	Game.unequip(0, "waffe")
 	eq(str(Game.roster[0].ausruestung.waffe), "", "Waffe abgelegt")
 	var u := make("seldanna")
@@ -305,24 +308,96 @@ func _test_items() -> void:
 	sp.apply_saved(Game.roster[1])
 	sp.alive = false
 	Game.finish_battle([sp], "")
-	eq(Game.count_item("speer"), 1, "Waffe eines Gefallenen wird geborgen")
+	eq(Game.count_item("speer"), 0, "Waffe eines Gefallenen liegt nicht im Inventar")
+	check(Game.lager.any(func(e: Dictionary) -> bool: return e.id == "speer") and Game.lager.any(func(e: Dictionary) -> bool: return e.id == "kettenhemd"), "Ausrüstung eines Gefallenen liegt im Lager")
+	var in_store := Game.lager.size()
+	Game.move_item(Game.lager, Game.inventar, 0)
+	eq(Game.lager.size(), in_store - 1, "Aus dem Lager nehmen")
 	Game.add_spoils(25, ["goblinohr", "goblinohr"])
 	eq(Game.count_item("goblinohr"), 2, "Beute landet im Inventar")
+	in_store = Game.lager.size()
 	var money := Game.geld
 	check(Game.save_game("test"), "Speichern mit Inventar")
 	Game.new_game()
 	check(Game.load_game("test"), "Laden mit Inventar")
 	eq(Game.geld, money, "Geld nach dem Laden")
+	eq(Game.lager.size(), in_store, "Lager nach dem Laden")
 	eq(Game.count_item("goblinohr"), 2, "Inventar nach dem Laden")
 	eq(Game.count_item("eisenschwert"), 2, "Waffen nach dem Laden (eines war abgelegt)")
-	eq(str(Game.roster[0].ausruestung.ruestung), "beschlagenes_leder", "Ausrüstung nach dem Laden")
+	eq(str(Game.roster[0].ausruestung.oberteil), "beschlagenes_leder", "Ausrüstung nach dem Laden")
 	check(typeof(Game.inventar[0].get("anzahl", Game.inventar[0].get("haltbarkeit"))) == TYPE_INT, "Anzahlen bleiben ganze Zahlen")
 	Game.delete_slot("test")
 	Game.from_dict(saved_state)
 	Game.active = false
 
 
+func _test_slots() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	for id in ["holzschild", "eisenschwert", "doppelklingen", "jaspisring", "jaspisring", "rubinring", "stahlschwert"]:
+		Game.add_item(id)
+	var a: Dictionary = Game.roster[0].ausruestung
+	check(not Game.equip(0, Game.item_index("holzschild")), "Kein Schild mit zweihändiger Waffe")
+	check(Game.equip(0, Game.item_index("eisenschwert")), "Einhandschwert anlegen")
+	check(Game.equip(0, Game.item_index("holzschild")), "Schild mit Einhandwaffe")
+	check(Game.equip(0, Game.item_index("doppelklingen")), "Zurück zur Zweihandwaffe")
+	eq(str(a.schild), "", "Zweihandwaffe verdrängt den Schild")
+	eq(Game.count_item("holzschild"), 1, "Verdrängter Schild liegt im Inventar")
+	Game.equip(0, Game.item_index("jaspisring"))
+	Game.equip(0, Game.item_index("jaspisring"))
+	eq([str(a.ring_1), str(a.ring_2)], ["jaspisring", "jaspisring"], "Zwei Ringe gleichzeitig")
+	eq(int(Items.gear_bonus(a).resistenz), 4, "Boni beider Ringe zählen")
+	Game.equip(0, Game.item_index("rubinring"), "ring_2")
+	eq([str(a.ring_1), str(a.ring_2)], ["jaspisring", "rubinring"], "Bestimmten Ringplatz tauschen")
+	# Waffenränge
+	check(not Game.equip(0, Game.item_index("stahlschwert")), "Stahlschwert braucht Rang D")
+	var u := make("seldanna")
+	u.weapon_points["schwert"] = WeaponRanks.threshold("D") - 1
+	eq(u.train_weapon(), "D", "Übung hebt den Waffenrang")
+	eq(u.train_weapon(), "", "Rang wird nur einmal gemeldet")
+	Game.roster[0].waffenpunkte.schwert = WeaponRanks.threshold("D")
+	check(Game.equip(0, Game.item_index("stahlschwert")), "Mit Rang D geht das Stahlschwert")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+func _test_training() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	for id in Data.teachers:
+		if not id.begins_with("_"):
+			check(not Data.teachers[id].waffenarten.is_empty(), "Lehrer '%s' lehrt etwas" % id)
+	check(not Game.can_learn("veteran", 0, "schwert"), "Bekannte Waffenart lernt man nicht noch einmal")
+	check(not Game.can_learn("veteran", 1, "bogen"), "Der Veteran lehrt kein Bogenschießen")
+	check(Game.start_training("veteran", 1, "axt"), "Speerträger lernt Äxte")
+	check(Game.in_training(Game.roster[1]), "Speerträger ist in Ausbildung")
+	check(not Game.start_training("veteran", 2, "schwert"), "Ein Lehrer unterrichtet nur einmal")
+	check(not Game.can_learn("jaegerin", 1, "bogen"), "Wer lernt, kann nichts Zweites anfangen")
+	check(Game.save_game("test") and Game.load_game("test"), "Speichern während der Ausbildung")
+	check(Game.in_training(Game.roster[1]), "Ausbildung nach dem Laden")
+	Game.delete_slot("test")
+	Game.finish_battle([], "")
+	eq(Game.roster.size(), 4, "Wer in Ausbildung ist, bleibt nach einem Kampf in der Gruppe")
+	Game.weltzeit += 601.0
+	Game.check_trainings()
+	check(not Game.in_training(Game.roster[1]) and Game.roster[1].waffenpunkte.has("axt"), "Ausbildung beendet")
+	Game.add_item("handaxt")
+	check(Game.equip(1, Game.item_index("handaxt")), "Speerträger führt jetzt eine Axt")
+	var before := Game.weltzeit
+	check(Game.start_training("jaegerin", 0, "bogen"), "Seldanna lernt Bogen")
+	check(not Game.in_training(Game.roster[0]) and Game.roster[0].waffenpunkte.has("bogen") and Game.weltzeit > before, "Bei Seldanna springt die Zeit vor")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
 func _test_migration_v3() -> void:
+	var v3_state := Game.to_dict()
+	Game.from_dict({"version": 3, "ort": "berm", "position": [25, 40], "geld": 5, "inventar": [], "gruppe": [{"id": "seldanna", "vorlage": "seldanna", "stufe": 1, "exp": 0, "lp": 28, "werte": {}, "ausruestung": {"waffe": "stahlschwert", "haltbarkeit": 9.0, "ruestung": "beschlagenes_leder", "schmuck": "jaspisring"}}]})
+	var g: Dictionary = Game.roster[0].ausruestung
+	eq([str(g.oberteil), str(g.ring_1), str(g.waffe), int(g.haltbarkeit)], ["beschlagenes_leder", "jaspisring", "stahlschwert", 9], "Stand v3: Ausrüstung in neue Plätze übernommen")
+	check(not g.has("ruestung") and not g.has("schmuck"), "Stand v3: alte Plätze entfernt")
+	check(WeaponRanks.can_wield(Game.roster[0].waffenpunkte, "stahlschwert"), "Stand v3: getragene Waffe bleibt erlaubt")
+	Game.from_dict(v3_state)
 	var saved_state := Game.to_dict()
 	var old := {"version": 2, "ort": "berm", "position": [25, 40], "gruppe": [{"id": "seldanna", "vorlage": "seldanna", "stufe": 3, "exp": 5, "lp": 30, "werte": {"tempo": 12}}], "gefallen": [], "flags": {}}
 	Game.from_dict(old)
@@ -383,6 +458,8 @@ func _test_world_data() -> void:
 					targets.append(o.weiter)
 				if o.has("kampf"):
 					check(FileAccess.file_exists("res://data/maps/%s.json" % o.kampf), "Kampf '%s' existiert" % o.kampf)
+				if o.has("lehrer"):
+					check(Data.teachers.has(str(o.lehrer)), "Lehrer '%s' existiert" % o.lehrer)
 				if o.has("handel"):
 					check(Data.traders.has(str(o.handel)), "Händler '%s' existiert" % o.handel)
 			for tgt in targets:

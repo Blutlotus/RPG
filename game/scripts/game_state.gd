@@ -1,10 +1,10 @@
 extends Node
 ## Der laufende Spielstand: Gruppe (mit Ausrüstung), gefallene Gefährten, Geld,
-## Inventar, Story-Flags, Ort, Position und Spielzeit. Speichern und Laden als JSON-Datei in user://saves.
+## Inventar, Lager, Ausbildung, Story-Flags, Ort, Position und Spielzeit. Speichern und Laden als JSON-Datei in user://saves.
 ## Als Autoload unter dem Namen "Game" überall erreichbar.
 
 const SAVE_DIR := "user://saves"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 const SLOTS := ["auto", "1", "2", "3"]
 
 var active := false
@@ -19,11 +19,19 @@ var pending_battle := ""
 var geld := 0
 ## Gemeinsames Inventar. Einträge: {"id", "anzahl"} oder bei Waffen {"id", "haltbarkeit"}
 var inventar: Array = []
+## Lager (gleiche Einträge wie das Inventar). Hier landet die Ausrüstung Gefallener.
+var lager: Array = []
+## Uhr der Spielwelt in Sekunden: läuft mit der Spielzeit und springt bei Zeitsprüngen.
+var weltzeit := 0.0
+## Meldungen, die die Oberwelt bei nächster Gelegenheit anzeigt.
+var notices: Array = []
 
 
 func _process(delta: float) -> void:
 	if active:
 		play_time += delta
+		weltzeit += delta
+		check_trainings()
 
 
 # ---------------------------------------------------------------- Spielbeginn
@@ -42,6 +50,9 @@ func new_game() -> void:
 	pending_battle = ""
 	geld = int(c.get("start_geld", 0))
 	inventar = []
+	lager = []
+	weltzeit = 0.0
+	notices = []
 	for e in c.get("start_inventar", []):
 		add_item(str(e.id), int(e.get("anzahl", 1)))
 	active = true
@@ -52,7 +63,7 @@ static func unit_data_from_template(id: String) -> Dictionary:
 	var werte := {}
 	for k in Unit.STAT_KEYS:
 		werte[k] = int(tpl.get(k, 0))
-	return {"id": id, "vorlage": id, "stufe": int(tpl.get("stufe", 1)), "exp": int(tpl.get("exp", 0)), "lp": int(tpl.get("lp", 10)), "werte": werte, "ausruestung": Items.default_equipment(id)}
+	return {"id": id, "vorlage": id, "stufe": int(tpl.get("stufe", 1)), "exp": int(tpl.get("exp", 0)), "lp": int(tpl.get("lp", 10)), "werte": werte, "ausruestung": Items.template_equipment(tpl), "waffenpunkte": WeaponRanks.from_template(tpl)}
 
 
 # ---------------------------------------------------------------- Inventar und Ausrüstung
@@ -60,29 +71,44 @@ static func unit_data_from_template(id: String) -> Dictionary:
 ## Legt Gegenstände ins Inventar. Waffen bekommen je einen eigenen Eintrag;
 ## durability < 0 = volle Haltbarkeit.
 func add_item(id: String, count: int = 1, durability: int = -1) -> void:
+	_add_to(inventar, id, count, durability)
+
+
+func _add_to(list: Array, id: String, count: int, durability: int) -> void:
 	if not Items.exists(id) or count <= 0:
 		return
 	if Items.stackable(id):
-		for e in inventar:
+		for e in list:
 			if str(e.id) == id:
 				e.anzahl = int(e.anzahl) + count
 				return
-		inventar.append({"id": id, "anzahl": count})
+		list.append({"id": id, "anzahl": count})
 	else:
 		for i in count:
-			inventar.append({"id": id, "haltbarkeit": Items.max_durability(id) if durability < 0 else durability})
+			list.append({"id": id, "haltbarkeit": Items.max_durability(id) if durability < 0 else durability})
 
 
 ## Nimmt count Stück aus dem Inventar-Eintrag mit diesem Index. Gibt den Eintrag zurück.
 func take_item(index: int, count: int = 1) -> Dictionary:
-	if index < 0 or index >= inventar.size():
+	return _take_from(inventar, index, count)
+
+
+func _take_from(list: Array, index: int, count: int) -> Dictionary:
+	if index < 0 or index >= list.size():
 		return {}
-	var e: Dictionary = inventar[index]
+	var e: Dictionary = list[index]
 	if e.has("anzahl") and int(e.anzahl) > count:
 		e.anzahl = int(e.anzahl) - count
 		return {"id": e.id, "anzahl": count}
-	inventar.remove_at(index)
+	list.remove_at(index)
 	return e
+
+
+## Verschiebt ein Stück zwischen Inventar und Lager.
+func move_item(from: Array, to: Array, index: int) -> void:
+	var e := _take_from(from, index, 1)
+	if not e.is_empty():
+		_add_to(to, str(e.id), 1, int(e.get("haltbarkeit", -1)))
 
 
 func item_index(id: String) -> int:
@@ -109,23 +135,37 @@ func use_item(id: String) -> bool:
 	return true
 
 
+## Passt der Gegenstand diesem Gefährten in diesen Platz? Prüft Waffenrang und
+## ob eine zweihändige Waffe den Schildplatz belegt.
+func can_equip(member: int, id: String, slot: String) -> bool:
+	if member < 0 or member >= roster.size() or not slot in Items.slots_for(id):
+		return false
+	if slot == "waffe":
+		return WeaponRanks.can_wield(roster[member].get("waffenpunkte", {}), id)
+	return slot != "schild" or not Items.is_two_handed(str(roster[member].ausruestung.get("waffe", "")))
+
+
 ## Legt einem Gefährten einen Gegenstand aus dem Inventar an. Was vorher im
-## Platz war, wandert ins Inventar zurück.
-func equip(member: int, inv_index: int) -> bool:
+## Platz war, wandert ins Inventar zurück; eine zweihändige Waffe verdrängt auch
+## den Schild. Ohne slot wird der erste freie passende Platz genommen.
+func equip(member: int, inv_index: int, slot: String = "") -> bool:
 	if member < 0 or member >= roster.size() or inv_index < 0 or inv_index >= inventar.size():
 		return false
-	var d: Dictionary = roster[member]
+	var a: Dictionary = roster[member].ausruestung
 	var id := str(inventar[inv_index].id)
-	var slot := Items.slot_of(id)
-	if slot == "" or (slot == "waffe" and not Items.can_wield(str(d.vorlage), id)):
+	if slot == "":
+		for s in Items.slots_for(id):
+			if slot == "" or (str(a.get(slot, "")) != "" and str(a.get(s, "")) == ""):
+				slot = s
+	if not can_equip(member, id, slot):
 		return false
 	var e := take_item(inv_index, 1)
 	unequip(member, slot)
-	var a: Dictionary = d.get("ausruestung", {})
-	a[slot] = id
 	if slot == "waffe":
 		a["haltbarkeit"] = int(e.get("haltbarkeit", Items.max_durability(id)))
-	d["ausruestung"] = a
+		if Items.is_two_handed(id):
+			unequip(member, "schild")
+	a[slot] = id
 	return true
 
 
@@ -142,6 +182,53 @@ func unequip(member: int, slot: String) -> void:
 	if slot == "waffe":
 		a["haltbarkeit"] = 0
 	roster[member]["ausruestung"] = a
+
+
+# ---------------------------------------------------------------- Waffenlehrer
+
+func in_training(d: Dictionary) -> bool:
+	return d.has("ausbildung")
+
+
+## Restliche Ausbildungszeit in Sekunden.
+func training_left(d: Dictionary) -> float:
+	return maxf(0.0, float(d.get("ausbildung", {}).get("bis", 0.0)) - weltzeit)
+
+
+func teacher_used(teacher_id: String) -> bool:
+	return has_flag("lehrer_%s_genutzt" % teacher_id)
+
+
+## Kann dieser Gefährte die Waffenart bei diesem Lehrer lernen?
+func can_learn(teacher_id: String, member: int, art: String) -> bool:
+	if member < 0 or member >= roster.size() or teacher_used(teacher_id) or in_training(roster[member]):
+		return false
+	return art in Data.teachers.get(teacher_id, {}).get("waffenarten", []) and not roster[member].get("waffenpunkte", {}).has(art)
+
+
+## Beginnt die Ausbildung. Der Lehrer ist danach verbraucht. Seldanna selbst kann
+## im Kampf nicht fehlen: Bei ihr springt stattdessen die Zeit vor.
+func start_training(teacher_id: String, member: int, art: String) -> bool:
+	if not can_learn(teacher_id, member, art):
+		return false
+	var d: Dictionary = roster[member]
+	var seconds := float(Data.teachers[teacher_id].get("dauer_minuten", 10)) * 60.0
+	set_flag("lehrer_%s_genutzt" % teacher_id)
+	d["ausbildung"] = {"art": art, "bis": weltzeit + seconds}
+	if bool(Data.unit_templates.get(str(d.vorlage), {}).get("anfuehrer", false)):
+		weltzeit += seconds
+		check_trainings()
+	return true
+
+
+## Schließt abgelaufene Ausbildungen ab.
+func check_trainings() -> void:
+	for d in roster:
+		if in_training(d) and training_left(d) <= 0.0:
+			var art := str(d.ausbildung.art)
+			d.erase("ausbildung")
+			d["waffenpunkte"][art] = 0
+			notices.append("%s hat die Ausbildung beendet: %s" % [Data.unit_templates.get(str(d.vorlage), {}).get("kurzname", d.vorlage), Data.display_name(art)])
 
 
 ## Beute nach einem gewonnenen Kampf.
@@ -207,14 +294,14 @@ func finish_battle(units: Array, victory_flag: String) -> void:
 		if u == null:
 			new_roster.append(d)
 		elif u.alive:
-			new_roster.append(u.to_saved())
+			d.merge(u.to_saved(), true)
+			new_roster.append(d)
 		else:
 			fallen.append(u.display_name)
-			# Die Ausrüstung der Gefallenen wird geborgen.
+			# Die Ausrüstung der Gefallenen landet im Lager.
 			var gear: Dictionary = u.to_saved().ausruestung
-			add_item(str(gear.waffe), 1, int(gear.haltbarkeit))
-			add_item(str(gear.ruestung))
-			add_item(str(gear.schmuck))
+			for slot in Items.SLOTS:
+				_add_to(lager, str(gear.get(slot, "")), 1, int(gear.haltbarkeit) if slot == "waffe" else -1)
 	roster = new_roster
 	if victory_flag != "":
 		set_flag(victory_flag)
@@ -238,6 +325,8 @@ func to_dict() -> Dictionary:
 		"flags": flags,
 		"geld": geld,
 		"inventar": inventar,
+		"lager": lager,
+		"weltzeit": weltzeit,
 	}
 
 
@@ -251,15 +340,23 @@ func from_dict(d: Dictionary) -> void:
 	play_time = float(d.get("spielzeit", 0.0))
 	pending_battle = ""
 	geld = int(d.get("geld", 0))
-	inventar = []
-	for e in d.get("inventar", []):
-		# JSON kennt nur Kommazahlen; Anzahlen wieder als ganze Zahlen
+	inventar = _entries_from(d.get("inventar", []))
+	lager = _entries_from(d.get("lager", []))
+	weltzeit = float(d.get("weltzeit", play_time))
+	notices = []
+	_migrate(int(d.get("version", 1)))
+
+
+## JSON kennt nur Kommazahlen; Anzahlen wieder als ganze Zahlen.
+func _entries_from(list: Array) -> Array:
+	var out: Array = []
+	for e in list:
 		var n := {"id": str(e.id)}
 		for k in ["anzahl", "haltbarkeit"]:
 			if e.has(k):
 				n[k] = int(e[k])
-		inventar.append(n)
-	_migrate(int(d.get("version", 1)))
+		out.append(n)
+	return out
 
 
 ## Ältere Spielstände an die aktuelle Welt anpassen.
@@ -279,12 +376,36 @@ func _migrate(version: int) -> void:
 		for e in Data.campaign.get("start_inventar", []):
 			add_item(str(e.id), int(e.get("anzahl", 1)))
 	for m in roster:
+		var tpl: Dictionary = Data.unit_templates.get(str(m.get("vorlage", "")), {})
 		if not m.has("ausruestung"):
-			m["ausruestung"] = Items.default_equipment(str(m.get("vorlage", "")))
+			m["ausruestung"] = Items.template_equipment(tpl)
+		if version < 4:
+			_migrate_gear(m, tpl)
 	if not FileAccess.file_exists("res://data/orte/%s.json" % location):
 		location = str(Data.campaign.get("start_ort", ""))
 		var sp: Array = Data.campaign.get("start_position", [0, 0])
 		position = Vector2(float(sp[0]), float(sp[1]))
+
+
+## Version 4: zehn Ausrüstungsplätze statt drei, dazu Waffenränge.
+func _migrate_gear(m: Dictionary, tpl: Dictionary) -> void:
+	var a: Dictionary = m.ausruestung
+	var start := Items.template_equipment(tpl)
+	for old in ["ruestung", "schmuck"]:
+		if a.has(old):
+			for slot in Items.slots_for(str(a[old])).slice(0, 1):
+				a[slot] = str(a[old])
+			a.erase(old)
+			start["oberteil"] = ""
+	for slot in Items.SLOTS:
+		if not a.has(slot):
+			a[slot] = start[slot]
+	var points := WeaponRanks.from_template(tpl)
+	# Wer schon eine bessere Waffe trägt, darf sie behalten.
+	var w: Dictionary = Data.weapons.get(str(a.waffe), {})
+	if not w.is_empty():
+		points[w.klasse] = maxi(int(points.get(w.klasse, 0)), WeaponRanks.threshold(str(w.get("rang", "E"))))
+	m["waffenpunkte"] = points
 
 
 func save_game(slot: String) -> bool:

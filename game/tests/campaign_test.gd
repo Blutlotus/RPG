@@ -8,5 +8,8 @@ func _ready() -> void:
 		if a.begins_with("--test-kampf="):
 			id = a.substr(13)
 	Game.new_game()
+	# --test-ausbildung: Der Speerträger lernt gerade und muss im Kampf fehlen.
+	if "--test-ausbildung" in OS.get_cmdline_user_args():
+		Game.start_training("veteran", 1, "axt")
 	Game.pending_battle = id
 	get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
