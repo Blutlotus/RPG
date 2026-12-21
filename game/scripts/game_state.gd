@@ -4,7 +4,7 @@ extends Node
 ## Als Autoload unter dem Namen "Game" überall erreichbar.
 
 const SAVE_DIR := "user://saves"
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 const SLOTS := ["auto", "1", "2", "3"]
 
 var active := false
@@ -226,6 +226,9 @@ func teacher_used(teacher_id: String) -> bool:
 func can_learn(teacher_id: String, member: int, art: String) -> bool:
 	if member < 0 or member >= roster.size() or teacher_used(teacher_id) or in_training(roster[member]) or is_last_present(member):
 		return false
+	var tpl: Dictionary = Data.unit_templates.get(str(roster[member].vorlage), {})
+	if tpl.has("lernbar") and not art in tpl.lernbar:
+		return false
 	return art in Data.teachers.get(teacher_id, {}).get("waffenarten", []) and not roster[member].get("waffenpunkte", {}).has(art)
 
 
@@ -247,7 +250,7 @@ func check_trainings() -> void:
 		if in_training(d) and training_left(d) <= 0.0:
 			var art := str(d.ausbildung.art)
 			d.erase("ausbildung")
-			d["waffenpunkte"][art] = WeaponRanks.threshold("E")
+			d["waffenpunkte"][art] = maxi(int(d.waffenpunkte.get(art, 0)), WeaponRanks.threshold("E"))
 			notices.append("%s hat die Ausbildung beendet: %s" % [Data.unit_templates.get(str(d.vorlage), {}).get("kurzname", d.vorlage), Data.display_name(art)])
 
 
@@ -398,6 +401,8 @@ func _migrate(version: int) -> void:
 		inventar = []
 		for e in Data.campaign.get("start_inventar", []):
 			add_item(str(e.id), int(e.get("anzahl", 1)))
+	if version < 6:
+		_migrate_names()
 	for m in roster:
 		var tpl: Dictionary = Data.unit_templates.get(str(m.get("vorlage", "")), {})
 		if not m.has("ausruestung"):
@@ -406,6 +411,8 @@ func _migrate(version: int) -> void:
 			_migrate_gear(m, tpl)
 		if version < 5:
 			_migrate_ranks(m, tpl)
+		if version < 6 and str(m.vorlage) == "ernst":
+			_migrate_ernst(m)
 	if not FileAccess.file_exists("res://data/orte/%s.json" % location):
 		location = str(Data.campaign.get("start_ort", ""))
 		var sp: Array = Data.campaign.get("start_position", [0, 0])
@@ -437,6 +444,36 @@ func _migrate_ranks(m: Dictionary, tpl: Dictionary) -> void:
 	for art in points:
 		points[art] = maxi(int(points[art]), WeaponRanks.threshold("E"))
 	m["waffenpunkte"] = points
+
+
+## Version 6: Aus den namenlosen Platzhaltern werden Ernst, Inira und Kert (mit
+## Stufe und Werten). Ist ein Platzhalter gefallen, ist die Figur trotzdem dabei.
+func _migrate_names() -> void:
+	var names := {"speertraeger": ["ernst", "Speerträger"], "bogenschuetzin": ["inira", "Bogenschützin"], "axtkaempfer": ["kert", "Axtkämpfer"]}
+	for m in roster:
+		if names.has(str(m.vorlage)):
+			m["id"] = names[m.vorlage][0]
+			m["vorlage"] = m["id"]
+	for old in names:
+		if fallen.has(names[old][1]):
+			fallen.erase(names[old][1])
+			roster.append(unit_data_from_template(names[old][0]))
+
+
+## Der Speerträger wird zu Ernst: Schwert und Schild statt Speer.
+func _migrate_ernst(m: Dictionary) -> void:
+	var points: Dictionary = m.waffenpunkte
+	if points.has("speer"):
+		points["schwert"] = maxi(int(points.get("schwert", 0)), int(points.speer))
+		points.erase("speer")
+	var a: Dictionary = m.ausruestung
+	if str(Data.weapons.get(str(a.waffe), {}).get("klasse", "")) != "speer":
+		return
+	add_item(str(a.waffe), 1, int(a.haltbarkeit))
+	a["waffe"] = "eisenschwert"
+	a["haltbarkeit"] = Items.max_durability("eisenschwert")
+	if str(a.get("schild", "")) == "":
+		a["schild"] = "holzschild"
 
 
 func save_game(slot: String) -> bool:

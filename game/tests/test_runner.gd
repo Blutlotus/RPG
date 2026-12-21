@@ -19,6 +19,7 @@ func _ready() -> void:
 	_test_slots()
 	_test_training()
 	_test_migration_v3()
+	_test_migration_names()
 	_test_world_data()
 	_test_locations()
 	print("TESTS: %d Prüfungen, %d Fehler" % [checks, failures])
@@ -80,13 +81,13 @@ func _test_damage() -> void:
 	var d := CombatRules.strike(k, s, grass)
 	eq(d.damage, 8, "Goblin-Krieger gegen Seldanna: Schaden")
 	eq(d.hit, 75, "Goblin-Krieger gegen Seldanna: Treffer")
-	# Wucht ist effektiv gegen Platte: (10 + 8) * 1.25 = 22, minus 8 = 14
+	# Wucht ist effektiv gegen Platte: (10 + 8) * 1.25 = 22, minus 8 (7 + Schild 1) = 14
 	var h := make("goblin_haeuptling", "gegner")
-	var ax := make("axtkaempfer")
+	var ax := make("ernst")
 	eq(CombatRules.strike(h, ax, grass).damage, 14, "Stachelkeule gegen Plattenrüstung")
-	# Hieb ist schwach gegen Platte: (8 + 7 + 0) * 0.7 = 10, minus 8 = 2
+	# Hieb ist schwach gegen Platte, Axt im Nachteil gegen Schwert: (8 + 7 - 1) * 0.7 = 9, minus 8 = 1
 	var sch := make("goblin_schlaeger", "gegner")
-	eq(CombatRules.strike(sch, ax, grass).damage, 2, "Schartige Axt gegen Plattenrüstung")
+	eq(CombatRules.strike(sch, ax, grass).damage, 1, "Schartige Axt gegen Plattenrüstung")
 
 
 func _test_terrain_and_range() -> void:
@@ -96,7 +97,7 @@ func _test_terrain_and_range() -> void:
 	var a := CombatRules.strike(s, k, forest)
 	eq(a.damage, 7, "Wald gibt +1 Verteidigung")
 	eq(a.hit, 59, "Wald gibt +20 Ausweichen")
-	var bow := make("bogenschuetzin")
+	var bow := make("inira")
 	var fc := CombatRules.forecast(k, Data.terrain("."), bow, Data.terrain("."), {}, 1)
 	check(not fc.def.can_counter, "Bogen kann im Nahkampf nicht zurückschlagen")
 	var fc2 := CombatRules.forecast(bow, Data.terrain("."), k, Data.terrain("."), {}, 2)
@@ -149,7 +150,7 @@ func _test_progression() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	# Wachstum 100 %: alles steigt
-	var a := make("speertraeger")
+	var a := make("ernst")
 	for key in Progression.GROWTH_KEYS:
 		a.growth[key] = 100
 	var hp_before := a.max_hp
@@ -161,7 +162,7 @@ func _test_progression() -> void:
 	eq(a.hp, a.max_hp, "Aktuelle LP steigen mit")
 	eq(a.stat("staerke"), str_before + 1, "Stärke steigt um 1")
 	# Wachstum 0 %: nichts steigt
-	var b := make("axtkaempfer")
+	var b := make("kert")
 	for key in Progression.GROWTH_KEYS:
 		b.growth[key] = 0
 	eq(Progression.roll_level_up(b, rng).size(), 0, "Bei 0 % steigt nichts")
@@ -181,12 +182,12 @@ func _test_save_load() -> void:
 	Game.new_game()
 	eq(Game.roster.size(), 4, "Neues Spiel: vier Gruppenmitglieder")
 	eq(str(Game.roster[0].vorlage), "seldanna", "Seldanna führt die Gruppe an")
-	# Kampfergebnis übernehmen: Seldanna steigt auf, der Speerträger fällt
+	# Kampfergebnis übernehmen: Seldanna steigt auf, der Ernst fällt
 	var s := make("seldanna")
 	s.apply_saved(Game.roster[0])
 	Progression.apply_gains(s, {"tempo": 1})
 	s.exp_points = 42
-	var sp := make("speertraeger")
+	var sp := make("ernst")
 	sp.apply_saved(Game.roster[1])
 	sp.alive = false
 	Game.finish_battle([s, sp], "test_sieg")
@@ -194,7 +195,7 @@ func _test_save_load() -> void:
 	eq(int(Game.roster[0].stufe), 2, "Stufe wird übernommen")
 	eq(int(Game.roster[0].exp), 42, "EXP werden übernommen")
 	eq(int(Game.roster[0].werte.tempo), 11, "Gestiegene Werte werden übernommen")
-	check(Game.fallen.has("Speerträger"), "Gefallene werden vermerkt")
+	check(Game.fallen.has("Ernst"), "Gefallene werden vermerkt")
 	check(Game.has_flag("test_sieg"), "Sieg-Flag wird gesetzt")
 	check(Game.check("test_sieg") and Game.check("!gibt_es_nicht"), "Bedingungen mit und ohne !")
 	# Speichern und wieder laden
@@ -207,7 +208,7 @@ func _test_save_load() -> void:
 	eq(int(Game.roster[0].stufe), 2, "Stufe nach dem Laden")
 	eq(Game.position, Vector2(12.5, 7.25), "Position nach dem Laden")
 	check(Game.has_flag("test_sieg"), "Flags nach dem Laden")
-	check(Game.fallen.has("Speerträger"), "Gefallene nach dem Laden")
+	check(Game.fallen.has("Ernst"), "Gefallene nach dem Laden")
 	var u := make("seldanna")
 	u.apply_saved(Game.roster[0])
 	eq(u.stat("tempo"), 11, "Gespeicherte Werte gelten für die Einheit")
@@ -291,7 +292,8 @@ func _test_items() -> void:
 	check(Game.equip(0, Game.item_index("beschlagenes_leder")), "Rüstung anlegen")
 	eq(str(Game.roster[0].ausruestung.oberteil), "beschlagenes_leder", "Neue Rüstung angelegt")
 	eq(Game.count_item("lederwams"), 1, "Alte Rüstung liegt im Inventar")
-	check(not Game.equip(1, Game.item_index("eisenschwert")), "Speerträger kann kein Schwert führen")
+	Game.add_item("speer")
+	check(not Game.equip(1, Game.item_index("speer")), "Ernst kann keinen Speer führen")
 	Game.roster[0].ausruestung.haltbarkeit = 7
 	check(Game.equip(0, Game.item_index("eisenschwert")), "Seldanna nimmt das Eisenschwert")
 	var di := Game.item_index("doppelklingen")
@@ -304,12 +306,12 @@ func _test_items() -> void:
 	check(u.weapon.get("name", "") == Data.rules.unbewaffnet.name, "Ohne Waffe wird unbewaffnet gekämpft")
 	eq(u.stat("verteidigung"), u.base_stat("verteidigung") + 1, "Rüstungsbonus gilt nach dem Laden")
 	# Gefallene: Ausrüstung wird geborgen
-	var sp := make("speertraeger")
+	var sp := make("ernst")
 	sp.apply_saved(Game.roster[1])
 	sp.alive = false
 	Game.finish_battle([sp], "")
-	eq(Game.count_item("speer"), 0, "Waffe eines Gefallenen liegt nicht im Inventar")
-	check(Game.lager.any(func(e: Dictionary) -> bool: return e.id == "speer") and Game.lager.any(func(e: Dictionary) -> bool: return e.id == "kettenhemd"), "Ausrüstung eines Gefallenen liegt im Lager")
+	eq(Game.count_item("holzschild"), 0, "Ausrüstung eines Gefallenen liegt nicht im Inventar")
+	check(Game.lager.any(func(e: Dictionary) -> bool: return e.id == "eisenschwert") and Game.lager.any(func(e: Dictionary) -> bool: return e.id == "holzschild"), "Ausrüstung eines Gefallenen liegt im Lager")
 	var in_store := Game.lager.size()
 	Game.move_item(Game.lager, Game.inventar, 0)
 	eq(Game.lager.size(), in_store - 1, "Aus dem Lager nehmen")
@@ -323,7 +325,7 @@ func _test_items() -> void:
 	eq(Game.geld, money, "Geld nach dem Laden")
 	eq(Game.lager.size(), in_store, "Lager nach dem Laden")
 	eq(Game.count_item("goblinohr"), 2, "Inventar nach dem Laden")
-	eq(Game.count_item("eisenschwert"), 2, "Waffen nach dem Laden (eines war abgelegt)")
+	eq(Game.count_item("eisenschwert"), 3, "Waffen nach dem Laden (eines abgelegt, eines von Ernst)")
 	eq(str(Game.roster[0].ausruestung.oberteil), "beschlagenes_leder", "Ausrüstung nach dem Laden")
 	check(typeof(Game.inventar[0].get("anzahl", Game.inventar[0].get("haltbarkeit"))) == TYPE_INT, "Anzahlen bleiben ganze Zahlen")
 	Game.delete_slot("test")
@@ -374,8 +376,8 @@ func _test_training() -> void:
 			check(not Data.teachers[id].waffenarten.is_empty(), "Lehrer '%s' lehrt etwas" % id)
 	check(not Game.can_learn("veteran", 0, "schwert"), "Bekannte Waffenart lernt man nicht noch einmal")
 	check(not Game.can_learn("veteran", 1, "bogen"), "Der Veteran lehrt kein Bogenschießen")
-	check(Game.start_training("veteran", 1, "axt"), "Speerträger lernt Äxte")
-	check(Game.in_training(Game.roster[1]), "Speerträger ist in Ausbildung")
+	check(Game.start_training("veteran", 1, "axt"), "Ernst lernt Äxte")
+	check(Game.in_training(Game.roster[1]), "Ernst ist in Ausbildung")
 	check(not Game.start_training("veteran", 2, "schwert"), "Ein Lehrer unterrichtet nur einmal")
 	check(not Game.can_learn("jaegerin", 1, "bogen"), "Wer lernt, kann nichts Zweites anfangen")
 	check(Game.save_game("test") and Game.load_game("test"), "Speichern während der Ausbildung")
@@ -387,13 +389,14 @@ func _test_training() -> void:
 	Game.check_trainings()
 	check(not Game.in_training(Game.roster[1]) and Game.roster[1].waffenpunkte.has("axt"), "Ausbildung beendet")
 	Game.add_item("handaxt")
-	check(Game.equip(1, Game.item_index("handaxt")), "Speerträger führt jetzt eine Axt")
+	check(Game.equip(1, Game.item_index("handaxt")), "Ernst führt jetzt eine Axt")
 	eq(int(Game.roster[1].waffenpunkte.axt), 1, "Neue Waffenart beginnt mit 1 Punkt")
 	check(Game.check("seldanna_dabei") and str(Game.map_leader().id) == "seldanna", "Seldanna führt die Gruppe auf der Karte")
 	check(Game.start_training("jaegerin", 0, "bogen"), "Seldanna lernt Bogen")
 	check(Game.in_training(Game.roster[0]) and Game.check("!seldanna_dabei"), "Seldanna ist in Ausbildung")
-	eq(str(Game.map_leader().id), "speertraeger", "Ein Gefährte läuft an ihrer Stelle auf der Karte")
+	eq(str(Game.map_leader().id), "ernst", "Ein Gefährte läuft an ihrer Stelle auf der Karte")
 	Game.flags.clear()
+	check(not Game.can_learn("veteran", 2, "axt"), "Inira kann keine Äxte lernen (lernbar)")
 	for i in [1, 2]:
 		Game.roster[i]["ausbildung"] = {"art": "axt", "bis": Game.weltzeit + 100.0}
 	check(not Game.can_learn("veteran", 3, "schwert"), "Der Letzte muss bei der Gruppe bleiben")
@@ -418,6 +421,23 @@ func _test_migration_v3() -> void:
 	eq(str(Game.roster[0].ausruestung.waffe), "doppelklingen", "Alter Spielstand: Startausrüstung ergänzt")
 	eq(Game.geld, int(Data.campaign.start_geld), "Alter Spielstand: Startgeld ergänzt")
 	eq(Game.count_item("heiltrank"), 3, "Alter Spielstand: Startinventar ergänzt")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
+func _test_migration_names() -> void:
+	var saved_state := Game.to_dict()
+	var spear := {"waffe": "stahlspeer", "haltbarkeit": 12.0, "schild": "", "oberteil": "kettenhemd"}
+	Game.from_dict({"version": 5, "ort": "berm", "position": [25, 40], "gefallen": ["Axtkämpfer"], "gruppe": [
+		{"id": "seldanna", "vorlage": "seldanna", "ausruestung": {"waffe": "doppelklingen", "haltbarkeit": 40.0}, "waffenpunkte": {"schwert": 5.0}},
+		{"id": "speertraeger", "vorlage": "speertraeger", "stufe": 4, "ausruestung": spear, "waffenpunkte": {"speer": 40.0}, "ausbildung": {"art": "schwert", "bis": 0.0}}]})
+	eq(Game.roster.map(func(d: Dictionary) -> String: return str(d.id)), ["seldanna", "ernst", "kert"], "Platzhalter werden zu Ernst und Kert")
+	check(Game.fallen.is_empty(), "Gefallener Platzhalter zählt nicht für Kert")
+	var e: Dictionary = Game.roster[1]
+	eq([int(e.stufe), str(e.ausruestung.waffe), str(e.ausruestung.schild)], [4, "eisenschwert", "holzschild"], "Ernst behält die Stufe und trägt Schwert und Schild")
+	Game.check_trainings()
+	eq(int(e.waffenpunkte.schwert), 40, "Ernst behält die Waffenpunkte")
+	check(Game.count_item("stahlspeer") == 1, "Der alte Speer liegt im Inventar")
 	Game.from_dict(saved_state)
 	Game.active = false
 

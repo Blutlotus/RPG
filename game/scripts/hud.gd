@@ -409,7 +409,7 @@ func show_intro(map_def: Dictionary, with_leader: bool = true) -> void:
 	t += "[b]Steuerung:[/b] Klicke auf ein blaues Feld, um dich zu bewegen. Wähle rechts [i]Angriff[/i] oder eine Fähigkeit und klicke dann auf ein rot markiertes Ziel. Fahre mit der Maus über Einheiten, um ihre Werte zu sehen – bei Gegnern zeigen orange Felder ihre Gefahrenzone. Rechtsklick oder Esc bricht ab.\n\n"
 	t += "[b]Gelände:[/b] Wald und Hügel geben Ausweichen und Verteidigung, kosten aber mehr Bewegung. Hieb ist stark gegen leichte Rüstung, Wucht gegen Platte. Schwert schlägt Axt, Axt schlägt Speer, Speer schlägt Schwert.\n\n"
 	t += "[b]Erfahrung:[/b] Gefährten sammeln EXP im Kampf. Bei 100 EXP steigen sie eine Stufe auf, und jeder Wert hat eine eigene Chance, um 1 zu wachsen.\n\n"
-	t += "[color=#a89a8a]Prototyp mit Platzhaltergrafik. Alle Gefährten außer Seldanna sind Platzhalter.[/color]"
+	t += "[color=#a89a8a]Prototyp mit Platzhaltergrafik.[/color]"
 	_overlay(str(map_def.get("name", "Kampf")), t, [["Kampf beginnen", func() -> void: start_pressed.emit()]])
 
 

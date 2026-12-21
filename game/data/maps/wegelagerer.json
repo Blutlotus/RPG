@@ -25,7 +25,7 @@
       ]
     },
     {
-      "vorlage": "speertraeger",
+      "vorlage": "ernst",
       "seite": "spieler",
       "pos": [
         2,
@@ -33,7 +33,7 @@
       ]
     },
     {
-      "vorlage": "bogenschuetzin",
+      "vorlage": "inira",
       "seite": "spieler",
       "pos": [
         5,
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "vorlage": "axtkaempfer",
+      "vorlage": "kert",
       "seite": "spieler",
       "pos": [
         6,

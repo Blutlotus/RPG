@@ -115,6 +115,8 @@ func _detail(i: int) -> Control:
 	v.add_theme_constant_override("separation", 6)
 	var r := UiKit.rich(700)
 	var t := "[b][color=#6fa8dc]%s[/color][/b]  [color=#a89a8a]%s[/color]\n" % [tpl.get("name", "?"), tpl.get("klasse", "")]
+	if tpl.has("beschreibung"):
+		t += "[i]%s[/i]\n" % tpl.beschreibung
 	if Game.in_training(d):
 		t += "[color=#ff9a3c]In Ausbildung (%s), fehlt im Kampf noch etwa %d Min.[/color]\n" % [Data.display_name(str(d.ausbildung.art)), ceili(Game.training_left(d) / 60.0)]
 	t += "Stufe [b]%d[/b] · EXP %d / %d · LP %d\n" % [int(d.get("stufe", 1)), int(d.get("exp", 0)), Progression.exp_needed(), int(d.get("lp", 0))]

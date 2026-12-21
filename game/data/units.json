@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Einheiten-Vorlagen. Werte: lp, staerke, magie, geschick, tempo, glueck, verteidigung, resistenz, bewegung. stufe = Startstufe. wachstum = Chance in Prozent, dass der Wert bei einem Stufenaufstieg um 1 steigt (wie bei Fire Emblem). ki: angriff (sucht den Kampf) oder wache (bleibt stehen, bis jemand in Reichweite kommt). Alle Gefährten außer Seldanna sind Platzhalter. waffe = Startwaffe. ausruestung = weitere Startausrüstung je Platz (Gegenstände aus items.json). waffenraenge = welche Waffenarten ein Gefährte am Anfang führen kann und mit welchem Rang (E bis S). beute = mögliche Beute (chance in Prozent), geld = [min, max] in Bronze.",
+  "_hinweis": "Einheiten-Vorlagen. Werte: lp, staerke, magie, geschick, tempo, glueck, verteidigung, resistenz, bewegung. stufe = Startstufe. wachstum = Chance in Prozent, dass der Wert bei einem Stufenaufstieg um 1 steigt (wie bei Fire Emblem). ki: angriff (sucht den Kampf) oder wache (bleibt stehen, bis jemand in Reichweite kommt). beschreibung = kurzer Text in der Gefolge-Übersicht. waffe = Startwaffe. ausruestung = weitere Startausrüstung je Platz (Gegenstände aus items.json). waffenraenge = welche Waffenarten ein Gefährte am Anfang führen kann und mit welchem Rang (E bis S). lernbar = welche weiteren Waffenarten er bei Lehrern lernen kann (fehlt die Angabe: alle). beute = mögliche Beute (chance in Prozent), geld = [min, max] in Bronze.",
   "seldanna": {
     "name": "Seldanna Blutblüte",
     "kurzname": "Seldanna",
@@ -22,12 +22,13 @@
     "wachstum": {"lp": 70, "staerke": 45, "magie": 40, "geschick": 60, "tempo": 65, "glueck": 50, "verteidigung": 25, "resistenz": 35},
     "aussehen": {"koerper": "#26201f", "akzent": "#8e1b26", "haut": "#eadbd0", "haar": "#d4381f", "augen": "#ff3b2f"}
   },
-  "speertraeger": {
-    "name": "Speerträger",
-    "kurzname": "Speerträger",
-    "klasse": "Söldner (Platzhalter)",
+  "ernst": {
+    "name": "Ernst",
+    "kurzname": "Ernst",
+    "klasse": "Seldannas rechte Hand · Mensch",
+    "beschreibung": "Loyal und unerbittlich ehrlich. Liebt frisches Brot und den Krach der Stadt.",
     "stufe": 1,
-    "lp": 24,
+    "lp": 26,
     "staerke": 7,
     "magie": 0,
     "geschick": 7,
@@ -36,16 +37,18 @@
     "verteidigung": 7,
     "resistenz": 2,
     "bewegung": 4,
-    "ausruestung": {"oberteil": "kettenhemd", "hose": "stoffhose", "schuhe": "lederstiefel"},
-    "waffe": "speer",
-    "waffenraenge": {"speer": "E"},
-    "wachstum": {"lp": 85, "staerke": 45, "magie": 5, "geschick": 40, "tempo": 35, "glueck": 30, "verteidigung": 45, "resistenz": 15},
+    "ausruestung": {"schild": "holzschild", "oberteil": "plattenpanzer", "hose": "stoffhose", "schuhe": "lederstiefel"},
+    "waffe": "eisenschwert",
+    "waffenraenge": {"schwert": "E"},
+    "lernbar": ["speer", "axt"],
+    "wachstum": {"lp": 90, "staerke": 45, "magie": 5, "geschick": 40, "tempo": 30, "glueck": 30, "verteidigung": 50, "resistenz": 20},
     "aussehen": {"koerper": "#59616b", "akzent": "#3c4a5c", "haut": "#d9b99b", "haar": "#3b2a1e"}
   },
-  "bogenschuetzin": {
-    "name": "Bogenschützin",
-    "kurzname": "Bogenschützin",
-    "klasse": "Söldnerin (Platzhalter)",
+  "inira": {
+    "name": "Inira",
+    "kurzname": "Inira",
+    "klasse": "Söldnerin · Bogenschützin",
+    "beschreibung": "Sarkastisch, dreist und durch nichts aus der Ruhe zu bringen. Am liebsten allein in der Stille der Natur. Seldanna hat sie einmal gerettet, und Inira hat eine Schuld zu bezahlen.",
     "stufe": 1,
     "lp": 19,
     "staerke": 6,
@@ -59,13 +62,15 @@
     "ausruestung": {"oberteil": "lederwams", "hose": "stoffhose", "schuhe": "lederstiefel"},
     "waffe": "langbogen",
     "waffenraenge": {"bogen": "E"},
+    "lernbar": ["schwert"],
     "wachstum": {"lp": 60, "staerke": 45, "magie": 15, "geschick": 60, "tempo": 55, "glueck": 45, "verteidigung": 20, "resistenz": 30},
     "aussehen": {"koerper": "#3f4a33", "akzent": "#6b5a2e", "haut": "#e6c9ad", "haar": "#c9b27a"}
   },
-  "axtkaempfer": {
-    "name": "Axtkämpfer",
-    "kurzname": "Axtkämpfer",
-    "klasse": "Söldner (Platzhalter)",
+  "kert": {
+    "name": "Kert",
+    "kurzname": "Kert",
+    "klasse": "Axtkämpfer",
+    "beschreibung": "Ehrlich, rau, aber respektvoll. Wer ihm krumm kommt, bekommt Prügel. Seldanna und Ernst folgt er aus Loyalität und Eigennutz: Sie holen ihn raus, wenn es die Falschen waren.",
     "stufe": 1,
     "lp": 30,
     "staerke": 10,
@@ -73,13 +78,14 @@
     "geschick": 5,
     "tempo": 5,
     "glueck": 3,
-    "verteidigung": 8,
+    "verteidigung": 6,
     "resistenz": 1,
     "bewegung": 4,
-    "ausruestung": {"oberteil": "plattenpanzer", "hose": "stoffhose", "schuhe": "lederstiefel"},
+    "ausruestung": {"oberteil": "kettenhemd", "hose": "stoffhose", "schuhe": "lederstiefel"},
     "waffe": "streitaxt",
     "waffenraenge": {"axt": "E"},
-    "wachstum": {"lp": 95, "staerke": 60, "magie": 0, "geschick": 30, "tempo": 20, "glueck": 25, "verteidigung": 50, "resistenz": 10},
+    "lernbar": ["speer", "schwert"],
+    "wachstum": {"lp": 95, "staerke": 60, "magie": 0, "geschick": 35, "tempo": 30, "glueck": 25, "verteidigung": 35, "resistenz": 10},
     "aussehen": {"koerper": "#7d8288", "akzent": "#4a4f55", "haut": "#c9a184", "groesse": 1.1}
   },
   "goblin_krieger": {

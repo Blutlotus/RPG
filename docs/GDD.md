@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.8 · Stand 21.12.2026
+> **Status:** Entwurf · Version 0.9 · Stand 21.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -230,13 +230,33 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Breiter Cast **benannter Einheiten** mit Persönlichkeit, Hintergrund und **Supports** (Beziehungen untereinander mit Gesprächen und Kampfboni)
 - **Generische Einheiten** können angeworben werden, spätestens nach Aufstieg in höhere Adelsränge
 - 💡 Klassen mit Aufstiegen (z. B. Söldner → Klingenmeister)
-- ❓ Gefährtenliste: Welche Figuren hast du schon im Kopf?
+
+#### Gefährten am Anfang ✅
+**Ernst**, Seldannas rechte Hand (Mensch)
+- Rolle: **Tank** mit Schwert und Schild
+- Wesen: loyal und unerbittlich ehrlich
+- Liebt: frisches Brot und den Krach der Stadt
+
+**Inira**, Söldnerin und Bogenschützin
+- Wesen: sarkastisch, zynisch, unglaublich dreist; sehr von sich überzeugt, ohne es raushängen zu lassen; cool und abgebrüht
+- Liebt (entgegen ihrer Art): die Stille der Natur, hat am liebsten ihre Ruhe
+- Folgt Seldanna, weil sie von ihr einmal gerettet wurde und „eine Schuld zu bezahlen hat“
+
+**Kert**, Axtkämpfer
+- Wesen: rauer Bursche, ehrlich, rau aber respektvoll; oft in Schlägereien verwickelt, wenn ihm jemand krumm kommt
+- Folgt Seldanna und Ernst aus Loyalität und Eigennutz: Sie retten ihn oft, wenn er die falschen Leute verprügelt
+
+❓ **Offen:** Volk von Inira und Kert; Aussehen und Alter aller drei (im Spiel noch Platzhalter); wissen sie, dass Seldanna ein Vampir ist?
+
+💡 **Was sie bei Lehrern lernen können** (`units.json → lernbar`): Ernst Speer und Axt, Inira Schwert, Kert Speer und Schwert, Seldanna alles.
+
+💡 **Ideen:** Ernst, Inira und Kert kommentieren Orte und Ereignisse (Ernst blüht auf dem Markt auf, Inira im Wald); eine Nebenmission, in der Kert die falschen Leute verprügelt hat.
 
 ### 7.5 Fortschritt
 - **EXP und Level** ✅ (im Prototyp umgesetzt)
   - Acht Werte mit **Wachstumsraten** ✅: LP, Stärke, Magie, Geschick, Tempo, **Glück**, Verteidigung, Resistenz. Bewegung wächst nicht.
   - **Stufenaufstieg wie bei Fire Emblem** ✅: Für jeden Wert wird gegen seine Wachstumsrate gewürfelt; bei Erfolg +1.
-  - Jede Figur hat ein eigenes Wachstumsprofil (z. B. Seldanna: Tempo 65 %, Geschick 60 %; Axtkämpfer: LP 95 %, Stärke 60 %). Werte in `game/data/units.json`.
+  - Jede Figur hat ein eigenes Wachstumsprofil (z. B. Seldanna: Tempo 65 %, Geschick 60 %; Kert: LP 95 %, Stärke 60 %). Werte in `game/data/units.json`.
   - EXP pro Kampf (nur Spielereinheiten): 10 für Schaden, 30 für einen besiegten Gegner, +40 für Bosse, 1 ohne Schaden; ±1 bzw. ±3 pro Stufenunterschied. Bei 100 EXP folgt der Aufstieg. Werte in `game/data/rules.json → erfahrung`.
   - **Glück** ✅: erhöht Trefferchance (+Glück/2) und Ausweichen (+Glück) und senkt die Chance, kritisch getroffen zu werden (−Glück).
   - 💡 Höchststufe 20 (eingestellt), Werte-Obergrenzen und Klassenaufstiege später
@@ -260,7 +280,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
   - Im Prototyp zwei Platzhalter-Lehrer: ein Veteran am Hafen (Schwert, Axt, Speer) und eine Jägerin westlich der Hügel (Bogen, Speer). Einstellbar in `game/data/lehrer.json`.
 - **Später** ✅:
   - Weitere Lehrer, z. B. **Magielehrer**.
-  - **Nicht jeder kann alles lernen**, sobald die Gefährten richtige Charaktere sind. Bis dahin gilt für die Platzhalter keine Einschränkung.
+  - **Nicht jeder kann alles lernen**, jede Figur hat ihre eigene Liste (umgesetzt, Vorschlag siehe 7.4).
   - Eine **Kaserne in der Burg**: Dort geht das auch, dauert aber länger und kostet Ressourcen.
 
 ### 7.6 Gegenstände
@@ -353,6 +373,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Währung: Bronze, Silber, Gold (10 Bronze = 1 Silber, 100 Silber = 1 Gold).
 - Auf der Karte läuft nur Seldanna; das Gefolge zeigt eine eigene Übersicht.
 - Waffenränge, einmalige Lehrer in der Welt, später eine Kaserne in der Burg.
+- Erste Gefährten: Ernst, Inira und Kert (siehe 7.4).
 - Zehn Ausrüstungsplätze; Zweihandwaffen belegen den Schildplatz; Ausrüstung Gefallener kommt ins Lager.
 
 **Wichtig für die nächsten Schritte**
@@ -360,7 +381,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 2. **Seldannas Vergangenheit:** Wer hat sie gewandelt? Was geschah mit ihrer Familie und Kortum? Wer herrscht dort heute?
 3. **Auslöser:** Welches Ereignis bringt die Handlung ins Rollen?
 4. **Blutmagie** und weitere Magiearten
-5. **Erste Gefährten** (3–4 für den Vertical Slice)
+5. Offene Punkte zu Ernst, Inira und Kert (siehe 7.4)
 6. **Antagonist bzw. Rivale**
 7. Zu welchem Reich gehört Jolore?
 

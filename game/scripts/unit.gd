@@ -218,6 +218,8 @@ func _draw() -> void:
 		draw_circle(head + Vector2(-3, 0), 1.4, _col("augen", "#ffffff"))
 		draw_circle(head + Vector2(3, 0), 1.4, _col("augen", "#ffffff"))
 	_draw_weapon()
+	if str(gear.get("schild", "")) != "":
+		_draw_shield()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if not show_status:
 		return
@@ -230,6 +232,13 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(-7, top - 2), Vector2(-7, top - 10), Vector2(-3, top - 6), Vector2(0, top - 12), Vector2(3, top - 6), Vector2(7, top - 10), Vector2(7, top - 2)]), Color("c8a15a"))
 	if is_leader:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, top - 11), Vector2(5, top - 6), Vector2(0, top - 1), Vector2(-5, top - 6)]), Color("b3122a"))
+
+
+func _draw_shield() -> void:
+	var outer := PackedVector2Array([Vector2(-21, -30), Vector2(-5, -30), Vector2(-5, -17), Vector2(-13, -7), Vector2(-21, -17)])
+	var inner := PackedVector2Array([Vector2(-19, -28), Vector2(-7, -28), Vector2(-7, -18), Vector2(-13, -10), Vector2(-19, -18)])
+	draw_colored_polygon(outer, Color("8a8f96"))
+	draw_colored_polygon(inner, _col("akzent", "#7a1f2b"))
 
 
 func _draw_weapon() -> void:

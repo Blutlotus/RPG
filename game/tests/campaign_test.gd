@@ -8,7 +8,7 @@ func _ready() -> void:
 		if a.begins_with("--test-kampf="):
 			id = a.substr(13)
 	Game.new_game()
-	# --test-ausbildung: Der Speerträger lernt gerade und muss im Kampf fehlen.
+	# --test-ausbildung: Ernst lernt gerade und muss im Kampf fehlen.
 	if "--test-ausbildung" in OS.get_cmdline_user_args():
 		Game.start_training("veteran", 1, "axt")
 	# --test-ohne-seldanna: Sie lernt gerade; die anderen kämpfen allein.
