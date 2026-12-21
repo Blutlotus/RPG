@@ -145,7 +145,7 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 - Wer hat sie gewandelt, und warum?
 - Was geschah mit ihrer Familie und der Baronie? Wurden sie gestürzt, ausgelöscht, enteignet?
 - In welchem Alter wurde sie gewandelt? Wie alt wirkt sie heute?
-- Weiß irgendjemand von ihrem Geheimnis?
+- Ernst kennt ihr Geheimnis ✅ (siehe 7.4). Weiß sonst noch jemand davon?
 
 ### 5.2 Übersetzung ins Gameplay 💡
 | Charakterzug | Mechanik-Idee |
@@ -236,17 +236,20 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Rolle: **Tank** mit Schwert und Schild
 - Wesen: loyal und unerbittlich ehrlich
 - Liebt: frisches Brot und den Krach der Stadt
+- **Weiß als Einziger der drei, dass Seldanna ein Vampir ist** ✅
 
-**Inira**, Söldnerin und Bogenschützin
+**Inira**, Söldnerin und Bogenschützin (Mensch)
 - Wesen: sarkastisch, zynisch, unglaublich dreist; sehr von sich überzeugt, ohne es raushängen zu lassen; cool und abgebrüht
 - Liebt (entgegen ihrer Art): die Stille der Natur, hat am liebsten ihre Ruhe
 - Folgt Seldanna, weil sie von ihr einmal gerettet wurde und „eine Schuld zu bezahlen hat“
 
-**Kert**, Axtkämpfer
+**Kert**, Axtkämpfer (Mensch)
 - Wesen: rauer Bursche, ehrlich, rau aber respektvoll; oft in Schlägereien verwickelt, wenn ihm jemand krumm kommt
 - Folgt Seldanna und Ernst aus Loyalität und Eigennutz: Sie retten ihn oft, wenn er die falschen Leute verprügelt
 
-❓ **Offen:** Volk von Inira und Kert; Aussehen und Alter aller drei (im Spiel noch Platzhalter); wissen sie, dass Seldanna ein Vampir ist?
+**Seldannas Geheimnis** ✅: Inira und Kert wissen nicht, dass sie ein Vampir ist. Nur Ernst weiß es.
+
+❓ **Später:** Aussehen und Alter der drei (im Spiel noch Platzhalter), Gespräche.
 
 💡 **Was sie bei Lehrern lernen können** (`units.json → lernbar`): Ernst Speer und Axt, Inira Schwert, Kert Speer und Schwert, Seldanna alles.
 

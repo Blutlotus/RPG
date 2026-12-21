@@ -47,7 +47,7 @@
   "inira": {
     "name": "Inira",
     "kurzname": "Inira",
-    "klasse": "Söldnerin · Bogenschützin",
+    "klasse": "Bogenschützin · Mensch",
     "beschreibung": "Sarkastisch, dreist und durch nichts aus der Ruhe zu bringen. Am liebsten allein in der Stille der Natur. Seldanna hat sie einmal gerettet, und Inira hat eine Schuld zu bezahlen.",
     "stufe": 1,
     "lp": 19,
@@ -69,7 +69,7 @@
   "kert": {
     "name": "Kert",
     "kurzname": "Kert",
-    "klasse": "Axtkämpfer",
+    "klasse": "Axtkämpfer · Mensch",
     "beschreibung": "Ehrlich, rau, aber respektvoll. Wer ihm krumm kommt, bekommt Prügel. Seldanna und Ernst folgt er aus Loyalität und Eigennutz: Sie holen ihn raus, wenn es die Falschen waren.",
     "stufe": 1,
     "lp": 30,
