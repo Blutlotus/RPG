@@ -107,7 +107,7 @@
     "pro_angriff": 1
   },
   "energie": {
-    "_hinweis": "Energie der Gefährten von 0 bis 100. Seldanna wird nie müde. Ein Kampf kostet pro_kampf (nur wer mitkämpft), unterwegs pro_stunde. Schlaf und Warten im Feldlager oder in der Taverne bringen Energie zurück. stufen: ab diesem Stand gilt die Stufe (höchste zuerst); malus = Abzug auf die werte im Kampf.",
+    "_hinweis": "Energie von 0 bis 100, für Seldanna und alle Gefährten. Ein Kampf kostet pro_kampf (nur wer mitkämpft), unterwegs pro_stunde. Schlaf und Warten im Feldlager oder in der Taverne bringen Energie zurück. stufen: ab diesem Stand gilt die Stufe (höchste zuerst); malus = Abzug auf die werte im Kampf.",
     "pro_kampf": 25,
     "pro_stunde": 2,
     "schlaf_pro_stunde": 10,
@@ -117,36 +117,6 @@
       {"ab": 50, "name": "frisch", "malus": 0, "farbe": "7fbf4d"},
       {"ab": 20, "name": "müde", "malus": 1, "farbe": "ff9a3c"},
       {"ab": 0, "name": "erschöpft", "malus": 3, "farbe": "e0485a"}
-    ]
-  },
-  "blutdurst": {
-    "_hinweis": "Wie satt Seldanna an Blut ist, 0 bis 100. Sinkt pro_stunde. Im Kampf trinkt sie mit Aderlass (pro_biss_im_kampf, gutgeschrieben bei einem Sieg), sonst von Leuten in der Stadt (Taste T, pro_opfer; dieselbe Person erst wieder nach opfer_erholung_tage). stufen wie bei energie.",
-    "start": 80,
-    "pro_stunde": 2,
-    "pro_biss_im_kampf": 20,
-    "pro_opfer": 50,
-    "dauer_stunden": 0.5,
-    "opfer_erholung_tage": 5,
-    "werte": ["staerke", "geschick", "tempo", "magie"],
-    "stufen": [
-      {"ab": 50, "name": "satt", "malus": 0, "farbe": "7fbf4d", "meldung": ""},
-      {"ab": 20, "name": "durstig", "malus": 1, "farbe": "ff9a3c", "meldung": "Seldanna wird durstig. Sie sollte bald trinken."},
-      {"ab": 0, "name": "ausgehungert", "malus": 3, "farbe": "e0485a", "meldung": "Seldanna braucht dringend Blut. Der Durst schwächt sie."}
-    ]
-  },
-  "verdacht": {
-    "_hinweis": "Verdacht in der Stadt, 0 bis 100. Trinkt Seldanna, bemerkt es jeder Zeuge im umkreis (Felder) mit chance_pro_zeuge Prozent. gesehen / unbemerkt = so viel Verdacht kommt dazu. Er sinkt um abbau_pro_tag. stufen: meldung beim Erreichen. Folgen: ab 25 Gerüchte, ab 50 höhere Preise (haendler.json _preise), ab 75 Kopfgeldjäger unterwegs (ereignisse.json).",
-    "umkreis": 7,
-    "chance_pro_zeuge": 30,
-    "chance_pro_zeuge_nachts": 12,
-    "gesehen": 25,
-    "unbemerkt": 5,
-    "abbau_pro_tag": 4,
-    "stufen": [
-      {"ab": 75, "name": "Kopfgeld ausgesetzt", "meldung": "Auf den Vampir von Berm ist ein Kopfgeld ausgesetzt. Kopfgeldjäger durchstreifen das Umland."},
-      {"ab": 50, "name": "Misstrauen", "meldung": "Die Leute in Berm misstrauen Fremden. Händler verlangen höhere Preise."},
-      {"ab": 25, "name": "Gerüchte", "meldung": "In Berm gehen Gerüchte über einen Vampir um."},
-      {"ab": 0, "meldung": ""}
     ]
   },
   "zeit": {

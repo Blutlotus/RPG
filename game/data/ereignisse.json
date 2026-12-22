@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Zufällige und regelmäßige Ereignisse. Alles Platzhalter. unterwegs: Regeln für Begegnungen in den begegnungszonen eines Gebiets (orte/*.json); chance in Prozent pro gelaufenem Feld, nachts mal nacht_faktor, nie früher als mindestabstand Felder nach der letzten. begegnungen: gewicht = wie oft im Vergleich zu den anderen, dialog = Gespräch aus dialoge.json, bedingung wie in Gesprächen, zeit = tag oder nacht (ohne Angabe: immer). zeugen_sprueche = was Leute rufen, die Seldanna beim Trinken sehen; geruechte = Gerede ab Verdacht 25. rast: Chance in Prozent auf einen Überfall beim Lagern im Freien. welt: wiederkehrende Ereignisse; alle_tage, dauer_tage, meldung; die id gilt so lange als Wirkung (wirkung:id, Preise in haendler.json _preise).",
+  "_hinweis": "Zufällige und regelmäßige Ereignisse. Alles Platzhalter. unterwegs: Regeln für Begegnungen in den begegnungszonen eines Gebiets (orte/*.json); chance in Prozent pro gelaufenem Feld, nachts mal nacht_faktor, nie früher als mindestabstand Felder nach der letzten. begegnungen: gewicht = wie oft im Vergleich zu den anderen, dialog = Gespräch aus dialoge.json, bedingung wie in Gesprächen, zeit = tag oder nacht (ohne Angabe: immer). rast: Chance in Prozent auf einen Überfall beim Lagern im Freien. welt: wiederkehrende Ereignisse; alle_tage, dauer_tage, meldung; die id gilt so lange als Wirkung (wirkung:id, Preise in haendler.json _preise).",
   "unterwegs": {
     "mindestabstand": 45,
     "chance": 1.5,
@@ -10,7 +10,6 @@
     "dialog": "rast_ueberfall"
   },
   "begegnungen": [
-    {"id": "kopfgeldjaeger", "gewicht": 12, "dialog": "beg_kopfgeldjaeger", "bedingung": "verdacht:75"},
     {"id": "goblins", "gewicht": 5, "dialog": "beg_goblins"},
     {"id": "banditen", "gewicht": 3, "dialog": "beg_banditen"},
     {"id": "haendler", "gewicht": 2, "dialog": "beg_haendler", "zeit": "tag"},
@@ -18,8 +17,6 @@
     {"id": "fund", "gewicht": 2, "dialog": "beg_fund"},
     {"id": "nebel", "gewicht": 1, "dialog": "beg_nebel", "zeit": "nacht"}
   ],
-  "zeugen_sprueche": ["Was tut die da?!", "Götter! Habt Ihr das gesehen?", "Wache! WACHE!", "Ihre Zähne … ich habe ihre Zähne gesehen!"],
-  "geruechte": ["Schließt nachts die Fenster, sag ich Euch.", "Zwei Löcher am Hals. Zwei!", "Ein Vampir, hier in Berm? Unsinn. Oder?", "Mein Vetter hat rote Augen im Dunkeln gesehen."],
   "welt": [
     {"id": "markttag", "alle_tage": 7, "dauer_tage": 1, "bedingung": "!wirkung:handel_stockt", "meldung": "Heute ist Markttag in Berm. Die Händler verkaufen günstiger."}
   ]

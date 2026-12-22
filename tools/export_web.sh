@@ -17,7 +17,7 @@ s = open(p, encoding="utf-8").read()
 s = s.replace('<html lang="en">', '<html lang="de">', 1)
 meta = ('<meta name="claude:search" content="Browser-Prototyp eines isometrischen, rundenbasierten '
         'Dark-Fantasy-Taktik-RPGs. Man führt eine kleine Söldnertruppe auf einem Raster gegen Goblins, '
-        'mit Initiative-Zugreihenfolge, Waffendreieck, Rüstungseffektivität und Blutmagie. Ähnlich wie '
+        'mit Initiative-Zugreihenfolge, Waffendreieck, Rüstungseffektivität und Tagesablauf. Ähnlich wie '
         'Final Fantasy Tactics oder Fire Emblem, mit Platzhaltergrafik.">')
 s = s.replace('</title>', '</title>\n\t\t' + meta, 1)
 s = s.replace('background-color: #242424;', 'background-color: #0f0c0e;', 1)

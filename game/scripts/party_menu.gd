@@ -114,7 +114,7 @@ func _short_state(d: Dictionary) -> String:
 		return "Feldlager" if Game.place_of(d) == "lager" else "Taverne"
 	if not d in Game.fighters():
 		return "Reserve"
-	if not Game.is_leader(d) and int(Game.energy_level(d).get("malus", 0)) > 0:
+	if int(Game.energy_level(d).get("malus", 0)) > 0:
 		return str(Game.energy_level(d).name)
 	return "St. %d" % int(d.get("stufe", 1))
 

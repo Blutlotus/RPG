@@ -55,7 +55,7 @@ func _ready() -> void:
 	pv.add_child(money_label)
 	time_label = UiKit.label("", 14, UiKit.C_TEXT)
 	pv.add_child(time_label)
-	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · T: trinken · R: Feldlager · Esc: Menü", 12, UiKit.C_DIM))
+	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · R: Feldlager · Esc: Menü", 12, UiKit.C_DIM))
 	quest_label = UiKit.rich(370)
 	pv.add_child(quest_label)
 	refresh_status()
@@ -193,13 +193,9 @@ func refresh_status() -> void:
 	refresh_money()
 	time_label.text = "Tag %d, %d Uhr%s" % [Game.day(), Game.hour(), " · Die Gruppe hungert" if Game.hunger > 0 else ""]
 	var lines: Array = []
-	var tired := Game.present_members().filter(func(d: Dictionary) -> bool: return not Game.is_leader(d) and int(Game.energy_level(d).get("malus", 0)) > 0)
+	var tired := Game.present_members().filter(func(d: Dictionary) -> bool: return int(Game.energy_level(d).get("malus", 0)) > 0)
 	if not tired.is_empty():
 		lines.append("[color=#ff9a3c]Müde: %s[/color]" % Game.names_of(tired))
-	if not Game.leader_away():
-		lines.append("Seldannas Blut: [color=#%s]%s[/color]" % [Game.blood_level().get("farbe", "e8dccb"), Game.blood_level().get("name", "")])
-	if Game.suspicion_name() != "":
-		lines.append("Verdacht: [color=#ff9a3c]%s[/color]" % Game.suspicion_name())
 	for id in Quests.active_ids().slice(0, 3):
 		var left := Quests.time_text(id)
 		var t := "[color=#d9b26a]•[/color] %s" % Quests.get_def(id).get("titel", id)

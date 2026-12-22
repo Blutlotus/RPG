@@ -4,7 +4,7 @@ extends Node
 ## Als Autoload unter dem Namen "Game" überall erreichbar.
 
 const SAVE_DIR := "user://saves"
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 const SLOTS := ["auto", "1", "2", "3"]
 
 var active := false
@@ -28,10 +28,6 @@ var weltzeit := 0.0
 var hunger := 0
 ## Das Feldlager auf der Karte: {"ort", "pos": [x, y]} oder leer. Wer darin wartet, hat "platz": "lager".
 var camp: Dictionary = {}
-## Wie satt Seldanna an Blut ist (0 bis 100)
-var blood := 100.0
-## Verdacht der Leute, dass ein Vampir umgeht (0 bis 100)
-var suspicion := 0.0
 ## Stand der Quests, siehe Quests
 var quests: Dictionary = {}
 ## Vorübergehende Wirkungen auf die Welt: {id: Ende in Stunden der Weltuhr}
@@ -69,8 +65,6 @@ func new_game() -> void:
 	weltzeit = float(time_rules().get("start_stunde", 8))
 	hunger = 0
 	camp = {}
-	blood = float(Data.rules.get("blutdurst", {}).get("start", 80))
-	suspicion = 0.0
 	quests = {}
 	effects = {}
 	news = []
@@ -293,9 +287,8 @@ func energy_rules() -> Dictionary:
 	return Data.rules.get("energie", {})
 
 
-## Seldanna wird nie müde.
 static func energy_of(d: Dictionary) -> float:
-	return 100.0 if is_leader(d) else clampf(float(d.get("energie", 100.0)), 0.0, 100.0)
+	return clampf(float(d.get("energie", 100.0)), 0.0, 100.0)
 
 
 ## Stufe aus einer Liste wie rules.json → energie.stufen (höchste Grenze zuerst).
@@ -310,24 +303,18 @@ func energy_level(d: Dictionary) -> Dictionary:
 	return _level(energy_rules().get("stufen", []), energy_of(d))
 
 
-func blood_level() -> Dictionary:
-	return _level(Data.rules.get("blutdurst", {}).get("stufen", []), blood)
-
-
-## Energie (oder bei Seldanna der Blutdurst) als Text mit Farbe.
+## Energie als Text mit Farbe.
 func condition_text(d: Dictionary) -> String:
-	var lvl := blood_level() if is_leader(d) else energy_level(d)
-	var value := blood if is_leader(d) else energy_of(d)
-	return "%s: [color=#%s]%d/100 (%s)[/color]" % ["Blut" if is_leader(d) else "Energie", lvl.get("farbe", "e8dccb"), roundi(value), lvl.get("name", "")]
+	var lvl := energy_level(d)
+	return "Energie: [color=#%s]%d/100 (%s)[/color]" % [lvl.get("farbe", "e8dccb"), roundi(energy_of(d)), lvl.get("name", "")]
 
 
-## Alle Abzüge auf die Kampfwerte: Hunger, Müdigkeit, Blutdurst.
+## Alle Abzüge auf die Kampfwerte: Hunger und Müdigkeit.
 func penalty_for(d: Dictionary) -> Dictionary:
 	var out := hunger_penalty()
-	var rules: Dictionary = Data.rules.get("blutdurst", {}) if is_leader(d) else energy_rules()
-	var n := int((blood_level() if is_leader(d) else energy_level(d)).get("malus", 0))
+	var n := int(energy_level(d).get("malus", 0))
 	if n > 0:
-		for k in rules.get("werte", []):
+		for k in energy_rules().get("werte", []):
 			out[k] = int(out.get(k, 0)) + n
 	return out
 
@@ -339,11 +326,11 @@ static func penalty_text(p: Dictionary) -> String:
 	return Items.bonus_text(out)
 
 
-## Müdigkeit, Erholung, Blutdurst und Verdacht über die Zeit.
+## Müdigkeit und Erholung über die Zeit.
 func _tick_bodies(hours: float, asleep: bool) -> void:
 	var r := energy_rules()
 	for d in roster:
-		if is_leader(d) or in_training(d):
+		if in_training(d):
 			continue
 		var change := -float(r.get("pro_stunde", 2))
 		if asleep and is_present(d):
@@ -351,30 +338,6 @@ func _tick_bodies(hours: float, asleep: bool) -> void:
 		elif not is_present(d):
 			change = float(r.get("warten_pro_stunde", 6))
 		d["energie"] = clampf(energy_of(d) + change * hours, 0.0, 100.0)
-	if not leader_away():
-		var before: String = blood_level().get("name", "")
-		blood = maxf(0.0, blood - float(Data.rules.get("blutdurst", {}).get("pro_stunde", 2)) * hours)
-		if blood_level().get("name", "") != before:
-			notify(str(blood_level().get("meldung", "")))
-	suspicion = maxf(0.0, suspicion - float(Data.rules.get("verdacht", {}).get("abbau_pro_tag", 4)) * hours / 24.0)
-
-
-func drink(amount: float) -> void:
-	blood = clampf(blood + amount, 0.0, 100.0)
-
-
-func suspicion_name() -> String:
-	return str(_level(Data.rules.get("verdacht", {}).get("stufen", []), suspicion).get("name", ""))
-
-
-## Erhöht den Verdacht und meldet, wenn die Stimmung in der Stadt kippt.
-func add_suspicion(amount: float) -> void:
-	var steps: Array = Data.rules.get("verdacht", {}).get("stufen", [])
-	var before := _level(steps, suspicion)
-	suspicion = clampf(suspicion + amount, 0.0, 100.0)
-	var now := _level(steps, suspicion)
-	if now.get("ab", 0) > before.get("ab", 0):
-		notify(str(now.get("meldung", "")))
 
 
 ## Regelmäßige Ereignisse in der Welt (ereignisse.json → welt).
@@ -627,7 +590,7 @@ func set_flag(name: String, value: bool = true) -> void:
 ## Prüft Bedingungen wie "goblins_besiegt" oder "!goblins_besiegt" (= nicht gesetzt).
 ## Quests: "quest_offen:id" (annehmbar), "quest_aktiv:id", "quest_bereit:id" (Ziel erfüllt),
 ## "quest_erledigt:id", "quest_verpasst:id" (gescheitert oder nie angenommen). "wirkung:id" = läuft gerade.
-## "nacht" und "tag" nach der Weltuhr, "verdacht:50" = Verdacht ist mindestens so hoch.
+## "nacht" und "tag" nach der Weltuhr.
 ## "seldanna_dabei" gilt, solange sie nicht in Ausbildung ist (nötig für Hauptmissionen).
 func check(condition: String) -> bool:
 	if condition == "":
@@ -654,8 +617,6 @@ func check(condition: String) -> bool:
 				return Quests.status(id) in ["gescheitert", "verpasst"]
 			"wirkung":
 				return has_effect(id)
-			"verdacht":
-				return suspicion >= float(id)
 		push_warning("Unbekannte Bedingung: %s" % condition)
 		return false
 	return has_flag(condition)
@@ -738,8 +699,6 @@ func to_dict() -> Dictionary:
 		"weltzeit": weltzeit,
 		"hunger": hunger,
 		"feldlager": camp,
-		"blut": blood,
-		"verdacht": suspicion,
 		"quests": quests,
 		"wirkungen": effects,
 		"neuigkeiten": news,
@@ -762,8 +721,6 @@ func from_dict(d: Dictionary) -> void:
 	weltzeit = float(d.get("weltzeit", play_time))
 	hunger = int(d.get("hunger", 0))
 	camp = d.get("feldlager", {})
-	blood = float(d.get("blut", Data.rules.get("blutdurst", {}).get("start", 80)))
-	suspicion = float(d.get("verdacht", 0.0))
 	quests = d.get("quests", {})
 	effects = d.get("wirkungen", {})
 	news = d.get("neuigkeiten", [])
@@ -814,6 +771,14 @@ func _migrate(version: int) -> void:
 			_migrate_ernst(m)
 	if version < 7:
 		_migrate_time()
+	if version < 8:
+		# Version 8: Seldanna ist ein Mensch ohne Magie, dafür etwas zäher.
+		for m in roster:
+			if str(m.vorlage) == "seldanna" and m.has("werte"):
+				var change := {"magie": -6, "resistenz": -2, "verteidigung": 1}
+				for k in change:
+					if m.werte.has(k):
+						m.werte[k] = maxi(1, int(m.werte[k]) + int(change[k]))
 	if not FileAccess.file_exists("res://data/orte/%s.json" % location):
 		location = str(Data.campaign.get("start_ort", ""))
 		var sp: Array = Data.campaign.get("start_position", [0, 0])

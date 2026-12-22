@@ -83,9 +83,9 @@ func _test_damage() -> void:
 	eq(a.hit, 79, "Seldanna gegen Goblin-Krieger: Treffer")
 	# 10 + 11/2 - Glück 2 = 13
 	eq(a.crit, 13, "Seldanna gegen Goblin-Krieger: Krit")
-	# Goblin-Krieger: (6 + 5 + 1) * 1.1 = 13, minus 5 = 8; Treffer 75 + (10 + 1) + 15 - (20 + 6) = 75
+	# Goblin-Krieger: (6 + 5 + 1) * 1.1 = 13, minus 6 = 7; Treffer 75 + (10 + 1) + 15 - (20 + 6) = 75
 	var d := CombatRules.strike(k, s, grass)
-	eq(d.damage, 8, "Goblin-Krieger gegen Seldanna: Schaden")
+	eq(d.damage, 7, "Goblin-Krieger gegen Seldanna: Schaden")
 	eq(d.hit, 75, "Goblin-Krieger gegen Seldanna: Treffer")
 	# Wucht ist effektiv gegen Platte: (10 + 8) * 1.25 = 22, minus 8 (7 + Schild 1) = 14
 	var h := make("goblin_haeuptling", "gegner")
@@ -114,6 +114,9 @@ func _test_terrain_and_range() -> void:
 
 func _test_abilities() -> void:
 	var s := make("seldanna")
+	check(s.abilities.is_empty(), "Seldanna hat keine besonderen Fähigkeiten")
+	eq(int(s.weapon.schlaege), 2, "Doppelklingen schlagen zweimal zu")
+	s.stats["magie"] = 7
 	var k := make("goblin_krieger", "gegner")
 	var dorn: Dictionary = Data.abilities["blutdorn"]
 	var a := CombatRules.strike(s, k, Data.terrain("."), dorn)
@@ -422,6 +425,9 @@ func _test_migration_v3() -> void:
 	check(WeaponRanks.can_wield(Game.roster[0].waffenpunkte, "stahlschwert"), "Stand v3: getragene Waffe bleibt erlaubt")
 	Game.from_dict(v3_state)
 	var saved_state := Game.to_dict()
+	# Version 7: Seldanna war noch ein Vampir mit Blutmagie
+	Game.from_dict({"version": 7, "ort": "berm", "position": [25, 40], "weltzeit": 50.0, "blut": 5.0, "verdacht": 80.0, "gruppe": [{"id": "seldanna", "vorlage": "seldanna", "stufe": 2, "exp": 0, "lp": 29, "werte": {"magie": 8, "resistenz": 6, "verteidigung": 5}, "ausruestung": Items.template_equipment(Data.unit_templates.seldanna), "waffenpunkte": {"schwert": 3}}]})
+	eq([int(Game.roster[0].werte.magie), int(Game.roster[0].werte.verteidigung), Game.energy_of(Game.roster[0])], [2, 6, 100.0], "Alter Spielstand: Seldanna wird zum Menschen")
 	var old := {"version": 2, "ort": "berm", "position": [25, 40], "gruppe": [{"id": "seldanna", "vorlage": "seldanna", "stufe": 3, "exp": 5, "lp": 30, "werte": {"tempo": 12}}], "gefallen": [], "flags": {}}
 	Game.from_dict(old)
 	eq(str(Game.roster[0].ausruestung.waffe), "doppelklingen", "Alter Spielstand: Startausrüstung ergänzt")
@@ -547,7 +553,7 @@ func _test_energy_and_camp() -> void:
 	for i in 3:
 		Game.finish_battle(team, "")
 	check(Game.energy_of(Game.roster[1]) < 20.0 and Game.energy_of(Game.roster[3]) > 80.0, "Kämpfen macht müde, Reserve schont")
-	eq(Game.energy_of(Game.roster[0]), 100.0, "Seldanna wird nie müde")
+	check(Game.energy_of(Game.roster[0]) < 20.0 and int(Game.penalty_for(Game.roster[0]).tempo) == 3, "Auch Seldanna wird müde")
 	eq(int(Game.penalty_for(Game.roster[1]).tempo), 3, "Erschöpfte kämpfen schlechter")
 	check(int(Game.roster[3].exp) == 0, "Wer pausiert, bekommt keine EXP")
 	# Feldlager
@@ -573,16 +579,6 @@ func _test_energy_and_camp() -> void:
 	eq([Game.geld, Game.place_of(Game.roster[1])], [10, "taverne"], "Die Taverne kostet jeden Tag Geld")
 	Game.advance_time(24.0)
 	eq([Game.geld, Game.place_of(Game.roster[1])], [10, "dabei"], "Ohne Geld kommt er zurück")
-	# Blutdurst und Verdacht
-	Game.blood = 21.0
-	Game.roster[1]["energie"] = 100.0
-	Game.advance_time(2.0)
-	check(int(Game.penalty_for(Game.roster[0]).tempo) == 3 and Game.penalty_for(Game.roster[1]).is_empty(), "Blutdurst schwächt nur Seldanna")
-	var price := Items.buy_price("heiltrank")
-	Game.add_suspicion(55.0)
-	check(Game.check("verdacht:50") and not Game.check("verdacht:75") and Items.buy_price("heiltrank") > price, "Verdacht macht Händler misstrauisch")
-	Game.advance_time(24.0 * 3)
-	check(not Game.check("verdacht:50"), "Verdacht legt sich mit der Zeit")
 	Game.weltzeit = 24.0 * 7 + 23.0
 	check(Game.check("nacht") and not Game.check("tag"), "Bedingung für Tag und Nacht")
 	# Mehr Kämpfer als Startfelder
@@ -618,8 +614,6 @@ func _test_event_data() -> void:
 		for e in Data.quests[id].get("belohnung", {}).get("gegenstaende", []):
 			check(Items.exists(str(e.id)), "Quest '%s': Belohnung existiert" % id)
 	for effect in Data.traders._preise:
-		if effect.contains(":"):
-			continue
 		var known: bool = Data.events.welt.any(func(e: Dictionary) -> bool: return e.id == effect)
 		for id in Quests.ids():
 			known = known or Data.quests[id].get("scheitern", {}).get("wirkung", {}).get("id", "") == effect
@@ -679,21 +673,6 @@ func _test_overworld_events() -> void:
 	Game.break_camp()
 	ow._sync_figures()
 	check(not ow.figures.any(func(f: Dictionary) -> bool: return f.data.has("feldlager")) and Game.is_present(Game.roster[3]), "Lager abgebaut, alle kommen mit")
-	# Trinken in der Stadt
-	var pick := func(id: String) -> Dictionary: return ow.figures[ow.figures.find_custom(func(f: Dictionary) -> bool: return f.data.id == id)]
-	check(not ow._can_drink_from(pick.call("kind_1")) and not ow._can_drink_from(pick.call("wirt")) and ow._can_drink_from(pick.call("buerger_1")), "Von Kindern und wichtigen Personen trinkt Seldanna nicht")
-	var saw := 0
-	for i in 40:
-		Game.blood = 10.0
-		Game.suspicion = 0.0
-		Game.effects.clear()
-		ow.drink_target = pick.call("buerger_1")
-		ow._drink()
-		if Game.suspicion > 20.0:
-			saw += 1
-	check(Game.blood > 55.0, "Trinken stillt den Durst")
-	check(saw > 5, "Auf dem Markt bleibt es selten unbemerkt")
-	check(not ow._can_drink_from(pick.call("buerger_1")), "Dieselbe Person braucht danach Ruhe")
 	ow.free()
 	Game.delete_slot("auto")
 	Game.from_dict(saved_state)
@@ -806,9 +785,9 @@ func _test_world_data() -> void:
 	for f in loc.figuren:
 		if not f.has("objekt"):
 			check(walk.call(int(f.pos[0]), int(f.pos[1])), "Figur '%s' steht auf begehbarem Feld" % f.id)
-	for m in ["hinterhalt", "wegelagerer", "haendlerwagen", "nachtlager", "kopfgeldjaeger", "begegnung_goblins", "begegnung_banditen"]:
+	for m in ["hinterhalt", "wegelagerer", "haendlerwagen", "nachtlager", "begegnung_goblins", "begegnung_banditen"]:
 		var md := Data.load_json("res://data/maps/%s.json" % m)
-		check(md.has("sieg_flag") or m.begins_with("begegnung") or m == "kopfgeldjaeger" or m == "nachtlager", "Kampf '%s' setzt ein Sieg-Flag" % m)
+		check(md.has("sieg_flag") or m.begins_with("begegnung") or m == "nachtlager", "Kampf '%s' setzt ein Sieg-Flag" % m)
 		var foes: Dictionary = md.get("gegner_zufall", {})
 		for cell in foes.get("felder", []):
 			check(bool(Data.terrain(str(md.karte[int(cell[1])])[int(cell[0])]).get("begehbar", false)), "Kampf '%s': Gegnerfeld %s begehbar" % [m, cell])

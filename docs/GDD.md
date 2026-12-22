@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.11 · Stand 22.12.2026
+> **Status:** Entwurf · Version 0.12 · Stand 22.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -18,7 +18,7 @@
 | **Protagonistin** | Seldanna Blutblüte ✅ |
 
 **Kurzbeschreibung (Pitch) 💡**
-Man spielt den Aufstieg der Seldanna Blutblüte: einer adligen Tochter, die einst zum Vampir gewandelt wurde und seitdem unerkannt als Söldnerin unter den Menschen lebt. Sie ist überzeugt, dass ihr die Baronie zusteht, und erkämpft sich in der Grafschaft Jolore ihre Herrschaft, mit Kortum als Ziel. Sie sammelt einen Kreis loyaler Gefährten um sich, baut eine Burg zum Machtzentrum aus und führt ihre Truppe durch taktische Rundenkämpfe, in denen jeder Tod endgültig ist. Währenddessen geschieht im Hintergrund das, wovon der Roman erzählt: Dämonenkulte, Goblins und dunkle Magie breiten sich in Nymbrea aus.
+Man spielt den Aufstieg der Seldanna Blutblüte: einer jungen Frau aus adligem Haus, die sich als Söldnerin durchschlägt. Sie ist überzeugt, dass ihr die Baronie zusteht, und erkämpft sich in der Grafschaft Jolore ihre Herrschaft, mit Kortum als Ziel. Sie sammelt einen Kreis loyaler Gefährten um sich, baut eine Burg zum Machtzentrum aus und führt ihre Truppe durch taktische Rundenkämpfe, in denen jeder Tod endgültig ist. Währenddessen geschieht im Hintergrund das, wovon der Roman erzählt: Dämonenkulte, Goblins und dunkle Magie breiten sich in Nymbrea aus.
 
 **Arbeitstitel 💡:** „Blutblüte“. Ein Platzhalter, der jederzeit geändert werden kann.
 
@@ -31,7 +31,7 @@ An diesen vier Grundsätzen wird jede Entscheidung gemessen:
 1. **Jeder Kampf zählt.** Taktische Rundenkämpfe mit Gewicht. Wer fällt, bleibt tot, also muss man Verluste spüren und Entscheidungen bedenken.
 2. **Herrschaft wird verdient.** Ruf, Ressourcen, Burg und Truppe wachsen sichtbar mit den Taten der Spielerin oder des Spielers.
 3. **Menschen statt Figuren.** Benannte Gefährten mit Persönlichkeit, Beziehungen untereinander (Supports) und eigenen Geschichten.
-4. **Die Welt hat Zähne.** Dark Fantasy: Macht hat ihren Preis, besonders Blutmagie und dunkle Magie.
+4. **Die Welt hat Zähne.** Dark Fantasy: Macht hat ihren Preis, besonders Magie.
 
 ---
 
@@ -96,13 +96,13 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 | Volk | Rolle im Spiel | Status |
 |---|---|---|
 | Menschen | Hauptvolk, Verbündete und Gegner | ✅ |
-| Vampire | Adel, Verbündete und Gegner; Seldanna selbst ist eine | ✅ |
+| Vampire | Adel, Verbündete und Gegner | ✅ |
 | Dämonen | Bedrohung, Gegner, Quelle dunkler Magie | ✅ |
 | Goblins | Gegner, evtl. auch Händler oder Verbündete 💡 | ✅ |
 | Vesperiden | Eigenes Volk, **vorerst zurückgestellt** | ⏸ später |
 
 ### 4.3 Magie
-- **Blutmagie** ✅: selten, Familienmagie der Blutblüten
+- **Blutmagie** ✅: selten. ❓ War sie die Familienmagie der Blutblüten? Seldanna selbst beherrscht sie nicht ✅.
 - **Dunkle Magie** ✅: verbunden mit Dämonen
 - ❓ Welche weiteren Magiearten gibt es?
 - ❓ Wie funktioniert Magie in Nymbrea grundsätzlich: angeboren, erlernt, an Götter gebunden?
@@ -121,43 +121,35 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 - **Berinte**, Göttin der Vernunft ✅
 - In Berm hat jeder der drei einen kleinen Tempel ✅
 - ❓ Gibt es weitere Götter? Wie stehen die Glaubensrichtungen zueinander, und wie zu Vampiren und Dämonen?
-- 💡 Spielidee: Priester (vor allem der Lynera) könnten Seldannas wahre Natur erahnen und auf den Verdacht-Wert (5.2) einwirken.
 
 ---
 
 ## 5. Protagonistin: Seldanna Blutblüte ✅
 
 ### 5.1 Steckbrief
-- **Alter:** 85 Jahre
-- **Wesen:** **Vampir**, von den Menschen unentdeckt ✅
-- **Herkunft:** einst Tochter einer Adelsfamilie, dann zum Vampir gewandelt ✅
-- **Heute:** lebt als **Söldnerin** unter den Menschen ✅
+- **Alter:** 25 Jahre ✅
+- **Volk:** **Mensch** ✅
+- **Herkunft:** Tochter einer Adelsfamilie ✅
+- **Heute:** lebt als **Söldnerin** ✅
 - **Antrieb:** Sie ist überzeugt, dass ihr die Baronie zusteht (Kortum) ✅
 - **Aussehen:** feuerrote, lange, glatte Haare; feuerrote, schräg gestellte Augen, die manche katzenhaft nennen
 - **Kleidung:** meist funktionelle Lederrüstung mit viel Bewegungsfreiheit; bei Hofe schwarze oder rote Kleider
-- **Tageslicht** macht ihr nichts aus, sie ist besonders ✅
-- **Blut:** muss häufiger trinken, im Kampf oder außerhalb ✅
-- **Kampf:** herausragende Schwertkämpferin mit zwei Schwertern
-- **Magie:** Blutmagie, Familienerbe und Namensgeberin der Blutblüten
+- **Kampf:** herausragende Schwertkämpferin mit zwei Schwertern (**Doppelklingen**) ✅
+- **Magie:** keine, auch keine anderen besonderen Fähigkeiten ✅
 - **Wesen:** kampfeslustig und aufbrausend; regiert aggressiv, aber nicht tyrannisch, und ihre Leute lieben sie
 - **Gegenpol:** sehr loyal, liebt den Frieden ihres Zuhauses und die Natur
 - **Leidenschaften:** Kunstsammlerin (vor allem Statuen und Schmuck aus allen Ländern), sehr eitel und auf ihre Schönheit bedacht
 
 ❓ **Offen zu Seldannas Vergangenheit:**
-- Wer hat sie gewandelt, und warum?
 - Was geschah mit ihrer Familie und der Baronie? Wurden sie gestürzt, ausgelöscht, enteignet?
-- In welchem Alter wurde sie gewandelt? Wie alt wirkt sie heute?
-- Ernst kennt ihr Geheimnis ✅ (siehe 7.4). Weiß sonst noch jemand davon?
+- Wie wurde aus der adligen Tochter eine Söldnerin?
+- Wissen die Leute (und ihre Gefährten), dass sie aus der Familie Blutblüte stammt, oder hält sie es geheim?
 
 ### 5.2 Übersetzung ins Gameplay 💡
 | Charakterzug | Mechanik-Idee |
 |---|---|
-| **Unentdeckter Vampir** | **Verdacht-System:** Offene Blutmagie, Trinken vor Zeugen oder auffälliges Verhalten (z. B. Meiden der Sonne) erhöhen den Verdacht in einer Region. Zu viel Verdacht führt zu Jägern, Rufverlust oder Story-Konsequenzen. Im Kampf ist mehr Macht möglich, wenn man das Risiko eingeht. |
-| Vampir: Blutdurst | **Blutdurst-Leiste:** Seldanna muss sich nähren (Gegner, Tiere, Freiwillige, Blutkonserven aus der Burg). Hungrig wird sie stärker, aber unberechenbarer; satt ist sie ausgeglichen. |
-| Vampir: Biss | 💡 **Blutbund** (Parallele zum Buch): Seldanna kann ausgewählte Gefährten durch einen Biss an sich binden. Das bringt starke Boni und Fähigkeiten, aber auch Abhängigkeit und Konsequenzen in Beziehungen und Story. |
 | Söldnerin | Der Einstieg als Hauptfrau einer kleinen **Söldnerkompanie**. Aufträge, Sold und Ruf als Söldner bilden die frühe Wirtschaft, bevor es eine Burg gibt. |
 | Zwei Schwerter | Eigene Waffenklasse „Doppelklingen“: mehrere schwächere Treffer, gut gegen leichte Rüstung, schlecht gegen Platte |
-| Blutmagie | Im Prototyp: **Blutdorn** (Fernangriff, kostet 4 LP) und **Aderlass** (Biss, heilt die Hälfte des Schadens). Allgemein: Zauber kosten **Lebenspunkte statt Mana**: mächtig, aber riskant bei Permadeath. Spätere Fähigkeiten können Blut von Gegnern ernten. |
 | Kampfeslustig, aufbrausend | **Zorn-Leiste**: steigt, wenn sie trifft oder getroffen wird, und schaltet starke Angriffe frei. In Dialogen gibt es „aufbrausende“ Antwortoptionen mit eigenen Folgen. |
 | Aggressiv, aber geliebt | Herrschaftsentscheidungen wirken auf zwei Achsen: **Furcht** und **Zuneigung** des Volkes |
 | Kunstsammlerin | **Sammelsystem**: Kunstwerke finden, kaufen oder erbeuten und in der Burg ausstellen. Das bringt Ruf, Moral und Boni. |
@@ -172,14 +164,14 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor sie die gefestigte, geliebte Baronin aus dem Steckbrief ist.
 
 ### 6.2 Grobstruktur 💡 (nur Vorschlag, bitte frei verwerfen)
-- **Ausgangslage ✅:** Seldanna lebt unerkannt als Söldnerin in der Grafschaft Jolore. Sie ist **gerade erst nach Berm gekommen**, aus ihrer „Heimat“, einem **Dorf in der Nähe** (❓ Name und Lage des Dorfes? Lebte sie dort offen oder versteckt?). Sie hält sich für die rechtmäßige Erbin der Baronie Kortum.
+- **Ausgangslage ✅:** Seldanna lebt als Söldnerin in der Grafschaft Jolore. Sie ist **gerade erst nach Berm gekommen**, aus ihrer „Heimat“, einem **Dorf in der Nähe** (❓ Name und Lage des Dorfes? Lebte sie dort offen oder versteckt?). Sie hält sich für die rechtmäßige Erbin der Baronie Kortum.
 - **Prolog 💡:** ein Söldnerauftrag in oder um Berm, der sie auf eine Spur zu Kortum bringt. Ein Ereignis zwingt sie zum Handeln (❓ welches?).
 - **Akt 1, Fuß fassen 💡:** Aufbau der eigenen Söldnerkompanie, erste Gefährten, Aufträge für Gräfin Ophelia Windhold, um sich Ansehen zu verdienen
 - **Akt 2, Macht ausbauen 💡:** Anspruch auf Kortum (erkämpft, verliehen oder beides), Kortum als Sitz und Burg zum Ausbauen; Ruf bei Fraktionen, Bündnisse, Rivalen in der Nachbarschaft; Goblins und Kultisten tauchen vermehrt auf (Echo des Buches)
 - **Akt 3, Die Prüfung:** Eine große Bedrohung, die mit der Dämonenhandlung des Buches verbunden ist, stellt alles auf die Probe.
 - **Epilog:** Seldanna als Baronin. Der Zustand ihres Reiches spiegelt die Entscheidungen der Spielerin oder des Spielers.
 
-❓ Gibt es einen Antagonisten oder eine Rivalin? 💡 Naheliegend wäre der derzeitige Herr von Kortum, oder wer auch immer Seldannas Familie die Baronie genommen hat. Auch ihr Erschaffer (der Vampir, der sie gewandelt hat) wäre ein starker Kandidat.
+❓ Gibt es einen Antagonisten oder eine Rivalin? 💡 Naheliegend wäre der derzeitige Herr von Kortum, oder wer auch immer Seldannas Familie die Baronie genommen hat.
 ❓ Wie steht Gräfin Ophelia Windhold zu Seldanna: Gönnerin, Hindernis oder beides?
 
 ---
@@ -199,7 +191,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
   - **Gebäude sind begehbar:** Beim Hineingehen verschwindet das Dach und die vorderen Wände werden niedrig, sodass man den Innenraum mit Möbeln und Personen sieht. Steht Seldanna hinter einem Gebäude, wird es durchscheinend. Manche Wohnhäuser sind verschlossen.
   - **Stadtleben:** Bewohner laufen umher (Wachen auf Streife, Bürger, Hafenarbeiter, Kinder, Gärtner), Händler stehen an ihren Ständen. Viele sagen kurze Sätze in Sprechblasen; wichtige Personen haben ganze Gespräche (Wirt, Schmied, Hauptmann, Priester, Kräuterfrau, Hafenmeister, Juwelier, Festungswache).
   - **Karte** (Taste M): Übersicht über das Gebiet mit Gebäuden, Vierteln, Ausgängen, wichtigen Personen und Seldannas Position.
-  - 💡 Später: Tag und Nacht mit Tagesablauf der Bewohner (abhängig von den Vampirregeln), Aufträge von Stadtbewohnern.
+  - 💡 Später: Tag und Nacht mit Tagesablauf der Bewohner, Aufträge von Stadtbewohnern.
   - **Auf der Karte läuft nur Seldanna** ✅ (Entscheidung des Inhabers). Ihr Gefolge sieht man in einer **Übersicht**, die man jederzeit aufrufen kann (Taste G oder Knopf „Gefolge“): Werte mit Boni durch Ausrüstung, Ausrüstung anlegen und ablegen, gemeinsames Inventar, Geld und die Gefallenen.
   - **Händler** (im Prototyp): Schmied (Waffen, Rüstungen, Waffen schärfen), Kräuterfrau (Heilmittel), Juwelier (Schmuck) und der fahrende Händler vor dem Tor. Handel startet aus dem Gespräch heraus.
   - Steuerung: Klick (Wegfindung) oder WASD/Pfeiltasten; E/Leertaste spricht an; G öffnet das Gefolge; M die Karte; Esc das Menü.
@@ -238,7 +230,6 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Rolle: **Tank** mit Schwert und Schild
 - Wesen: loyal und unerbittlich ehrlich
 - Liebt: frisches Brot und den Krach der Stadt
-- **Weiß als Einziger der drei, dass Seldanna ein Vampir ist** ✅
 
 **Inira**, Söldnerin und Bogenschützin (Mensch)
 - Wesen: sarkastisch, zynisch, unglaublich dreist; sehr von sich überzeugt, ohne es raushängen zu lassen; cool und abgebrüht
@@ -248,8 +239,6 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 **Kert**, Axtkämpfer (Mensch)
 - Wesen: rauer Bursche, ehrlich, rau aber respektvoll; oft in Schlägereien verwickelt, wenn ihm jemand krumm kommt
 - Folgt Seldanna und Ernst aus Loyalität und Eigennutz: Sie retten ihn oft, wenn er die falschen Leute verprügelt
-
-**Seldannas Geheimnis** ✅: Inira und Kert wissen nicht, dass sie ein Vampir ist. Nur Ernst weiß es.
 
 ❓ **Später:** Aussehen und Alter der drei (im Spiel noch Platzhalter), Gespräche.
 
@@ -304,8 +293,8 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 
 ### 7.7 Burg und Herrschaft ✅
 - Eine Burg wird erworben und **schrittweise ausgebaut**, ohne freien Bau: Gebäude werden auf festen Plätzen errichtet und verbessert.
-- 💡 Gebäude-Ideen: Schmiede, Kaserne, Lazarett, Lager, Ställe, Kapelle, Bibliothek, Galerie (Kunstsammlung), Gärten, Kerker, Blutsanktum (Blutmagie)
-- **Ressourcenmanagement** ✅: 💡 Gold, Nahrung, Holz, Stein, Eisen, evtl. eine seltene Ressource wie „Blutkristalle“
+- 💡 Gebäude-Ideen: Schmiede, Kaserne, Lazarett, Lager, Ställe, Kapelle, Bibliothek, Galerie (Kunstsammlung), Gärten, Kerker
+- **Ressourcenmanagement** ✅: 💡 Gold, Nahrung, Holz, Stein, Eisen, evtl. eine seltene Ressource
 - Unterhalt für Truppe und Burg
 
 ### 7.8 Ruf und Beziehungen ✅
@@ -335,28 +324,18 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - 💡 **Proviant:** Jeder Anwesende isst eine Portion am Tag. Reicht es nicht, hungert die Gruppe: Stärke, Geschick und Tempo sinken im Kampf um 1 pro Hungertag (höchstens 3).
 - 💡 **Rasten** im Feldlager (4 Stunden oder bis zum Morgen, kostet Proviant, 25 % Gefahr eines Überfalls) oder in der Taverne (bis zum Morgen, 2 Silber pro Kopf, mit Essen, sicher).
 - 💡 Ausbildung bei Lehrern dauert 3 Tage. Wer in Ausbildung ist, isst beim Lehrer.
-- ❓ Isst Seldanna als Vampir überhaupt normales Essen, oder tut sie nur so? Zurzeit zählt sie beim Proviant mit.
 - Einstellbar in `game/data/rules.json → zeit`.
 
 ### 7.10b Energie, Feldlager und Kampfgruppe ✅
-- **Energie** ✅: Gefährten werden müde und müssen rasten, Seldanna nie. 💡 Ein Kampf kostet 25 von 100, dazu 2 pro Stunde unterwegs. Unter 50 „müde“ (−1), unter 20 „erschöpft“ (−3 auf Stärke, Geschick, Tempo, Verteidigung).
+- **Energie** ✅: Seldanna und alle Gefährten werden müde und müssen rasten. 💡 Ein Kampf kostet 25 von 100, dazu 2 pro Stunde unterwegs. Unter 50 „müde“ (−1), unter 20 „erschöpft“ (−3 auf Stärke, Geschick, Tempo, Verteidigung).
+- ❓ Seldanna kämpft zurzeit immer mit und kann sich nur beim Rasten erholen. Soll sie auch aussetzen dürfen (wie bei der Ausbildung: dann ohne Hauptmissionen)?
 - **Wer pausiert, bekommt keine EXP** ✅. Eine gute Balance zu finden, gehört zum Spiel; ohne breiten Cast muss man eben rasten.
 - **Kampfgruppe** ✅: Anfangs kommen vier mit in den Kampf (💡 Seldanna eingeschlossen), mit dem Fortschritt der Story mehr. 💡 Im Prototyp fünf nach dem Sieg über die Goblins. Wer in Reserve ist, begleitet Seldanna, kämpft aber nicht. Einstellbar in `game/data/kampagne.json → kampfplaetze`.
 - **Feldlager** ✅ (Taste R im Umland): Steht auf der Karte, bis es abgebaut wird. Dort legt man fest, wer bleibt und wer mitkommt. Bis ein Lager steht, begleiten alle Seldanna. 💡 Bei einem Überfall kämpfen auch die mit, die dort warten.
 - **Taverne** ✅: Dort bleibt nur, wen man ausdrücklich zurücklässt. 💡 2 Silber pro Tag und Kopf; ist das Geld alle, kommen sie zur Gruppe zurück.
 - Der endgültige Tod bleibt ✅.
-- 💡 Ideen: Söldner zum Anwerben in Tavernen, damit ein breiter Cast entsteht; Inira und Kert könnte auffallen, dass Seldanna nie müde wird.
+- 💡 Ideen: Söldner zum Anwerben in Tavernen, damit ein breiter Cast entsteht (❓ namenlose Söldner, eigene Figuren oder beides).
 - Einstellbar in `game/data/rules.json → energie`.
-
-### 7.10c Blutdurst und Verdacht ✅
-- Seldanna muss häufiger trinken ✅. 💡 Die Blutanzeige sinkt um 2 pro Stunde; durstig −1, ausgehungert −3 auf Stärke, Geschick, Tempo, Magie.
-- **Im Kampf** ✅: 💡 jeder treffende Aderlass bringt 20 Blut, gutgeschrieben nach einem Sieg.
-- **Außerhalb** ✅ (Taste T bei einfachen Leuten): bringt mehr Blut, zieht aber **Reaktionen der Umgebung** nach sich ✅. 💡 Jeder Zeuge kann es bemerken, nachts seltener. Das Spiel zeigt vorher, wie groß die Gefahr ist. Von Kindern und wichtigen Personen trinkt sie nicht.
-- 💡 **Verdacht** (0 bis 100, sinkt um 4 am Tag): ab 25 Gerüchte, ab 50 höhere Preise, ab 75 Kopfgeldjäger im Umland.
-- 💡 Wer das Geheimnis nicht kennt (Inira, Kert), wird vorher unter einem Vorwand fortgeschickt.
-- ❓ Aderlass ist ein Biss mitten im Kampf: Warum schöpfen Inira und Kert dabei keinen Verdacht?
-- ❓ Was geschieht mit den Gebissenen? Erinnern sie sich?
-- Einstellbar in `game/data/rules.json → blutdurst` und `verdacht`.
 
 ### 7.11 Lernende Gegner ✅
 - Regelbasierte, **adaptive KI**, kein maschinelles Lernen:
@@ -366,7 +345,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 
 ### 7.12 Weitere Systeme 💡
 - **Speichern und Laden** ✅ (im Prototyp): drei Speicherplätze plus ein automatischer Spielstand vor jedem Kampf; „Fortsetzen“ im Hauptmenü lädt den neuesten. Bei einer Niederlage kann der automatische Spielstand geladen werden. Im Browser liegen die Spielstände im Speicher des Browsers. 💡 Ironman-Modus
-- **Tag-/Nacht-Zyklus** (Licht wechselt im Prototyp mit der Uhrzeit): Tageslicht schadet Seldanna nicht ✅. Quests und Ereignisse können an Tag oder Nacht gebunden sein (technisch vorbereitet).
+- **Tag-/Nacht-Zyklus** (Licht wechselt im Prototyp mit der Uhrzeit): Quests und Ereignisse können an Tag oder Nacht gebunden sein (technisch vorbereitet).
 - **Kodex/Lexikon** mit Lore-Einträgen zu Nymbrea
 - **Journal** und Kartenansicht
 - **Schwierigkeitsgrade**
@@ -410,7 +389,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 ## 12. Offene Fragen (gesammelt)
 
 **Beantwortet ✅**
-- Seldanna ist ein Vampir, unentdeckt unter den Menschen, einst adlige Tochter, heute Söldnerin.
+- Seldanna ist ein Mensch, 25 Jahre alt, adlige Tochter, heute Söldnerin. Keine besonderen Fähigkeiten, kämpft mit Doppelklingen.
 - Berm ist die Hauptstadt der Grafschaft Jolore unter Gräfin Ophelia Windhold; Kortum wird Seldannas Sitz.
 - Berm: reiche Handelsstadt, Festung im Zentrum, Fluss mit Hafen im Südosten; Götter Redagros, Lynera, Berinte; Seldanna ist gerade erst aus ihrem Heimatdorf nach Berm gekommen.
 - Eine große, zusammenhängende Weltkarte.
@@ -420,11 +399,14 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Erste Gefährten: Ernst, Inira und Kert (siehe 7.4).
 - Zehn Ausrüstungsplätze; Zweihandwaffen belegen den Schildplatz; Ausrüstung Gefallener kommt ins Lager.
 
+**Verworfen**
+- Seldanna als Vampir (85 Jahre, Blutmagie, Blutdurst, Verdacht in der Stadt, Kopfgeldjäger, Geheimnis vor den Gefährten). Seit Version 0.12 ist sie ein Mensch.
+
 **Wichtig für die nächsten Schritte**
-1. **Vampirregeln in Nymbrea:** Seldanna verträgt Tageslicht, weil sie besonders ist ✅. Gilt das auch für andere Vampire, und warum ist sie anders? Erinnern sich Gebissene? Was bewirkt der Biss (Bindung wie bei Natalie und Norn)? Wie entsteht ein Vampir?
-2. **Seldannas Vergangenheit:** Wer hat sie gewandelt? Was geschah mit ihrer Familie und Kortum? Wer herrscht dort heute?
+1. **Vampire in Nymbrea:** Welche Rolle spielen sie im Spiel, nachdem Seldanna keiner mehr ist?
+2. **Seldannas Vergangenheit:** Was geschah mit ihrer Familie und Kortum? Wer herrscht dort heute?
 3. **Auslöser:** Welches Ereignis bringt die Handlung ins Rollen?
-4. **Blutmagie** und weitere Magiearten
+4. Blutmagie und weitere Magiearten
 5. Offene Punkte zu Ernst, Inira und Kert (siehe 7.4)
 6. **Antagonist bzw. Rivale**
 7. Zu welchem Reich gehört Jolore?

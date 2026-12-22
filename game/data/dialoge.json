@@ -1,5 +1,5 @@
 {
- "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), annehmen / abgeben (Quest-ID aus quests.json), gib (geld in Bronze, gegenstaende), nimm (dasselbe; kann man es sich nicht leisten, ist die Option gesperrt), zeit (so viele Stunden vergehen), unterkunft (taverne oder lager: öffnet das Fenster zum Rasten und Zurücklassen), trinken, bedingung ('flag' oder '!flag'; 'seldanna_dabei' = Seldanna ist nicht in Ausbildung, nötig für Hauptmissionen; quest_…:id siehe quests.json; tag, nacht, verdacht:50). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'. Platzhalter im Text: {frist:quest}, {belohnung:quest}, {rastpreis}, {bedarf} (Proviant pro Tag), {proviant}.",
+ "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), annehmen / abgeben (Quest-ID aus quests.json), gib (geld in Bronze, gegenstaende), nimm (dasselbe; kann man es sich nicht leisten, ist die Option gesperrt), zeit (so viele Stunden vergehen), unterkunft (taverne oder lager: öffnet das Fenster zum Rasten und Zurücklassen), bedingung ('flag' oder '!flag'; 'seldanna_dabei' = Seldanna ist nicht in Ausbildung, nötig für Hauptmissionen; quest_…:id siehe quests.json; tag, nacht). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'. Platzhalter im Text: {frist:quest}, {belohnung:quest}, {rastpreis}, {bedarf} (Proviant pro Tag), {proviant}.",
  "torwache": {
   "start": {
    "sprecher": "Torwache",
@@ -823,39 +823,6 @@
     {
      "text": "Zu den Waffen!",
      "kampf": "nachtlager"
-    }
-   ]
-  }
- },
- "trinken": {
-  "start": {
-   "sprecher": "Seldanna",
-   "text": "Der Puls dieser Person ist so laut, dass Seldanna kaum an etwas anderes denken kann. ({opfer})\n\n{gefolge}{zeugen} Gefahr, gesehen zu werden: {risiko}.",
-   "optionen": [
-    {
-     "text": "Trinken.",
-     "trinken": true
-    },
-    {
-     "text": "Nicht jetzt.",
-     "ende": true
-    }
-   ]
-  }
- },
- "beg_kopfgeldjaeger": {
-  "start": {
-   "sprecher": "Kopfgeldjäger",
-   "text": "Rotes Haar, rote Augen, zwei Klingen. Die Beschreibung passt. In Berm zahlt man gut für Euch.",
-   "optionen": [
-    {
-     "text": "Dann verdient Euch Euer Geld.",
-     "kampf": "kopfgeldjaeger"
-    },
-    {
-     "text": "Untertauchen und einen weiten Umweg nehmen (kostet 6 Stunden).",
-     "zeit": 6,
-     "ende": true
     }
    ]
   }

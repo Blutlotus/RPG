@@ -51,8 +51,6 @@ var map_view: Node2D
 var entities: Node2D
 var fx: Node2D
 var hud
-## Blut, das Seldanna in diesem Kampf getrunken hat
-var blood_gained := 0.0
 
 
 func _ready() -> void:
@@ -570,7 +568,6 @@ func _finish(victory: bool, reason: String) -> void:
 		if campaign and victory:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
 			Game.add_spoils(spoils_money, spoils_items)
-			Game.drink(blood_gained)
 			print("BEUTE: %s | Geld jetzt %s | Inventar: %s" % [_spoils_text(), Items.format_money(Game.geld), Game.inventar])
 			print("LAGER: %s" % [Game.lager])
 			var info: Array = Game.roster.map(func(d: Dictionary) -> String: return "%s St.%d EXP %d" % [d.vorlage, int(d.stufe), int(d.exp)])
@@ -585,7 +582,6 @@ func _finish(victory: bool, reason: String) -> void:
 		if victory:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
 			Game.add_spoils(spoils_money, spoils_items)
-			Game.drink(blood_gained)
 			if not fallen.is_empty():
 				t += "\n\n[color=#e0485a]Die Gefallenen kehren nicht zurück.[/color] Ihre Ausrüstung liegt jetzt im Lager."
 			hud.show_end(true, t, [["Weiter", func() -> void: Game.return_to_overworld()]])
@@ -960,8 +956,6 @@ func _strikes(a: Unit, d: Unit, s: Dictionary) -> Dictionary:
 				a.hp = mini(a.max_hp, a.hp + heal)
 				a.queue_redraw()
 				_float(a, "+%d" % heal, Color("7fbf4d"))
-				if a.is_leader and a.team == "spieler":
-					blood_gained += float(Data.rules.get("blutdurst", {}).get("pro_biss_im_kampf", 20))
 			if d.hp <= 0:
 				await _wait(0.3)
 				_kill(d)
