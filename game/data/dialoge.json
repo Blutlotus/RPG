@@ -1,5 +1,5 @@
 {
- "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), annehmen / abgeben (Quest-ID aus quests.json), gib (geld in Bronze, gegenstaende), nimm (dasselbe; kann man es sich nicht leisten, ist die Option gesperrt), zeit (so viele Stunden vergehen), unterkunft (taverne oder lager: öffnet das Fenster zum Rasten und Zurücklassen), bedingung ('flag' oder '!flag'; 'seldanna_dabei' = Seldanna ist nicht in Ausbildung, nötig für Hauptmissionen; quest_…:id siehe quests.json; tag, nacht). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'. Platzhalter im Text: {frist:quest}, {belohnung:quest}, {rastpreis}, {bedarf} (Proviant pro Tag), {proviant}.",
+ "_hinweis": "Dialoge (Platzhaltertexte, zum Umschreiben gedacht). Jeder Dialog besteht aus Knoten; 'start' ist der Anfang. Ein Knoten hat sprecher, text und optionen. Eine Option kann haben: weiter (nächster Knoten), ende (true), setze (Flag), kampf (Kampf-ID aus data/maps), zurueck (Seldanna tritt zurück), handel (öffnet den Händler mit dieser ID aus haendler.json), lehrer (öffnet den Lehrer mit dieser ID aus lehrer.json), annehmen / abgeben (Quest-ID aus quests.json), gib (geld in Bronze, gegenstaende), nimm (dasselbe; kann man es sich nicht leisten, ist die Option gesperrt), zeit (so viele Stunden vergehen), unterkunft (taverne oder lager: öffnet das Fenster zum Rasten und Zurücklassen), bedingung ('flag' oder '!flag'; dabei:id = dieser Gefährte ist bei der Gruppe; 'seldanna_dabei' = Seldanna ist bei der Gruppe, nötig für Hauptmissionen; quest_…:id siehe quests.json; tag, nacht). Ohne optionen gibt es nur 'Weiter' (mit weiter) bzw. 'Ende'. Platzhalter im Text: {frist:quest}, {belohnung:quest}, {rastpreis}, {bedarf} (Proviant pro Tag), {proviant}, {gaeste} (wer in der Taverne Arbeit sucht).",
  "torwache": {
   "start": {
    "sprecher": "Torwache",
@@ -167,7 +167,7 @@
  "hinterhalt_ohne_seldanna": {
   "start": {
    "sprecher": "",
-   "text": "Im Unterholz jenseits der Brücke bewegt sich etwas. Viele Augen, viele Speere. Ohne Seldanna wäre das Wahnsinn.\n\n[color=#a89a8a](Hauptmission: erst möglich, wenn Seldannas Ausbildung beendet ist.)[/color]",
+   "text": "Im Unterholz jenseits der Brücke bewegt sich etwas. Viele Augen, viele Speere. Ohne Seldanna wäre das Wahnsinn.\n\n[color=#a89a8a](Hauptmission: erst möglich, wenn Seldanna wieder dabei ist.)[/color]",
    "optionen": [
     {
      "text": "(Rückzug)",
@@ -193,7 +193,7 @@
  "kortum_frei": {
   "start": {
    "sprecher": "Seldanna",
-   "text": "Kortum. Dort, hinter den Hügeln. Was mir gehört, hole ich mir zurück.\n\n[color=#a89a8a](Hier endet der Prototyp. Danke fürs Spielen!)[/color]",
+   "text": "Kortum. Dort, hinter den Hügeln. (leise) Was mir gehört, hole ich mir zurück.\n\n[color=#a89a8a](Hier endet der Prototyp. Danke fürs Spielen!)[/color]",
    "optionen": [
     {
      "text": "Ende",
@@ -217,6 +217,10 @@
      "weiter": "arbeit"
     },
     {
+     "text": "Sucht hier jemand Arbeit?",
+     "weiter": "leute"
+    },
+    {
      "text": "Zeigt mir Eure Vorratskammer.",
      "handel": "wirt"
     },
@@ -238,6 +242,11 @@
   "arbeit": {
    "sprecher": "Wirt",
    "text": "Fragt beim Hauptmann in der Kaserne, gleich hinter dem Markt. Der sucht immer Leute, die mit einer Klinge umgehen können – und nicht zu viele Fragen stellen.",
+   "weiter": "start"
+  },
+  "leute": {
+   "sprecher": "Wirt",
+   "text": "{gaeste}. Setzt Euch dazu und redet, das kostet nichts. Alle paar Tage sitzen hier andere Leute, also überlegt nicht zu lange.",
    "weiter": "start"
   }
  },
@@ -823,6 +832,73 @@
     {
      "text": "Zu den Waffen!",
      "kampf": "nachtlager"
+    }
+   ]
+  }
+ },
+ "beg_rote_augen": {
+  "start": {
+   "sprecher": "Bauer",
+   "text": "Halt! Keinen Schritt weiter! Seht euch die Augen an, Leute. Rot wie Blut! Das ist eine Vampirin, ich sag's euch! (Drei Männer heben ihre Mistgabeln. Die Gabeln zittern.)",
+   "optionen": [
+    {
+     "text": "Rote Augen, weiter nichts. Seht genauer hin, bevor Ihr jemanden aufspießt.",
+     "weiter": "ruhig"
+    },
+    {
+     "text": "Nennt mich noch einmal so, und Ihr lernt mich kennen.",
+     "weiter": "zornig"
+    },
+    {
+     "text": "(Ernst vortreten lassen)",
+     "bedingung": "dabei:ernst",
+     "weiter": "ernst"
+    },
+    {
+     "text": "(Wortlos einen Bogen um sie machen, kostet 1 Stunde)",
+     "zeit": 1,
+     "ende": true
+    }
+   ]
+  },
+  "ruhig": {
+   "sprecher": "Bauer",
+   "text": "(Er kommt näher, blinzelt und lässt die Gabel sinken.) Hm. Atmen tut Ihr. Und wütend seid Ihr auch ganz menschlich. Verzeiht. Bei uns erzählt man sich schlimme Dinge. Hier, für den Schreck.",
+   "optionen": [
+    {
+     "text": "Schon gut. Ich bin es gewohnt.",
+     "gib": {
+      "gegenstaende": [
+       {
+        "id": "proviant",
+        "anzahl": 2
+       }
+      ]
+     },
+     "ende": true
+    }
+   ]
+  },
+  "zornig": {
+   "sprecher": "Bauer",
+   "text": "Lauft! LAUFT! (Die Gabeln landen im Gras, die Männer rennen. Einer hat seinen Beutel verloren. Morgen wird man sich im ganzen Umland erzählen, sie seien einer Vampirin entkommen.)",
+   "optionen": [
+    {
+     "text": "Wunderbar. Noch eine Geschichte über mich.",
+     "gib": {
+      "geld": 15
+     },
+     "ende": true
+    }
+   ]
+  },
+  "ernst": {
+   "sprecher": "Ernst",
+   "text": "Ich bin ein ehrlicher Mann, also hört gut zu. Sie ist ein Mensch. Ein ungeduldiger. Ihr steht ihr im Weg, und ich an Eurer Stelle würde das ändern.",
+   "optionen": [
+    {
+     "text": "Danke, Ernst. Das „ungeduldig“ merke ich mir.",
+     "ende": true
     }
    ]
   }

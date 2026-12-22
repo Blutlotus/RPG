@@ -1,7 +1,8 @@
 {
-  "_hinweis": "Startbedingungen für ein neues Spiel. start_geld in Bronze (10 Bronze = 1 Silber, 100 Silber = 1 Gold). kampfplaetze = wie viele in einen Kampf mitkommen (mit Seldanna); mehr = die Zahl steigt, sobald die Bedingung erfüllt ist.",
+  "_hinweis": "Startbedingungen für ein neues Spiel. start_geld in Bronze (10 Bronze = 1 Silber, 100 Silber = 1 Gold). kampfplaetze = wie viele in einen Kampf mitkommen (auch Seldanna zählt mit); mehr = die Zahl steigt, sobald die Bedingung erfüllt ist. anwerben: pro_spiel = so viele der Leute aus gefaehrten.json tauchen in einem Spieldurchlauf auf (zufällig gezogen), gleichzeitig = so viele sitzen zur selben Zeit in der Taverne, wechsel_tage = so oft wechseln die Gäste, preis_pro_stufe = Aufschlag aufs Handgeld je Stufe (0.25 = 25 %).",
   "start_gruppe": ["seldanna", "ernst", "inira", "kert"],
   "kampfplaetze": {"anfang": 4, "mehr": [{"bedingung": "goblins_besiegt", "anzahl": 5}]},
+  "anwerben": {"pro_spiel": 8, "gleichzeitig": 2, "wechsel_tage": 4, "preis_pro_stufe": 0.25},
   "start_ort": "berm",
   "start_position": [25, 24],
   "start_geld": 350,

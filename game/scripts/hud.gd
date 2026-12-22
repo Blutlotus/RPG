@@ -415,7 +415,7 @@ func show_intro(map_def: Dictionary, with_leader: bool = true) -> void:
 	t += "[b]Ziel:[/b] %s [b]Niederlage:[/b] %s [color=#e0485a]Gefallene Gefährten kehren nicht zurück.[/color]\n\n" % [str(map_def.get("ziel", "Besiege alle Gegner.")), ("Seldanna fällt" if with_leader else "Alle fallen (Seldanna ist in Ausbildung)") + str(map_def.get("niederlage", "")) + "."]
 	var weak: Array = []
 	if Game.active:
-		for d in Game.fighters(bool(map_def.get("im_lager", false))):
+		for d in Game.fighters_for(map_def):
 			if not Game.penalty_for(d).is_empty():
 				weak.append("%s %s" % [Game.name_of(d), Game.penalty_text(Game.penalty_for(d))])
 	if not weak.is_empty():

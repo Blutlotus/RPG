@@ -23,6 +23,7 @@ func _ready() -> void:
 	_test_time_and_food()
 	_test_quests()
 	_test_energy_and_camp()
+	_test_recruits()
 	_test_world_data()
 	_test_event_data()
 	_test_locations()
@@ -557,8 +558,16 @@ func _test_energy_and_camp() -> void:
 	eq(int(Game.penalty_for(Game.roster[1]).tempo), 3, "Erschöpfte kämpfen schlechter")
 	check(int(Game.roster[3].exp) == 0, "Wer pausiert, bekommt keine EXP")
 	# Feldlager
-	check(not Game.leave_behind(0, "lager"), "Seldanna bleibt nicht im Lager zurück")
 	Game.camp = {"ort": "berm", "pos": [20, 11]}
+	# Seldanna setzt aus wie alle anderen
+	Game.set_reserve(0, true)
+	check(not Game.roster[0] in Game.fighters() and Game.fighters(false, true)[0] == Game.roster[0], "Seldanna darf in Reserve, in Hauptmissionen kämpft sie trotzdem")
+	check(Game.check("seldanna_dabei"), "In Reserve ist Seldanna noch dabei")
+	Game.set_reserve(0, false)
+	check(Game.leave_behind(0, "lager") and not Game.check("seldanna_dabei"), "Bleibt Seldanna im Lager, fehlt sie für Hauptmissionen")
+	eq([str(Game.map_leader().vorlage), Game.place_text(Game.roster[1])], ["ernst", "führt die Gruppe"], "Ohne Seldanna führt Ernst die Gruppe")
+	check(Game.check("dabei:ernst") and not Game.check("dabei:seldanna"), "Bedingung dabei:id")
+	Game.take_along(0)
 	check(Game.leave_behind(1, "lager") and not Game.is_present(Game.roster[1]), "Ernst bleibt im Feldlager")
 	eq([Game.fighters().size(), Game.fighters(true).size()], [2, 3], "Beim Überfall aufs Lager kämpfen auch die dort Wartenden")
 	check(not Game.can_learn("veteran", 1, "axt"), "Wer im Lager wartet, kann nicht zum Lehrer")
@@ -604,6 +613,45 @@ func _test_energy_and_camp() -> void:
 	Game.active = false
 
 
+func _test_recruits() -> void:
+	var saved_state := Game.to_dict()
+	check(Data.recruits.size() >= 12, "Genug Leute zum Anwerben")
+	for id in Data.recruits:
+		var t: Dictionary = Data.recruits[id]
+		for k in ["preis", "vorstellung", "ueber", "augen", "zusage"]:
+			check(t.anwerben.has(k), "%s: %s vorhanden" % [id, k])
+		check(t.wachstum.size() == 8 and str(t.beschreibung) != "" and t.has("lernbar"), "%s ist vollständig" % id)
+	var runs := {}
+	for i in 12:
+		Game.new_game()
+		eq([Game.tavern_guests().size(), Game.recruits.liste.size()], [2, 6], "Acht Leute pro Durchlauf, zwei davon sofort")
+		runs[str(Game.tavern_guests() + Game.recruits.liste)] = true
+	check(runs.size() > 6, "Jeder Durchlauf ist anders")
+	Game.add_item("proviant", 200)
+	var first: Array = Game.tavern_guests()
+	check(not Game.hire("ernst") and not Game.hire(""), "Nur Gäste der Taverne lassen sich anwerben")
+	for d in Game.roster:
+		d["stufe"] = 4
+	var id := str(first[0])
+	check(Game.recruit_level(id) == 4 and Game.recruit_price(id) > int(Data.recruits[id].anwerben.preis), "Erfahrene Gruppen bekommen erfahrene (und teurere) Leute")
+	check(Game.hire(id) and not Game.hire(id), "Jeder lässt sich nur einmal anwerben")
+	var d: Dictionary = Game.roster[-1]
+	eq([Game.roster.size(), str(d.id), int(d.stufe), int(d.exp), Game.tavern_guests().size()], [5, id, 4, 0, 1], "Angeworben und auf Stufe der Gruppe")
+	check(int(d.lp) >= int(Data.recruits[id].lp), "Stufenaufstiege wurden ausgewürfelt")
+	check(not d in Game.fighters() and Game.is_present(d), "Der Fünfte wartet in Reserve")
+	Game.advance_time(24.0 * 4)
+	check(Game.tavern_guests().size() == 2 and not first[1] in Game.tavern_guests() and first[1] in Game.recruits.liste, "Nach vier Tagen sitzen andere in der Taverne")
+	check(Game.save_game("test"), "Speichern mit Angeworbenen")
+	var guests: Array = Game.tavern_guests()
+	Game.new_game()
+	check(Game.load_game("test") and Game.tavern_guests() == guests and str(Game.roster[-1].id) == id, "Laden: gleiche Gäste, gleicher Gefährte")
+	Game.delete_slot("test")
+	Game.advance_time(24.0 * 40)
+	check(not id in Game.tavern_guests() + Game.recruits.liste, "Angeworbene tauchen nicht noch einmal auf")
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
 func _test_event_data() -> void:
 	for e in Data.events.begegnungen:
 		check(Data.dialogues.has(str(e.dialog)), "Begegnung '%s': Gespräch existiert" % e.id)
@@ -631,7 +679,7 @@ func _test_overworld_events() -> void:
 	var seen := {}
 	for i in 60:
 		ow._start_encounter()
-		seen[ow.dialog_id] = true
+		seen[ow.dialog_def] = true
 		ow.hud.hide_dialog()
 	check(seen.size() >= 4, "Verschiedene Begegnungen kommen vor")
 	ow._start_dialog("beg_reisende")
@@ -663,6 +711,28 @@ func _test_overworld_events() -> void:
 	Game.advance_time(24.0 * 3)
 	ow._sync_figures()
 	check(not has.call("wegelagerer_2") and not has.call("kaufmann") and ow.passable(Vector2i(45, 11)), "Nach der Frist sind sie verschwunden")
+	# Anwerben im Gespräch
+	Game.geld = 1000
+	var guest: Dictionary = ow.figures[ow.figures.find_custom(func(f: Dictionary) -> bool: return f.data.has("anwerben"))]
+	ow.dialog_def = ow._recruit_dialog(str(guest.data.anwerben))
+	ow._show_node("start")
+	var cost := Game.recruit_price(str(guest.data.anwerben))
+	var size := Game.roster.size()
+	ow._on_option(ow.dialog_opts.find_custom(func(o: Dictionary) -> bool: return o.has("anwerben")))
+	eq([Game.roster.size(), Game.geld], [size + 1, 1000 - cost], "Anwerben kostet Handgeld")
+	ow._sync_figures()
+	check(not ow.figures.has(guest), "Danach sitzt niemand mehr auf dem Platz")
+	for seat in ow.loc.anwerbe_plaetze:
+		check(ow._best_neighbor(Vector2i(int(seat[0]), int(seat[1]))) != Vector2i(-1, -1), "Platz in der Taverne erreichbar")
+	Game.roster.pop_back()
+	ow.hud.hide_dialog()
+	# Seldanna bleibt zurück: Jemand anderes läuft auf der Karte
+	Game.leave_behind(0, "taverne")
+	ow._check_leader()
+	eq(ow.player.roster_id, "ernst", "Ohne Seldanna läuft Ernst auf der Karte")
+	Game.take_along(0)
+	ow._check_leader()
+	eq(ow.player.roster_id, "seldanna", "Seldanna läuft wieder selbst")
 	# Feldlager auf der Karte
 	Game.add_item("proviant", 50)
 	Game.set_reserve(3, true)

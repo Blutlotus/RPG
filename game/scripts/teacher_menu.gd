@@ -39,11 +39,12 @@ func _refresh() -> void:
 	var r := UiKit.rich(760)
 	r.text = "Wer soll was lernen? [color=#ff9a3c]Nur ein Gefährte und nur eine Waffenart[/color], danach nimmt dieser Lehrer niemanden mehr an."
 	_content.add_child(r)
+	var rows := UiKit.scroll_list(_content, Game.roster.size(), 48)
 	for i in Game.roster.size():
 		var d: Dictionary = Game.roster[i]
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
-		_content.add_child(h)
+		rows.add_child(h)
 		var who := UiKit.rich(330)
 		var note := WeaponRanks.summary(d.waffenpunkte)
 		if not Game.is_present(d):

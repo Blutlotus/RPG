@@ -5,6 +5,8 @@ extends Node
 var rules: Dictionary = {}
 var weapons: Dictionary = {}
 var unit_templates: Dictionary = {}
+## Gefährten, die man in Tavernen anwerben kann (auch in unit_templates enthalten)
+var recruits: Dictionary = {}
 var abilities: Dictionary = {}
 var campaign: Dictionary = {}
 var dialogues: Dictionary = {}
@@ -24,6 +26,9 @@ func reload() -> void:
 	rules = load_json("res://data/rules.json")
 	weapons = load_json("res://data/weapons.json")
 	unit_templates = load_json("res://data/units.json")
+	recruits = load_json("res://data/gefaehrten.json")
+	recruits.erase("_hinweis")
+	unit_templates.merge(recruits)
 	abilities = load_json("res://data/abilities.json")
 	campaign = load_json("res://data/kampagne.json")
 	dialogues = load_json("res://data/dialoge.json")

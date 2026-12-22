@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.12 · Stand 22.12.2026
+> **Status:** Entwurf · Version 0.13 · Stand 22.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -132,7 +132,9 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 - **Herkunft:** Tochter einer Adelsfamilie ✅
 - **Heute:** lebt als **Söldnerin** ✅
 - **Antrieb:** Sie ist überzeugt, dass ihr die Baronie zusteht (Kortum) ✅
-- **Aussehen:** feuerrote, lange, glatte Haare; feuerrote, schräg gestellte Augen, die manche katzenhaft nennen
+- **Aussehen:** feuerrote, lange, glatte Haare; feuerrote, schräg gestellte, katzenhafte Augen ✅
+- **Rote Augen** ✅: Man kennt sie sonst eher von Vampiren. Deshalb wird sie oft komisch angeschaut und manchmal vorschnell verurteilt. 💡 Im Spiel tuscheln die Leute, wenn sie vorbeigeht, und im Umland kann sie aufgebrachten Bauern begegnen.
+- **Ihre Familie** ✅: Dass sie eine Blutblüte ist, weiß bisher nur Ernst.
 - **Kleidung:** meist funktionelle Lederrüstung mit viel Bewegungsfreiheit; bei Hofe schwarze oder rote Kleider
 - **Kampf:** herausragende Schwertkämpferin mit zwei Schwertern (**Doppelklingen**) ✅
 - **Magie:** keine, auch keine anderen besonderen Fähigkeiten ✅
@@ -143,7 +145,8 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 ❓ **Offen zu Seldannas Vergangenheit:**
 - Was geschah mit ihrer Familie und der Baronie? Wurden sie gestürzt, ausgelöscht, enteignet?
 - Wie wurde aus der adligen Tochter eine Söldnerin?
-- Wissen die Leute (und ihre Gefährten), dass sie aus der Familie Blutblüte stammt, oder hält sie es geheim?
+- Woher hat sie die roten Augen? Liegt das in der Familie (könnte sie jemand daran erkennen)?
+- Wann und wie erfahren die Leute von ihrer Herkunft?
 
 ### 5.2 Übersetzung ins Gameplay 💡
 | Charakterzug | Mechanik-Idee |
@@ -230,6 +233,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Rolle: **Tank** mit Schwert und Schild
 - Wesen: loyal und unerbittlich ehrlich
 - Liebt: frisches Brot und den Krach der Stadt
+- Weiß als Einziger, dass Seldanna eine Blutblüte ist ✅
 
 **Inira**, Söldnerin und Bogenschützin (Mensch)
 - Wesen: sarkastisch, zynisch, unglaublich dreist; sehr von sich überzeugt, ohne es raushängen zu lassen; cool und abgebrüht
@@ -328,14 +332,38 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 
 ### 7.10b Energie, Feldlager und Kampfgruppe ✅
 - **Energie** ✅: Seldanna und alle Gefährten werden müde und müssen rasten. 💡 Ein Kampf kostet 25 von 100, dazu 2 pro Stunde unterwegs. Unter 50 „müde“ (−1), unter 20 „erschöpft“ (−3 auf Stärke, Geschick, Tempo, Verteidigung).
-- ❓ Seldanna kämpft zurzeit immer mit und kann sich nur beim Rasten erholen. Soll sie auch aussetzen dürfen (wie bei der Ausbildung: dann ohne Hauptmissionen)?
+- **Seldanna setzt aus wie alle anderen** ✅: Reserve, Feldlager oder Taverne. Bleibt sie zurück, läuft ein Gefährte auf der Karte. 💡 In Hauptmissionen kämpft sie immer mit, auch aus der Reserve; ist sie nicht bei der Gruppe, sind keine möglich.
 - **Wer pausiert, bekommt keine EXP** ✅. Eine gute Balance zu finden, gehört zum Spiel; ohne breiten Cast muss man eben rasten.
 - **Kampfgruppe** ✅: Anfangs kommen vier mit in den Kampf (💡 Seldanna eingeschlossen), mit dem Fortschritt der Story mehr. 💡 Im Prototyp fünf nach dem Sieg über die Goblins. Wer in Reserve ist, begleitet Seldanna, kämpft aber nicht. Einstellbar in `game/data/kampagne.json → kampfplaetze`.
 - **Feldlager** ✅ (Taste R im Umland): Steht auf der Karte, bis es abgebaut wird. Dort legt man fest, wer bleibt und wer mitkommt. Bis ein Lager steht, begleiten alle Seldanna. 💡 Bei einem Überfall kämpfen auch die mit, die dort warten.
 - **Taverne** ✅: Dort bleibt nur, wen man ausdrücklich zurücklässt. 💡 2 Silber pro Tag und Kopf; ist das Geld alle, kommen sie zur Gruppe zurück.
 - Der endgültige Tod bleibt ✅.
-- 💡 Ideen: Söldner zum Anwerben in Tavernen, damit ein breiter Cast entsteht (❓ namenlose Söldner, eigene Figuren oder beides).
 - Einstellbar in `game/data/rules.json → energie`.
+
+### 7.10c Gefährten anwerben ✅
+- In der Taverne kann man **Charaktere mit eigener Persönlichkeit** anwerben ✅, keine namenlosen Söldner.
+- **Jeder Spieldurchlauf ist anders** ✅: 💡 Aus zurzeit 14 Charakteren werden acht ausgelost. Zwei sitzen gleichzeitig in der Taverne, alle vier Tage wechseln sie. Wer nicht angeworben wird, kommt später wieder.
+- 💡 Man kann vorher mit ihnen reden, auch darüber, was sie von Seldannas Augen halten. Sie kosten einmalig ein Handgeld und sind ungefähr so erfahren wie die Gruppe.
+- Die Charaktere durfte Claude selbst erfinden ✅ (Namen und Texte jederzeit änderbar in `game/data/gefaehrten.json`):
+
+| Name | Kämpft mit | Wesen |
+|---|---|---|
+| Torvald Eschenbruch | Speer, Schild | ehemaliger Deichwächter, rechnet immer mit dem Schlimmsten |
+| Jessa Rabenkiel | Bogen | abergläubische Wilderin mit einer Krähe namens Vogt |
+| Bruder Odo | Keule | fröhlicher, trinkfester Ex-Tempeldiener des Redagros |
+| Livia Kranz | Schwert | Bühnenfechterin mit Hang zum großen Auftritt |
+| Halvar Grimm | Axt | riesiger, schüchterner Holzfäller, der Tiere schnitzt |
+| Sanne Flint | Wurfaxt | Tochter einer Flusspiratin, wettet auf alles |
+| Corvin Asch | Schwert, Schild | Wächter, der einen grausamen Befehl verweigert hat |
+| Die alte Wenke | Speer | 61, vier Kriege überlebt, strickt Socken für alle |
+| Rurik Zahl | Langbogen | geiziger Schreiber, der alles zählt |
+| Ysolde Marr | Speer, Schild | ehemalige Knappin, weicht keinen Schritt; heimliche Naschkatze |
+| Pip Halm | Schwert | 19, Bauernjunge, ungeschickt, lernt am schnellsten |
+| Nadja Stahl | Keule | laute, herzliche Schmiedetochter |
+| Emmerich Faas | Schwert | eitler, scharfzüngiger Fechtmeister |
+| Tamsin Rohr | Bogen | stumm, schreibt auf eine Schiefertafel, bemerkt alles |
+
+- 💡 Ideen: Gespräche und Freundschaften zwischen den Gefährten; weitere Tavernen mit eigenen Leuten; andere Völker.
 
 ### 7.11 Lernende Gegner ✅
 - Regelbasierte, **adaptive KI**, kein maschinelles Lernen:

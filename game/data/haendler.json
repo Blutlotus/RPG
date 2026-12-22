@@ -3,7 +3,7 @@
   "_preise": {"markttag": {"faktor": 0.85}, "handel_stockt": {"faktor": 1.25}, "essen_knapp": {"faktor": 2.0, "nur": ["proviant"]}},
   "schmied": {
     "name": "Schmiede",
-    "waren": ["eisenschwert", "stahlschwert", "speer", "stahlspeer", "wurfspeer", "streitaxt", "handaxt", "jagdbogen", "langbogen", "lederwams", "beschlagenes_leder", "kettenhemd", "schuppenpanzer", "holzschild", "eisenschild", "eisenhelm", "beinlinge"],
+    "waren": ["eisenschwert", "stahlschwert", "speer", "stahlspeer", "wurfspeer", "streitaxt", "handaxt", "stachelkeule", "jagdbogen", "langbogen", "lederwams", "beschlagenes_leder", "kettenhemd", "schuppenpanzer", "holzschild", "eisenschild", "eisenhelm", "beinlinge"],
     "ankauf": 0.5,
     "reparatur": true,
     "reparatur_faktor": 0.4

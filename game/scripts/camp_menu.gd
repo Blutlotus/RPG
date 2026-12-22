@@ -8,6 +8,7 @@ signal rest_chosen(hours: float, kind: String)
 
 var kind := "lager"
 var _content: VBoxContainer
+var _rows: VBoxContainer
 
 
 func _init() -> void:
@@ -33,10 +34,11 @@ func _refresh() -> void:
 	_content.add_child(UiKit.label("Taverne" if kind == "taverne" else "Feldlager", 24, UiKit.C_GOLD))
 	var r := UiKit.rich(760)
 	if kind == "taverne":
-		r.text = "Wer hier bleibt, ruht sich aus und wird verköstigt: %s pro Tag und Kopf. Alle anderen begleiten Seldanna." % Items.format_money(int(Game.time_rules().get("taverne_preis_pro_kopf", 20)))
+		r.text = "Wer hier bleibt, ruht sich aus und wird verköstigt: %s pro Tag und Kopf. Alle anderen ziehen weiter. Ohne Seldanna sind keine Hauptmissionen möglich." % Items.format_money(int(Game.time_rules().get("taverne_preis_pro_kopf", 20)))
 	else:
-		r.text = "Wer im Feldlager bleibt, ruht sich aus und isst von eurem Proviant (%d Stück, %d pro Tag). Alle anderen begleiten Seldanna." % [Game.count_item("proviant"), Game.food_need()]
+		r.text = "Wer im Feldlager bleibt, ruht sich aus und isst von eurem Proviant (%d Stück, %d pro Tag). Alle anderen ziehen weiter. Ohne Seldanna sind keine Hauptmissionen möglich." % [Game.count_item("proviant"), Game.food_need()]
 	_content.add_child(r)
+	_rows = UiKit.scroll_list(_content, Game.roster.size(), 48)
 	for i in Game.roster.size():
 		_row(i)
 	var buttons := HBoxContainer.new()
@@ -65,12 +67,12 @@ func _row(i: int) -> void:
 	var d: Dictionary = Game.roster[i]
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
-	_content.add_child(h)
+	_rows.add_child(h)
 	var who := UiKit.rich(400)
 	var place := Game.place_of(d)
 	who.text = "[b]%s[/b]  %s\n[color=#a89a8a]%s[/color]" % [Game.name_of(d), Game.condition_text(d), Game.place_text(d)]
 	h.add_child(who)
-	if Game.is_leader(d) or Game.in_training(d):
+	if Game.in_training(d):
 		return
 	if Game.is_present(d):
 		var stay := UiKit.button("Bleibt hier", 160)

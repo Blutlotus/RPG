@@ -119,3 +119,20 @@ static func focus_later(c: Control) -> void:
 static func format_time(seconds: float) -> String:
 	var s := int(seconds)
 	return "%d:%02d Std." % [s / 3600, (s / 60) % 60]
+
+
+## Liste, die ab etwa sieben Zeilen scrollt, damit das Fenster auf den Bildschirm passt.
+static func scroll_list(parent: Control, rows: int, row_height: int) -> VBoxContainer:
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if rows <= 7:
+		parent.add_child(list)
+		return list
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.custom_minimum_size = Vector2(0, 7 * (row_height + 8))
+	parent.add_child(scroll)
+	scroll.add_child(list)
+	return list

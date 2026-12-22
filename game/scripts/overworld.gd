@@ -58,7 +58,8 @@ var entities: Node2D
 var camera: Camera2D
 var hud
 
-var dialog_id := ""
+## Das laufende Gespräch: Knoten wie in dialoge.json
+var dialog_def: Dictionary = {}
 var dialog_node: Dictionary = {}
 var dialog_opts: Array = []
 
@@ -241,6 +242,14 @@ func _figure_defs() -> Array:
 	var defs: Array = loc.get("figuren", []).duplicate()
 	if str(Game.camp.get("ort", "")) == Game.location:
 		defs.append({"id": "_feldlager_%d_%d" % [int(Game.camp.pos[0]), int(Game.camp.pos[1])], "name": "Feldlager", "objekt": "zelt", "pos": Game.camp.pos, "feldlager": true})
+	# Wer in der Taverne Arbeit sucht
+	var seats: Array = loc.get("anwerbe_plaetze", [])
+	var guests: Array = Game.recruits.get("gaeste", [])
+	for i in mini(seats.size(), guests.size()):
+		var id := str(guests[i])
+		if id != "":
+			var tpl: Dictionary = Data.unit_templates.get(id, {})
+			defs.append({"id": "_gast_%s_%d" % [id, i], "name": tpl.get("name", id), "pos": seats[i], "aussehen": tpl.get("aussehen", {}), "waffe": tpl.get("waffe", ""), "anwerben": id, "platz": i})
 	return defs
 
 
@@ -252,6 +261,9 @@ func _spawn_figures() -> void:
 
 ## versteckt_wenn kann eine Bedingung oder eine Liste sein (eine davon genügt).
 func _figure_visible(f: Dictionary) -> bool:
+	if f.has("anwerben"):
+		var guests: Array = Game.recruits.get("gaeste", [])
+		return int(f.platz) < guests.size() and str(guests[int(f.platz)]) == str(f.anwerben)
 	if f.has("feldlager"):
 		return str(Game.camp.get("ort", "")) == Game.location and int(Game.camp.pos[0]) == int(f.pos[0]) and int(Game.camp.pos[1]) == int(f.pos[1])
 	var hide: Variant = f.get("versteckt_wenn", [])
@@ -672,7 +684,7 @@ func _figure_at(c: Vector2i) -> Dictionary:
 
 
 func _talkable(f: Dictionary) -> bool:
-	return f.data.has("dialog") or f.data.has("spruch") or f.data.has("feldlager")
+	return f.data.has("dialog") or f.data.has("spruch") or f.data.has("feldlager") or f.data.has("anwerben")
 
 
 func _best_neighbor(c: Vector2i) -> Vector2i:
@@ -707,7 +719,7 @@ func _update_prompt() -> void:
 	elif f.is_empty():
 		hud.show_prompt("")
 	else:
-		var verb := "Ansehen" if f.data.has("objekt") else ("Sprechen mit" if f.data.has("dialog") else "Ansprechen")
+		var verb := "Ansehen" if f.data.has("objekt") else ("Sprechen mit" if f.data.has("dialog") or f.data.has("anwerben") else "Ansprechen")
 		if f.data.has("feldlager"):
 			verb = "Betreten:"
 		hud.show_prompt("E / Klick: %s %s" % [verb, f.data.get("name", "")])
@@ -774,11 +786,41 @@ func _interact(f: Dictionary) -> void:
 		f.wait = maxf(f.wait, 4.0)
 	if f.data.has("feldlager"):
 		hud.open_camp("lager")
+	elif f.data.has("anwerben"):
+		dialog_def = _recruit_dialog(str(f.data.anwerben))
+		_show_node("start")
 	elif f.data.has("dialog"):
 		_start_dialog(f.data.get("dialog"))
 	elif f.data.has("spruch"):
-		var lines: Array = f.data.spruch
-		_say(f, str(lines[rng.randi() % lines.size()]))
+		_say(f, _random_line(f))
+
+
+## Gespräch mit jemandem, der in der Taverne Arbeit sucht (Texte aus gefaehrten.json).
+func _recruit_dialog(id: String) -> Dictionary:
+	var tpl: Dictionary = Data.unit_templates[id]
+	var a: Dictionary = tpl.get("anwerben", {})
+	var who := str(tpl.get("name", id))
+	var price := Game.recruit_price(id)
+	var info := "\n\n[color=#a89a8a](%s, Stufe %d, %s)[/color]" % [str(tpl.get("klasse", "")).get_slice(" · ", 0), Game.recruit_level(id), Items.name_of(str(tpl.get("waffe", "")))]
+	return {
+		"start": {"sprecher": who, "text": str(a.get("vorstellung", "")) + info, "optionen": [
+			{"text": "Erzählt mir von Euch.", "weiter": "ueber"},
+			{"text": "Ihr starrt auf meine Augen.", "weiter": "augen", "bedingung": "seldanna_dabei"},
+			{"text": "Kommt mit uns. (Handgeld: %s)" % Items.format_money(price), "nimm": {"geld": price}, "anwerben": id, "weiter": "zusage"},
+			{"text": "Vielleicht ein andermal.", "ende": true}]},
+		"ueber": {"sprecher": who, "text": str(a.get("ueber", "")), "weiter": "start"},
+		"augen": {"sprecher": who, "text": str(a.get("augen", "")), "weiter": "start"},
+		"zusage": {"sprecher": who, "text": str(a.get("zusage", ""))},
+	}
+
+
+## Ein Satz dieser Figur. Läuft Seldanna selbst herum, gilt er manchmal ihren roten Augen.
+func _random_line(f: Dictionary) -> String:
+	var lines: Array = f.data.spruch
+	var eyes: Dictionary = Data.events.get("rote_augen", {})
+	if not f.data.has("objekt") and Game.is_leader(Game.map_leader()) and rng.randf() * 100.0 < float(eyes.get("chance", 0)):
+		lines = eyes.get("sprueche", lines)
+	return str(lines[rng.randi() % lines.size()])
 
 
 ## dialog kann eine ID sein oder eine Liste [{"wenn": flag, "id": ...}, ...].
@@ -794,12 +836,12 @@ func _start_dialog(dialog: Variant) -> void:
 	if not Data.dialogues.has(id):
 		push_warning("Dialog fehlt: %s" % id)
 		return
-	dialog_id = id
+	dialog_def = Data.dialogues[id]
 	_show_node("start")
 
 
 func _show_node(node_id: String) -> void:
-	dialog_node = Data.dialogues[dialog_id].get(node_id, {})
+	dialog_node = dialog_def.get(node_id, {})
 	dialog_opts = []
 	for o in dialog_node.get("optionen", []):
 		if Game.check(str(o.get("bedingung", ""))):
@@ -849,6 +891,8 @@ func _apply_option(o: Dictionary) -> void:
 		Game.notices.append("Erhalten: %s" % ", ".join(got))
 	if o.has("zeit"):
 		Game.advance_time(float(o.zeit))
+	if o.has("anwerben"):
+		Game.hire(str(o.anwerben))
 	hud.refresh_money()
 
 
@@ -963,8 +1007,7 @@ func _update_barks(delta: float) -> void:
 	if pool.is_empty():
 		return
 	var f: Dictionary = pool[rng.randi() % pool.size()]
-	var lines: Array = f.data.spruch
-	_say(f, str(lines[rng.randi() % lines.size()]))
+	_say(f, _random_line(f))
 
 
 ## Sprechblase über einer Figur.

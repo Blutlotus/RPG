@@ -166,7 +166,7 @@ func _spawn_units() -> void:
 		var free: Array = slots.duplicate()
 		var placed: Array = []
 		# Wer lernt, wartet oder in Reserve ist, fehlt im Kampf.
-		var fighters: Array = Game.fighters(bool(map_def.get("im_lager", false)))
+		var fighters: Array = Game.fighters_for(map_def)
 		for d in fighters:
 			var slot: Variant = null
 			for s in free:

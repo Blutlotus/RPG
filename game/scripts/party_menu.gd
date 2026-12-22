@@ -154,12 +154,12 @@ func _detail(i: int) -> Control:
 	if choosing != "":
 		_chooser(v, i)
 		return v
-	if Game.is_present(d) and not Game.is_leader(d):
+	if Game.is_present(d):
 		var in_fight: bool = d in Game.fighters()
 		var full: bool = Game.fighters().size() >= Game.squad_limit()
 		var b2 := UiKit.button("In Reserve schicken" if in_fight else ("Kampfgruppe ist voll" if full else "In die Kampfgruppe holen"), 260)
-		b2.tooltip_text = "In einen Kampf können zurzeit %d mitkommen, Seldanna eingeschlossen." % Game.squad_limit()
-		b2.disabled = not in_fight and full
+		b2.tooltip_text = "In einen Kampf können zurzeit %d mitkommen." % Game.squad_limit() + (" In Hauptmissionen kämpft Seldanna immer mit." if Game.is_leader(d) else "")
+		b2.disabled = (not in_fight and full) or (in_fight and Game.fighters().size() == 1)
 		b2.pressed.connect(func() -> void:
 			Game.set_reserve(i, in_fight)
 			_refresh())
