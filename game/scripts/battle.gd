@@ -51,6 +51,8 @@ var map_view: Node2D
 var entities: Node2D
 var fx: Node2D
 var hud
+## Blut, das Seldanna in diesem Kampf getrunken hat
+var blood_gained := 0.0
 
 
 func _ready() -> void:
@@ -165,8 +167,8 @@ func _spawn_units() -> void:
 		entries = entries.filter(func(e: Dictionary) -> bool: return not is_slot.call(e))
 		var free: Array = slots.duplicate()
 		var placed: Array = []
-		# Wer gerade in Ausbildung ist, fehlt im Kampf.
-		var fighters: Array = Game.roster.filter(func(d: Dictionary) -> bool: return not Game.in_training(d))
+		# Wer lernt, wartet oder in Reserve ist, fehlt im Kampf.
+		var fighters: Array = Game.fighters(bool(map_def.get("im_lager", false)))
 		for d in fighters:
 			var slot: Variant = null
 			for s in free:
@@ -179,8 +181,13 @@ func _spawn_units() -> void:
 		for d in fighters:
 			if placed.any(func(p: Array) -> bool: return p[0] == d):
 				continue
-			if not free.is_empty():
-				placed.append([d, free.pop_front()])
+			if free.is_empty():
+				# Mehr Kämpfer als Startfelder: daneben aufstellen
+				var spot := _free_spot(slots, entries + placed.map(func(p: Array) -> Dictionary: return p[1]))
+				if spot.is_empty():
+					continue
+				free.append(spot)
+			placed.append([d, free.pop_front()])
 		var own: Array = []
 		for p in placed:
 			var e: Dictionary = p[1].duplicate()
@@ -215,11 +222,26 @@ func _spawn_units() -> void:
 				Progression.roll_level_up(u, rng)
 		if e.has("_kader"):
 			u.apply_saved(Game.roster[int(e._kader)])
-			u.penalty = Game.hunger_penalty()
+			u.penalty = Game.penalty_for(Game.roster[int(e._kader)])
 		u.cell = Vector2i(int(e.pos[0]), int(e.pos[1]))
 		u.position = cell_pos(u.cell)
 		entities.add_child(u)
 		units.append(u)
+
+
+## Ein freies Startfeld nahe bei den vorgesehenen Startfeldern.
+func _free_spot(slots: Array, taken: Array) -> Dictionary:
+	var used := taken.map(func(e: Dictionary) -> Vector2i: return Vector2i(int(e.pos[0]), int(e.pos[1])))
+	for f in map_def.get("gegner_zufall", {}).get("felder", []):
+		used.append(Vector2i(int(f[0]), int(f[1])))
+	for dist in range(1, 4):
+		for s in slots:
+			for y in height:
+				for x in width:
+					var c := Vector2i(x, y)
+					if CombatRules.distance(c, Vector2i(int(s.pos[0]), int(s.pos[1]))) == dist and passable(c) and not c in used:
+						return {"vorlage": "", "seite": "spieler", "pos": [x, y]}
+	return {}
 
 
 ## Würfelt eine Gegnergruppe aus (Karte → gegner_zufall: gruppen, felder, stufe).
@@ -548,6 +570,7 @@ func _finish(victory: bool, reason: String) -> void:
 		if campaign and victory:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
 			Game.add_spoils(spoils_money, spoils_items)
+			Game.drink(blood_gained)
 			print("BEUTE: %s | Geld jetzt %s | Inventar: %s" % [_spoils_text(), Items.format_money(Game.geld), Game.inventar])
 			print("LAGER: %s" % [Game.lager])
 			var info: Array = Game.roster.map(func(d: Dictionary) -> String: return "%s St.%d EXP %d" % [d.vorlage, int(d.stufe), int(d.exp)])
@@ -562,6 +585,7 @@ func _finish(victory: bool, reason: String) -> void:
 		if victory:
 			Game.finish_battle(units, str(map_def.get("sieg_flag", "")))
 			Game.add_spoils(spoils_money, spoils_items)
+			Game.drink(blood_gained)
 			if not fallen.is_empty():
 				t += "\n\n[color=#e0485a]Die Gefallenen kehren nicht zurück.[/color] Ihre Ausrüstung liegt jetzt im Lager."
 			hud.show_end(true, t, [["Weiter", func() -> void: Game.return_to_overworld()]])
@@ -936,6 +960,8 @@ func _strikes(a: Unit, d: Unit, s: Dictionary) -> Dictionary:
 				a.hp = mini(a.max_hp, a.hp + heal)
 				a.queue_redraw()
 				_float(a, "+%d" % heal, Color("7fbf4d"))
+				if a.is_leader and a.team == "spieler":
+					blood_gained += float(Data.rules.get("blutdurst", {}).get("pro_biss_im_kampf", 20))
 			if d.hp <= 0:
 				await _wait(0.3)
 				_kill(d)

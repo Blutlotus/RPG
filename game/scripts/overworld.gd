@@ -52,6 +52,8 @@ var area_map: Control
 var tint: CanvasModulate
 var last_cell := Vector2i(-1, -1)
 var sync_t := 0.0
+var drink_target: Dictionary = {}
+var drink_info: Dictionary = {}
 
 var map_view: Node2D
 var entities: Node2D
@@ -100,6 +102,7 @@ func _ready() -> void:
 	hud.set_place(str(loc.get("name", "")))
 	hud.option_chosen.connect(_on_option)
 	hud.rest_requested.connect(ask_rest)
+	hud.rest_chosen.connect(_rest)
 	area_map = AreaMap.new()
 	area_map.ow = self
 	hud.set_area_map(area_map)
@@ -235,14 +238,24 @@ func _add_deko(d: Dictionary) -> void:
 		solid[c] = true
 
 
+## Alle Figuren des Gebiets und, falls es hier steht, das eigene Feldlager.
+func _figure_defs() -> Array:
+	var defs: Array = loc.get("figuren", []).duplicate()
+	if str(Game.camp.get("ort", "")) == Game.location:
+		defs.append({"id": "_feldlager_%d_%d" % [int(Game.camp.pos[0]), int(Game.camp.pos[1])], "name": "Feldlager", "objekt": "zelt", "pos": Game.camp.pos, "feldlager": true})
+	return defs
+
+
 func _spawn_figures() -> void:
-	for f in loc.get("figuren", []):
+	for f in _figure_defs():
 		if _figure_visible(f):
 			_spawn_figure(f)
 
 
 ## versteckt_wenn kann eine Bedingung oder eine Liste sein (eine davon genügt).
 func _figure_visible(f: Dictionary) -> bool:
+	if f.has("feldlager"):
+		return str(Game.camp.get("ort", "")) == Game.location and int(Game.camp.pos[0]) == int(f.pos[0]) and int(Game.camp.pos[1]) == int(f.pos[1])
 	var hide: Variant = f.get("versteckt_wenn", [])
 	for cond in (hide if hide is Array else [hide]):
 		if Game.check(str(cond)):
@@ -254,7 +267,7 @@ func _spawn_figure(f: Dictionary) -> void:
 	var c := Vector2i(int(f.pos[0]), int(f.pos[1]))
 	var node: Node2D
 	if f.has("objekt"):
-		if str(f.objekt) in ["schild", "karren"]:
+		if str(f.objekt) in ["schild", "karren", "zelt"]:
 			var p := Prop.new()
 			p.kind = "sign" if str(f.objekt) == "schild" else str(f.objekt)
 			p.tile_w = TW
@@ -298,9 +311,9 @@ func _sync_figures() -> void:
 			f.node.queue_free()
 		if pending_interact == f:
 			pending_interact = {}
-	for f in loc.get("figuren", []):
+	for f in _figure_defs():
 		var c := Vector2i(int(f.pos[0]), int(f.pos[1]))
-		if here.has(f.id) or not _figure_visible(f) or Vector2(c).distance_to(pos) < 1.5:
+		if here.has(f.id) or not _figure_visible(f) or Vector2(c).distance_to(pos) < (0.9 if f.has("feldlager") else 1.5):
 			continue
 		_spawn_figure(f)
 		astar.set_point_solid(c, not passable(c))
@@ -476,27 +489,110 @@ func _start_encounter() -> void:
 			return
 
 
-## Rasten im Freien (Taste R). In der Stadt vermietet der Wirt Zimmer.
+## Feldlager (Taste R): betreten, wenn es in der Nähe steht, sonst aufschlagen.
+## In der Stadt vermietet der Wirt Zimmer.
 func ask_rest() -> void:
 	path.clear()
+	if str(Game.camp.get("ort", "")) == Game.location:
+		if Vector2(float(Game.camp.pos[0]), float(Game.camp.pos[1])).distance_to(pos) <= 3.0:
+			hud.open_camp("lager")
+			return
+		var waiting := Game.waiting_in("lager")
+		if not waiting.is_empty():
+			hud.show_toast("Euer Feldlager steht schon, dort warten: %s. Es ist auf der Karte (M) markiert." % Game.names_of(waiting))
+			return
 	if in_the_wild(_cell_of(pos)):
 		_start_dialog("rast_lager")
 	else:
 		hud.show_toast("In der Stadt könnt ihr in der Taverne übernachten.")
 
 
-func _rest(kind: String) -> void:
+func _pitch_camp() -> void:
+	var c := _best_neighbor(_cell_of(pos))
+	if c == Vector2i(-1, -1):
+		hud.show_toast("Hier ist kein Platz für ein Lager.")
+		return
+	Game.pitch_camp(c)
+	_sync_figures()
+	hud.open_camp("lager")
+
+
+func _rest(hours: float, kind: String) -> void:
 	if kind == "taverne":
+		if Game.geld < Game.inn_price():
+			return
 		Game.geld -= Game.inn_price()
-	Game.advance_time(Game.hours_until_morning(), kind != "taverne")
+	var until_morning := hours == Game.hours_until_morning()
+	var night := Game.is_night() or until_morning
+	Game.advance_time(hours, kind != "taverne", true)
 	_update_daylight()
 	hud.refresh_status()
 	var r: Dictionary = Data.events.get("rast", {})
-	if kind == "lager" and rng.randf() * 100.0 < float(r.get("ueberfall_chance", 0)):
+	var chance := float(r.get("ueberfall_chance", 0)) * (1.0 if until_morning else 0.5)
+	if kind == "lager" and night and rng.randf() * 100.0 < chance:
 		_start_dialog(str(r.dialog))
 		return
-	Game.notices.push_front("Tag %d. Ein neuer Morgen." % Game.day())
+	Game.notices.push_front("Tag %d. Ein neuer Morgen." % Game.day() if until_morning else "Ihr habt euch %d Stunden ausgeruht." % roundi(hours))
 	Game.save_game("auto")
+
+
+# ---------------------------------------------------------------- Blutdurst
+
+func _drink_rules() -> Dictionary:
+	return Data.rules.get("blutdurst", {})
+
+
+## Von wem Seldanna trinken könnte: gewöhnliche Leute, keine Kinder und niemand mit einer wichtigen Rolle.
+func _can_drink_from(f: Dictionary) -> bool:
+	return not f.is_empty() and not Game.leader_away() and f.data.has("spruch") and not f.data.has("dialog") and not f.data.has("objekt") \
+			and not f.data.get("feind", false) and not f.data.get("nicht_trinken", false) and not Game.has_effect("gebissen_%s" % f.data.id)
+
+
+## Wer es sehen könnte: alle Leute in der Nähe, die im selben Haus oder ebenfalls draußen sind.
+func _witnesses(victim: Dictionary) -> Array:
+	var reach := float(Data.rules.get("verdacht", {}).get("umkreis", 7))
+	return figures.filter(func(f: Dictionary) -> bool:
+		return f != victim and not f.data.has("objekt") and f.p.distance_to(victim.p) <= reach and _building_of(f.cell) == _building_of(victim.cell))
+
+
+func _sight_chance() -> int:
+	var v: Dictionary = Data.rules.get("verdacht", {})
+	return int(v.get("chance_pro_zeuge_nachts" if Game.is_night() else "chance_pro_zeuge", 25))
+
+
+func _ask_drink() -> void:
+	var f := _nearest_figure()
+	if not _can_drink_from(f):
+		hud.show_toast("Hier ist niemand, von dem Seldanna trinken könnte.")
+		return
+	path.clear()
+	f.wait = maxf(f.wait, 6.0)
+	drink_target = f
+	var n := _witnesses(f).size()
+	var risk := 100.0 * (1.0 - pow(1.0 - _sight_chance() / 100.0, n))
+	drink_info = {"{opfer}": str(f.data.name), "{zeugen}": "Niemand ist in der Nähe." if n == 0 else ("Eine Person könnte" if n == 1 else "%d Leute könnten" % n) + " etwas bemerken.", "{risiko}": "%d %%" % roundi(risk)}
+	var clueless := Game.present_members().filter(func(d: Dictionary) -> bool: return not Game.is_leader(d) and not Data.unit_templates.get(str(d.vorlage), {}).get("kennt_geheimnis", false))
+	drink_info["{gefolge}"] = "" if clueless.is_empty() else "Unter einem Vorwand schickt sie vorher fort: %s. " % Game.names_of(clueless)
+	_start_dialog("trinken")
+
+
+## Seldanna trinkt. Wird sie gesehen, wächst der Verdacht stark und die Leute reagieren.
+func _drink() -> void:
+	var f := drink_target
+	var v: Dictionary = Data.rules.get("verdacht", {})
+	var seen := _witnesses(f).filter(func(_w: Dictionary) -> bool: return rng.randi_range(1, 100) <= _sight_chance())
+	Game.drink(float(_drink_rules().get("pro_opfer", 50)))
+	Game.add_effect("gebissen_%s" % f.data.id, float(_drink_rules().get("opfer_erholung_tage", 5)))
+	Game.advance_time(float(_drink_rules().get("dauer_stunden", 0.5)))
+	Game.add_suspicion(float(v.get("gesehen" if not seen.is_empty() else "unbemerkt", 5)))
+	if seen.is_empty():
+		Game.notices.push_front("Niemand hat etwas bemerkt.")
+	else:
+		Game.notices.push_front("Jemand hat etwas gesehen!")
+		var lines: Array = Data.events.get("zeugen_sprueche", ["!"])
+		for w in seen.slice(0, 3):
+			_say(w, str(lines[rng.randi() % lines.size()]))
+	hud.refresh_status()
 
 
 ## Licht je nach Tageszeit, auf die Grundstimmung des Gebiets gelegt.
@@ -603,6 +699,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		ask_rest()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
+		_ask_drink()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
 		var f := _nearest_figure()
 		var exit := _nearby_exit()
@@ -637,7 +735,7 @@ func _figure_at(c: Vector2i) -> Dictionary:
 
 
 func _talkable(f: Dictionary) -> bool:
-	return f.data.has("dialog") or f.data.has("spruch")
+	return f.data.has("dialog") or f.data.has("spruch") or f.data.has("feldlager")
 
 
 func _best_neighbor(c: Vector2i) -> Vector2i:
@@ -673,7 +771,9 @@ func _update_prompt() -> void:
 		hud.show_prompt("")
 	else:
 		var verb := "Ansehen" if f.data.has("objekt") else ("Sprechen mit" if f.data.has("dialog") else "Ansprechen")
-		hud.show_prompt("E / Klick: %s %s" % [verb, f.data.get("name", "")])
+		if f.data.has("feldlager"):
+			verb = "Betreten:"
+		hud.show_prompt("E / Klick: %s %s%s" % [verb, f.data.get("name", ""), " · T: Trinken" if _can_drink_from(f) else ""])
 
 
 func _leave(t: Dictionary) -> void:
@@ -735,7 +835,9 @@ func _interact(f: Dictionary) -> void:
 		return
 	if f.moving:
 		f.wait = maxf(f.wait, 4.0)
-	if f.data.has("dialog"):
+	if f.data.has("feldlager"):
+		hud.open_camp("lager")
+	elif f.data.has("dialog"):
 		_start_dialog(f.data.get("dialog"))
 	elif f.data.has("spruch"):
 		var lines: Array = f.data.spruch
@@ -767,7 +869,7 @@ func _show_node(node_id: String) -> void:
 			dialog_opts.append(o)
 	if dialog_opts.is_empty():
 		var implicit := {"text": "Weiter" if dialog_node.has("weiter") else "Ende"}
-		for k in ["weiter", "setze", "kampf", "zurueck", "handel", "lehrer", "annehmen", "abgeben", "gib", "nimm", "zeit", "rasten"]:
+		for k in ["weiter", "setze", "kampf", "zurueck", "handel", "lehrer", "annehmen", "abgeben", "gib", "nimm", "zeit", "unterkunft", "trinken"]:
 			if dialog_node.has(k):
 				implicit[k] = dialog_node[k]
 		if not dialog_node.has("weiter"):
@@ -775,13 +877,14 @@ func _show_node(node_id: String) -> void:
 		dialog_opts.append(implicit)
 	var texts: Array = dialog_opts.map(func(o: Dictionary) -> String: return Game.fill_text(str(o.text)))
 	var allowed: Array = dialog_opts.map(_affordable)
-	hud.show_dialog(str(dialog_node.get("sprecher", "")), Game.fill_text(str(dialog_node.get("text", ""))), texts, allowed)
+	var body := Game.fill_text(str(dialog_node.get("text", "")))
+	for k in drink_info:
+		body = body.replace(k, drink_info[k])
+	hud.show_dialog(str(dialog_node.get("sprecher", "")), body, texts, allowed)
 
 
 ## Kann sich die Gruppe diese Antwort leisten (Geld, Gegenstände, Zimmerpreis)?
 func _affordable(o: Dictionary) -> bool:
-	if str(o.get("rasten", "")) == "taverne" and Game.geld < Game.inn_price():
-		return false
 	var n: Dictionary = o.get("nimm", {})
 	if Game.geld < int(n.get("geld", 0)):
 		return false
@@ -835,9 +938,16 @@ func _on_option(i: int) -> void:
 		hud.hide_dialog()
 		Game.start_battle.call_deferred(str(o.kampf))
 		return
-	if o.has("rasten"):
+	if o.has("unterkunft"):
 		hud.hide_dialog()
-		_rest(str(o.rasten))
+		if str(o.unterkunft) == "lager":
+			_pitch_camp()
+		else:
+			hud.open_camp(str(o.unterkunft))
+		return
+	if o.has("trinken"):
+		hud.hide_dialog()
+		_drink()
 		return
 	if o.has("handel"):
 		hud.hide_dialog()
@@ -923,6 +1033,9 @@ func _update_barks(delta: float) -> void:
 		return
 	var f: Dictionary = pool[rng.randi() % pool.size()]
 	var lines: Array = f.data.spruch
+	# Bei Verdacht wird in der Stadt getuschelt.
+	if Game.check("verdacht:25") and rng.randf() < 0.4:
+		lines = Data.events.get("geruechte", lines)
 	_say(f, str(lines[rng.randi() % lines.size()]))
 
 

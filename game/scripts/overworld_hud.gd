@@ -5,12 +5,14 @@ extends CanvasLayer
 
 signal option_chosen(index: int)
 signal rest_requested
+signal rest_chosen(hours: float, kind: String)
 signal menu_opened
 signal menu_closed
 
 const SaveMenu := preload("res://scripts/save_menu.gd")
 const PartyMenu := preload("res://scripts/party_menu.gd")
 const ShopMenu := preload("res://scripts/shop_menu.gd")
+const CampMenu := preload("res://scripts/camp_menu.gd")
 const QuestMenu := preload("res://scripts/quest_menu.gd")
 const TeacherMenu := preload("res://scripts/teacher_menu.gd")
 
@@ -53,7 +55,7 @@ func _ready() -> void:
 	pv.add_child(money_label)
 	time_label = UiKit.label("", 14, UiKit.C_TEXT)
 	pv.add_child(time_label)
-	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · R: rasten · Esc: Menü", 12, UiKit.C_DIM))
+	pv.add_child(UiKit.label("Klick oder WASD: laufen · E: sprechen · T: trinken · R: Feldlager · Esc: Menü", 12, UiKit.C_DIM))
 	quest_label = UiKit.rich(370)
 	pv.add_child(quest_label)
 	refresh_status()
@@ -191,6 +193,13 @@ func refresh_status() -> void:
 	refresh_money()
 	time_label.text = "Tag %d, %d Uhr%s" % [Game.day(), Game.hour(), " · Die Gruppe hungert" if Game.hunger > 0 else ""]
 	var lines: Array = []
+	var tired := Game.present_members().filter(func(d: Dictionary) -> bool: return not Game.is_leader(d) and int(Game.energy_level(d).get("malus", 0)) > 0)
+	if not tired.is_empty():
+		lines.append("[color=#ff9a3c]Müde: %s[/color]" % Game.names_of(tired))
+	if not Game.leader_away():
+		lines.append("Seldannas Blut: [color=#%s]%s[/color]" % [Game.blood_level().get("farbe", "e8dccb"), Game.blood_level().get("name", "")])
+	if Game.suspicion_name() != "":
+		lines.append("Verdacht: [color=#ff9a3c]%s[/color]" % Game.suspicion_name())
 	for id in Quests.active_ids().slice(0, 3):
 		var left := Quests.time_text(id)
 		var t := "[color=#d9b26a]•[/color] %s" % Quests.get_def(id).get("titel", id)
@@ -307,6 +316,21 @@ func open_quests(from_menu: bool = false) -> void:
 	menu_kind = "quests"
 
 
+## Feldlager oder Taverne: Wer bleibt, wer kommt mit, rasten.
+func open_camp(kind: String) -> void:
+	if menu_layer != null:
+		return
+	menu_opened.emit()
+	var m := CampMenu.new()
+	m.kind = kind
+	m.closed.connect(close_menu)
+	m.rest_chosen.connect(func(hours: float, k: String) -> void:
+		close_menu()
+		rest_chosen.emit(hours, k))
+	_new_layer(m)
+	menu_kind = "lager"
+
+
 ## Handelsfenster eines Händlers aus data/haendler.json.
 func open_shop(trader_id: String) -> void:
 	if menu_layer != null:
@@ -351,7 +375,7 @@ func _show_main_menu() -> void:
 		["Weiterspielen", close_menu],
 		["Gefolge", func() -> void: open_party(true)],
 		["Questbuch", func() -> void: open_quests(true)],
-		["Rasten", func() -> void:
+		["Feldlager", func() -> void:
 			close_menu()
 			rest_requested.emit()],
 		["Speichern", func() -> void: _show_saves("save")],

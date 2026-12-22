@@ -1,6 +1,6 @@
 # Game Design Document – „Blutblüte“ (Arbeitstitel)
 
-> **Status:** Entwurf · Version 0.10 · Stand 21.12.2026
+> **Status:** Entwurf · Version 0.11 · Stand 22.12.2026
 > **Legende:** ✅ entschieden · 💡 Vorschlag (noch zu bestätigen) · ❓ offen
 
 ---
@@ -135,6 +135,8 @@ Die Weltkarte liegt unter `docs/karte_nymbrea.webp`.
 - **Antrieb:** Sie ist überzeugt, dass ihr die Baronie zusteht (Kortum) ✅
 - **Aussehen:** feuerrote, lange, glatte Haare; feuerrote, schräg gestellte Augen, die manche katzenhaft nennen
 - **Kleidung:** meist funktionelle Lederrüstung mit viel Bewegungsfreiheit; bei Hofe schwarze oder rote Kleider
+- **Tageslicht** macht ihr nichts aus, sie ist besonders ✅
+- **Blut:** muss häufiger trinken, im Kampf oder außerhalb ✅
 - **Kampf:** herausragende Schwertkämpferin mit zwei Schwertern
 - **Magie:** Blutmagie, Familienerbe und Namensgeberin der Blutblüten
 - **Wesen:** kampfeslustig und aufbrausend; regiert aggressiv, aber nicht tyrannisch, und ihre Leute lieben sie
@@ -331,10 +333,30 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Die Welt rechnet in **Tagen** ✅. Warten soll immer etwas kosten (Nahrung, Fristen), damit man nicht einfach drei Tage auf eine Ausbildung wartet ✅.
 - 💡 Zeit vergeht beim Gehen (rund 65 Felder = 1 Stunde), Kämpfen (2 Stunden) und Rasten, nie beim Lesen oder Stehenbleiben.
 - 💡 **Proviant:** Jeder Anwesende isst eine Portion am Tag. Reicht es nicht, hungert die Gruppe: Stärke, Geschick und Tempo sinken im Kampf um 1 pro Hungertag (höchstens 3).
-- 💡 **Rasten** bis zum nächsten Morgen: im Freien (Taste R, kostet Proviant, 25 % Gefahr eines Überfalls) oder in der Taverne (2 Silber pro Kopf, mit Essen, sicher).
+- 💡 **Rasten** im Feldlager (4 Stunden oder bis zum Morgen, kostet Proviant, 25 % Gefahr eines Überfalls) oder in der Taverne (bis zum Morgen, 2 Silber pro Kopf, mit Essen, sicher).
 - 💡 Ausbildung bei Lehrern dauert 3 Tage. Wer in Ausbildung ist, isst beim Lehrer.
 - ❓ Isst Seldanna als Vampir überhaupt normales Essen, oder tut sie nur so? Zurzeit zählt sie beim Proviant mit.
 - Einstellbar in `game/data/rules.json → zeit`.
+
+### 7.10b Energie, Feldlager und Kampfgruppe ✅
+- **Energie** ✅: Gefährten werden müde und müssen rasten, Seldanna nie. 💡 Ein Kampf kostet 25 von 100, dazu 2 pro Stunde unterwegs. Unter 50 „müde“ (−1), unter 20 „erschöpft“ (−3 auf Stärke, Geschick, Tempo, Verteidigung).
+- **Wer pausiert, bekommt keine EXP** ✅. Eine gute Balance zu finden, gehört zum Spiel; ohne breiten Cast muss man eben rasten.
+- **Kampfgruppe** ✅: Anfangs kommen vier mit in den Kampf (💡 Seldanna eingeschlossen), mit dem Fortschritt der Story mehr. 💡 Im Prototyp fünf nach dem Sieg über die Goblins. Wer in Reserve ist, begleitet Seldanna, kämpft aber nicht. Einstellbar in `game/data/kampagne.json → kampfplaetze`.
+- **Feldlager** ✅ (Taste R im Umland): Steht auf der Karte, bis es abgebaut wird. Dort legt man fest, wer bleibt und wer mitkommt. Bis ein Lager steht, begleiten alle Seldanna. 💡 Bei einem Überfall kämpfen auch die mit, die dort warten.
+- **Taverne** ✅: Dort bleibt nur, wen man ausdrücklich zurücklässt. 💡 2 Silber pro Tag und Kopf; ist das Geld alle, kommen sie zur Gruppe zurück.
+- Der endgültige Tod bleibt ✅.
+- 💡 Ideen: Söldner zum Anwerben in Tavernen, damit ein breiter Cast entsteht; Inira und Kert könnte auffallen, dass Seldanna nie müde wird.
+- Einstellbar in `game/data/rules.json → energie`.
+
+### 7.10c Blutdurst und Verdacht ✅
+- Seldanna muss häufiger trinken ✅. 💡 Die Blutanzeige sinkt um 2 pro Stunde; durstig −1, ausgehungert −3 auf Stärke, Geschick, Tempo, Magie.
+- **Im Kampf** ✅: 💡 jeder treffende Aderlass bringt 20 Blut, gutgeschrieben nach einem Sieg.
+- **Außerhalb** ✅ (Taste T bei einfachen Leuten): bringt mehr Blut, zieht aber **Reaktionen der Umgebung** nach sich ✅. 💡 Jeder Zeuge kann es bemerken, nachts seltener. Das Spiel zeigt vorher, wie groß die Gefahr ist. Von Kindern und wichtigen Personen trinkt sie nicht.
+- 💡 **Verdacht** (0 bis 100, sinkt um 4 am Tag): ab 25 Gerüchte, ab 50 höhere Preise, ab 75 Kopfgeldjäger im Umland.
+- 💡 Wer das Geheimnis nicht kennt (Inira, Kert), wird vorher unter einem Vorwand fortgeschickt.
+- ❓ Aderlass ist ein Biss mitten im Kampf: Warum schöpfen Inira und Kert dabei keinen Verdacht?
+- ❓ Was geschieht mit den Gebissenen? Erinnern sie sich?
+- Einstellbar in `game/data/rules.json → blutdurst` und `verdacht`.
 
 ### 7.11 Lernende Gegner ✅
 - Regelbasierte, **adaptive KI**, kein maschinelles Lernen:
@@ -344,7 +366,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 
 ### 7.12 Weitere Systeme 💡
 - **Speichern und Laden** ✅ (im Prototyp): drei Speicherplätze plus ein automatischer Spielstand vor jedem Kampf; „Fortsetzen“ im Hauptmenü lädt den neuesten. Bei einer Niederlage kann der automatische Spielstand geladen werden. Im Browser liegen die Spielstände im Speicher des Browsers. 💡 Ironman-Modus
-- **Tag-/Nacht-Zyklus** (Licht wechselt im Prototyp mit der Uhrzeit): Seldanna ist Vampir. Was Sonnenlicht in Nymbrea bewirkt, hängt von den Vampirregeln ab (❓ siehe Abschnitt 12).
+- **Tag-/Nacht-Zyklus** (Licht wechselt im Prototyp mit der Uhrzeit): Tageslicht schadet Seldanna nicht ✅. Quests und Ereignisse können an Tag oder Nacht gebunden sein (technisch vorbereitet).
 - **Kodex/Lexikon** mit Lore-Einträgen zu Nymbrea
 - **Journal** und Kartenansicht
 - **Schwierigkeitsgrade**
@@ -399,7 +421,7 @@ Das Spiel erzählt **Seldannas Aufstieg zur Herrschaft**. Es beginnt also, bevor
 - Zehn Ausrüstungsplätze; Zweihandwaffen belegen den Schildplatz; Ausrüstung Gefallener kommt ins Lager.
 
 **Wichtig für die nächsten Schritte**
-1. **Vampirregeln in Nymbrea:** Was bewirkt Sonnenlicht? Wie oft müssen Vampire trinken? Was bewirkt der Biss (Bindung wie bei Natalie und Norn)? Wie entsteht ein Vampir?
+1. **Vampirregeln in Nymbrea:** Seldanna verträgt Tageslicht, weil sie besonders ist ✅. Gilt das auch für andere Vampire, und warum ist sie anders? Erinnern sich Gebissene? Was bewirkt der Biss (Bindung wie bei Natalie und Norn)? Wie entsteht ein Vampir?
 2. **Seldannas Vergangenheit:** Wer hat sie gewandelt? Was geschah mit ihrer Familie und Kortum? Wer herrscht dort heute?
 3. **Auslöser:** Welches Ereignis bringt die Handlung ins Rollen?
 4. **Blutmagie** und weitere Magiearten

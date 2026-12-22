@@ -91,7 +91,7 @@ func _members_view() -> Control:
 	for i in Game.roster.size():
 		var d: Dictionary = Game.roster[i]
 		var tpl: Dictionary = Data.unit_templates.get(str(d.get("vorlage", "")), {})
-		var b := UiKit.button("%s  · %s" % [tpl.get("kurzname", tpl.get("name", "?")), "lernt" if Game.in_training(d) else "St. %d" % int(d.get("stufe", 1))], 200)
+		var b := UiKit.button("%s  · %s" % [tpl.get("kurzname", tpl.get("name", "?")), _short_state(d)], 200)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		UiKit.mark_selected(b, i == member)
 		var idx := i
@@ -104,6 +104,19 @@ func _members_view() -> Control:
 		return row
 	row.add_child(_detail(member))
 	return row
+
+
+## Kurzer Hinweis hinter dem Namen: wo jemand ist oder wie es ihm geht.
+func _short_state(d: Dictionary) -> String:
+	if Game.in_training(d):
+		return "lernt"
+	if Game.place_of(d) != "dabei":
+		return "Feldlager" if Game.place_of(d) == "lager" else "Taverne"
+	if not d in Game.fighters():
+		return "Reserve"
+	if not Game.is_leader(d) and int(Game.energy_level(d).get("malus", 0)) > 0:
+		return str(Game.energy_level(d).name)
+	return "St. %d" % int(d.get("stufe", 1))
 
 
 func _detail(i: int) -> Control:
@@ -119,8 +132,10 @@ func _detail(i: int) -> Control:
 		t += "[i]%s[/i]\n" % tpl.beschreibung
 	if Game.in_training(d):
 		t += "[color=#ff9a3c]In Ausbildung (%s), fehlt noch %s.[/color]\n" % [Data.display_name(str(d.ausbildung.art)), Game.duration_text(Game.training_left(d))]
-	elif not Game.hunger_penalty().is_empty():
-		t += "[color=#ff9a3c]Hungert, im Kampf: %s[/color]\n" % Items.bonus_text(Game.hunger_text_values())
+	else:
+		t += "%s · [color=#a89a8a]%s[/color]\n" % [Game.condition_text(d), Game.place_text(d)]
+		if not Game.penalty_for(d).is_empty():
+			t += "[color=#ff9a3c]Geschwächt, im Kampf: %s[/color]\n" % Game.penalty_text(Game.penalty_for(d))
 	t += "Stufe [b]%d[/b] · EXP %d / %d · LP %d\n" % [int(d.get("stufe", 1)), int(d.get("exp", 0)), Progression.exp_needed(), int(d.get("lp", 0))]
 	var w: Dictionary = d.get("werte", {})
 	var cells: Array = []
@@ -139,6 +154,16 @@ func _detail(i: int) -> Control:
 	if choosing != "":
 		_chooser(v, i)
 		return v
+	if Game.is_present(d) and not Game.is_leader(d):
+		var in_fight: bool = d in Game.fighters()
+		var full: bool = Game.fighters().size() >= Game.squad_limit()
+		var b2 := UiKit.button("In Reserve schicken" if in_fight else ("Kampfgruppe ist voll" if full else "In die Kampfgruppe holen"), 260)
+		b2.tooltip_text = "In einen Kampf können zurzeit %d mitkommen, Seldanna eingeschlossen." % Game.squad_limit()
+		b2.disabled = not in_fight and full
+		b2.pressed.connect(func() -> void:
+			Game.set_reserve(i, in_fight)
+			_refresh())
+		v.add_child(b2)
 	v.add_child(UiKit.label("Ausrüstung (Platz anklicken zum Wechseln)", 15, UiKit.C_GOLD))
 	var grid := GridContainer.new()
 	grid.columns = 2

@@ -26,6 +26,12 @@ var lager: Array = []
 var weltzeit := 0.0
 ## Tage in Folge ohne genug Proviant
 var hunger := 0
+## Das Feldlager auf der Karte: {"ort", "pos": [x, y]} oder leer. Wer darin wartet, hat "platz": "lager".
+var camp: Dictionary = {}
+## Wie satt Seldanna an Blut ist (0 bis 100)
+var blood := 100.0
+## Verdacht der Leute, dass ein Vampir umgeht (0 bis 100)
+var suspicion := 0.0
 ## Stand der Quests, siehe Quests
 var quests: Dictionary = {}
 ## Vorübergehende Wirkungen auf die Welt: {id: Ende in Stunden der Weltuhr}
@@ -62,6 +68,9 @@ func new_game() -> void:
 	lager = []
 	weltzeit = float(time_rules().get("start_stunde", 8))
 	hunger = 0
+	camp = {}
+	blood = float(Data.rules.get("blutdurst", {}).get("start", 80))
+	suspicion = 0.0
 	quests = {}
 	effects = {}
 	news = []
@@ -112,7 +121,8 @@ static func duration_text(hours: float) -> String:
 
 ## Lässt Zeit vergehen. An jedem neuen Tag wird gegessen und in der Welt kann etwas geschehen.
 ## with_meals = false: Die Gruppe wird bewirtet (Taverne) und verbraucht keinen Proviant.
-func advance_time(hours: float, with_meals: bool = true) -> void:
+## asleep = true: Alle Anwesenden schlafen und erholen sich.
+func advance_time(hours: float, with_meals: bool = true, asleep: bool = false) -> void:
 	var end := weltzeit + maxf(0.0, hours)
 	if not with_meals:
 		hunger = 0
@@ -120,9 +130,11 @@ func advance_time(hours: float, with_meals: bool = true) -> void:
 		weltzeit = float(day()) * 24.0
 		if with_meals:
 			_eat()
+		_pay_inn()
 		_world_events()
 		_check_clock()
 	weltzeit = end
+	_tick_bodies(maxf(0.0, hours), asleep)
 	_check_clock()
 
 
@@ -134,9 +146,9 @@ func _check_clock() -> void:
 	Quests.check_deadlines()
 
 
-## Proviant pro Tag: eine Portion für jeden, der gerade bei der Gruppe ist.
+## Proviant pro Tag: eine Portion für jeden in der Gruppe und im Feldlager.
 func food_need() -> int:
-	return roster.filter(func(d: Dictionary) -> bool: return not in_training(d)).size() * int(time_rules().get("proviant_pro_kopf", 1))
+	return roster.filter(func(d: Dictionary) -> bool: return not in_training(d) and place_of(d) != "taverne").size() * int(time_rules().get("proviant_pro_kopf", 1))
 
 
 func _eat() -> void:
@@ -161,14 +173,6 @@ func hunger_penalty() -> Dictionary:
 	return out
 
 
-func hunger_text_values() -> Dictionary:
-	var out := {}
-	var p := hunger_penalty()
-	for k in p:
-		out[k] = -int(p[k])
-	return out
-
-
 func hours_until_morning() -> float:
 	var m := float(time_rules().get("morgen", 7))
 	var h := fmod(weltzeit, 24.0)
@@ -176,7 +180,201 @@ func hours_until_morning() -> float:
 
 
 func inn_price() -> int:
-	return food_need() * int(time_rules().get("taverne_preis_pro_kopf", 20))
+	return present_members().size() * int(time_rules().get("taverne_preis_pro_kopf", 20))
+
+
+## Wer in der Taverne wartet, kostet jeden Tag Geld. Reicht es nicht, kommen alle zurück.
+func _pay_inn() -> void:
+	var guests := roster.filter(func(d: Dictionary) -> bool: return place_of(d) == "taverne" and not in_training(d))
+	var cost := guests.size() * int(time_rules().get("taverne_preis_pro_kopf", 20))
+	if cost == 0:
+		return
+	if geld >= cost:
+		geld -= cost
+		return
+	for d in guests:
+		d.erase("platz")
+	notify("Das Geld für die Taverne ist aufgebraucht. %s sind wieder bei der Gruppe." % names_of(guests) if guests.size() > 1 else "Das Geld für die Taverne ist aufgebraucht. %s ist wieder bei der Gruppe." % names_of(guests))
+
+
+# ---------------------------------------------------------------- Energie, Aufenthalt und Kampfgruppe
+
+static func name_of(d: Dictionary) -> String:
+	return str(Data.unit_templates.get(str(d.get("vorlage", "")), {}).get("kurzname", d.get("vorlage", "?")))
+
+
+static func names_of(list: Array) -> String:
+	return ", ".join(list.map(func(d: Dictionary) -> String: return name_of(d)))
+
+
+## Wo ein Gefährte ist: "dabei", "lager" (Feldlager) oder "taverne".
+static func place_of(d: Dictionary) -> String:
+	return str(d.get("platz", "dabei"))
+
+
+func is_present(d: Dictionary) -> bool:
+	return place_of(d) == "dabei" and not in_training(d)
+
+
+func present_members() -> Array:
+	return roster.filter(is_present)
+
+
+func place_text(d: Dictionary) -> String:
+	if in_training(d):
+		return "in Ausbildung, noch %s" % duration_text(training_left(d))
+	match place_of(d):
+		"lager":
+			return "wartet im Feldlager"
+		"taverne":
+			return "wartet in der Taverne"
+	return "begleitet Seldanna" if not is_leader(d) else "führt die Gruppe"
+
+
+## Wie viele in einen Kampf mitkommen können. Die Zahl wächst mit der Story (kampagne.json → kampfplaetze).
+func squad_limit() -> int:
+	var r: Dictionary = Data.campaign.get("kampfplaetze", {})
+	var n := int(r.get("anfang", 4))
+	for m in r.get("mehr", []):
+		if check(str(m.get("bedingung", ""))):
+			n = maxi(n, int(m.get("anzahl", n)))
+	return n
+
+
+## Wer im nächsten Kampf antritt: Seldanna und die Gefährten, die nicht in Reserve sind.
+## Bei einem Überfall auf das Feldlager kämpfen auch die mit, die dort warten.
+func fighters(at_camp: bool = false) -> Array:
+	var pool := roster.filter(func(d: Dictionary) -> bool: return is_present(d) or (at_camp and place_of(d) == "lager" and not in_training(d)))
+	var first := pool.filter(is_leader)
+	var rest := pool.filter(func(d: Dictionary) -> bool: return not is_leader(d) and not d.get("reserve", false))
+	var out := (first + rest).slice(0, squad_limit())
+	# Alle in Reserve und niemand führt: Dann muss trotzdem jemand kämpfen.
+	return out if not out.is_empty() else pool.slice(0, squad_limit())
+
+
+func set_reserve(member: int, value: bool) -> void:
+	if value:
+		roster[member]["reserve"] = true
+	else:
+		roster[member].erase("reserve")
+
+
+func leave_behind(member: int, where: String) -> bool:
+	if member < 0 or member >= roster.size() or is_leader(roster[member]) or not is_present(roster[member]) or is_last_present(member):
+		return false
+	roster[member]["platz"] = where
+	return true
+
+
+func take_along(member: int) -> void:
+	roster[member].erase("platz")
+
+
+func waiting_in(where: String) -> Array:
+	return roster.filter(func(d: Dictionary) -> bool: return place_of(d) == where)
+
+
+## Schlägt das Feldlager auf. Wer in Reserve ist, bleibt gleich dort.
+func pitch_camp(at: Vector2i) -> void:
+	camp = {"ort": location, "pos": [at.x, at.y]}
+	for i in roster.size():
+		if roster[i].get("reserve", false):
+			leave_behind(i, "lager")
+
+
+## Baut das Feldlager ab; alle kommen mit.
+func break_camp() -> void:
+	for d in waiting_in("lager"):
+		d.erase("platz")
+	camp = {}
+
+
+func energy_rules() -> Dictionary:
+	return Data.rules.get("energie", {})
+
+
+## Seldanna wird nie müde.
+static func energy_of(d: Dictionary) -> float:
+	return 100.0 if is_leader(d) else clampf(float(d.get("energie", 100.0)), 0.0, 100.0)
+
+
+## Stufe aus einer Liste wie rules.json → energie.stufen (höchste Grenze zuerst).
+static func _level(steps: Array, value: float) -> Dictionary:
+	for s in steps:
+		if value >= float(s.get("ab", 0)):
+			return s
+	return steps[-1] if not steps.is_empty() else {}
+
+
+func energy_level(d: Dictionary) -> Dictionary:
+	return _level(energy_rules().get("stufen", []), energy_of(d))
+
+
+func blood_level() -> Dictionary:
+	return _level(Data.rules.get("blutdurst", {}).get("stufen", []), blood)
+
+
+## Energie (oder bei Seldanna der Blutdurst) als Text mit Farbe.
+func condition_text(d: Dictionary) -> String:
+	var lvl := blood_level() if is_leader(d) else energy_level(d)
+	var value := blood if is_leader(d) else energy_of(d)
+	return "%s: [color=#%s]%d/100 (%s)[/color]" % ["Blut" if is_leader(d) else "Energie", lvl.get("farbe", "e8dccb"), roundi(value), lvl.get("name", "")]
+
+
+## Alle Abzüge auf die Kampfwerte: Hunger, Müdigkeit, Blutdurst.
+func penalty_for(d: Dictionary) -> Dictionary:
+	var out := hunger_penalty()
+	var rules: Dictionary = Data.rules.get("blutdurst", {}) if is_leader(d) else energy_rules()
+	var n := int((blood_level() if is_leader(d) else energy_level(d)).get("malus", 0))
+	if n > 0:
+		for k in rules.get("werte", []):
+			out[k] = int(out.get(k, 0)) + n
+	return out
+
+
+static func penalty_text(p: Dictionary) -> String:
+	var out := {}
+	for k in p:
+		out[k] = -int(p[k])
+	return Items.bonus_text(out)
+
+
+## Müdigkeit, Erholung, Blutdurst und Verdacht über die Zeit.
+func _tick_bodies(hours: float, asleep: bool) -> void:
+	var r := energy_rules()
+	for d in roster:
+		if is_leader(d) or in_training(d):
+			continue
+		var change := -float(r.get("pro_stunde", 2))
+		if asleep and is_present(d):
+			change = float(r.get("schlaf_pro_stunde", 10))
+		elif not is_present(d):
+			change = float(r.get("warten_pro_stunde", 6))
+		d["energie"] = clampf(energy_of(d) + change * hours, 0.0, 100.0)
+	if not leader_away():
+		var before: String = blood_level().get("name", "")
+		blood = maxf(0.0, blood - float(Data.rules.get("blutdurst", {}).get("pro_stunde", 2)) * hours)
+		if blood_level().get("name", "") != before:
+			notify(str(blood_level().get("meldung", "")))
+	suspicion = maxf(0.0, suspicion - float(Data.rules.get("verdacht", {}).get("abbau_pro_tag", 4)) * hours / 24.0)
+
+
+func drink(amount: float) -> void:
+	blood = clampf(blood + amount, 0.0, 100.0)
+
+
+func suspicion_name() -> String:
+	return str(_level(Data.rules.get("verdacht", {}).get("stufen", []), suspicion).get("name", ""))
+
+
+## Erhöht den Verdacht und meldet, wenn die Stimmung in der Stadt kippt.
+func add_suspicion(amount: float) -> void:
+	var steps: Array = Data.rules.get("verdacht", {}).get("stufen", [])
+	var before := _level(steps, suspicion)
+	suspicion = clampf(suspicion + amount, 0.0, 100.0)
+	var now := _level(steps, suspicion)
+	if now.get("ab", 0) > before.get("ab", 0):
+		notify(str(now.get("meldung", "")))
 
 
 ## Regelmäßige Ereignisse in der Welt (ereignisse.json → welt).
@@ -357,16 +555,16 @@ func leader_away() -> bool:
 
 ## Wer auf der Karte läuft: Seldanna, während ihrer Ausbildung der erste verfügbare Gefährte.
 func map_leader() -> Dictionary:
-	var present := roster.filter(func(d: Dictionary) -> bool: return not in_training(d))
+	var present := present_members()
 	for d in present:
 		if is_leader(d):
 			return d
 	return present[0] if not present.is_empty() else unit_data_from_template("seldanna")
 
 
-## Der Letzte, der nicht in Ausbildung ist, muss bei der Gruppe bleiben.
+## Der Letzte, der noch dabei ist, muss bei der Gruppe bleiben.
 func is_last_present(member: int) -> bool:
-	return not range(roster.size()).any(func(i: int) -> bool: return i != member and not in_training(roster[i]))
+	return not range(roster.size()).any(func(i: int) -> bool: return i != member and is_present(roster[i]))
 
 
 ## Restliche Ausbildungszeit in Stunden.
@@ -380,7 +578,7 @@ func teacher_used(teacher_id: String) -> bool:
 
 ## Kann dieser Gefährte die Waffenart bei diesem Lehrer lernen?
 func can_learn(teacher_id: String, member: int, art: String) -> bool:
-	if member < 0 or member >= roster.size() or teacher_used(teacher_id) or in_training(roster[member]) or is_last_present(member):
+	if member < 0 or member >= roster.size() or teacher_used(teacher_id) or not is_present(roster[member]) or is_last_present(member):
 		return false
 	var tpl: Dictionary = Data.unit_templates.get(str(roster[member].vorlage), {})
 	if tpl.has("lernbar") and not art in tpl.lernbar:
@@ -406,6 +604,7 @@ func check_trainings() -> void:
 		if in_training(d) and training_left(d) <= 0.0:
 			var art := str(d.ausbildung.art)
 			d.erase("ausbildung")
+			d["energie"] = 100.0
 			d["waffenpunkte"][art] = maxi(int(d.waffenpunkte.get(art, 0)), WeaponRanks.threshold("E"))
 			notify("%s hat die Ausbildung beendet: %s" % [Data.unit_templates.get(str(d.vorlage), {}).get("kurzname", d.vorlage), Data.display_name(art)])
 
@@ -428,6 +627,7 @@ func set_flag(name: String, value: bool = true) -> void:
 ## Prüft Bedingungen wie "goblins_besiegt" oder "!goblins_besiegt" (= nicht gesetzt).
 ## Quests: "quest_offen:id" (annehmbar), "quest_aktiv:id", "quest_bereit:id" (Ziel erfüllt),
 ## "quest_erledigt:id", "quest_verpasst:id" (gescheitert oder nie angenommen). "wirkung:id" = läuft gerade.
+## "nacht" und "tag" nach der Weltuhr, "verdacht:50" = Verdacht ist mindestens so hoch.
 ## "seldanna_dabei" gilt, solange sie nicht in Ausbildung ist (nötig für Hauptmissionen).
 func check(condition: String) -> bool:
 	if condition == "":
@@ -436,6 +636,8 @@ func check(condition: String) -> bool:
 		return not check(condition.substr(1))
 	if condition == "seldanna_dabei":
 		return not leader_away()
+	if condition == "nacht" or condition == "tag":
+		return is_night() == (condition == "nacht")
 	if condition.contains(":"):
 		var what := condition.get_slice(":", 0)
 		var id := condition.get_slice(":", 1)
@@ -452,6 +654,8 @@ func check(condition: String) -> bool:
 				return Quests.status(id) in ["gescheitert", "verpasst"]
 			"wirkung":
 				return has_effect(id)
+			"verdacht":
+				return suspicion >= float(id)
 		push_warning("Unbekannte Bedingung: %s" % condition)
 		return false
 	return has_flag(condition)
@@ -497,6 +701,7 @@ func finish_battle(units: Array, victory_flag: String) -> void:
 			new_roster.append(d)
 		elif u.alive:
 			d.merge(u.to_saved(), true)
+			d["energie"] = clampf(energy_of(d) - float(energy_rules().get("pro_kampf", 25)), 0.0, 100.0)
 			new_roster.append(d)
 		else:
 			fallen.append(u.display_name)
@@ -532,6 +737,9 @@ func to_dict() -> Dictionary:
 		"lager": lager,
 		"weltzeit": weltzeit,
 		"hunger": hunger,
+		"feldlager": camp,
+		"blut": blood,
+		"verdacht": suspicion,
 		"quests": quests,
 		"wirkungen": effects,
 		"neuigkeiten": news,
@@ -553,6 +761,9 @@ func from_dict(d: Dictionary) -> void:
 	lager = _entries_from(d.get("lager", []))
 	weltzeit = float(d.get("weltzeit", play_time))
 	hunger = int(d.get("hunger", 0))
+	camp = d.get("feldlager", {})
+	blood = float(d.get("blut", Data.rules.get("blutdurst", {}).get("start", 80)))
+	suspicion = float(d.get("verdacht", 0.0))
 	quests = d.get("quests", {})
 	effects = d.get("wirkungen", {})
 	news = d.get("neuigkeiten", [])

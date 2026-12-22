@@ -46,8 +46,8 @@ func _refresh() -> void:
 		_content.add_child(h)
 		var who := UiKit.rich(330)
 		var note := WeaponRanks.summary(d.waffenpunkte)
-		if Game.in_training(d):
-			note = "in Ausbildung"
+		if not Game.is_present(d):
+			note = Game.place_text(d)
 		elif Game.is_last_present(i):
 			note = "muss bei der Gruppe bleiben"
 		who.text = "[b]%s[/b]\n[color=#a89a8a]%s[/color]" % [_name_of(i), note]

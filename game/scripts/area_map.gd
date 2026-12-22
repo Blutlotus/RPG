@@ -84,6 +84,10 @@ func _draw() -> void:
 			var q := _p(float(d.ort[0]), float(d.ort[1]))
 			draw_colored_polygon(PackedVector2Array([q + Vector2(0, -9), q + Vector2(7, 0), q + Vector2(0, 9), q + Vector2(-7, 0)]), Color("ffd34d"))
 			_text(q + Vector2(0, 16), str(d.titel), 12, Color("ffd34d"))
+	if str(Game.camp.get("ort", "")) == Game.location:
+		var cp := _p(float(Game.camp.pos[0]), float(Game.camp.pos[1]))
+		draw_colored_polygon(PackedVector2Array([cp + Vector2(-8, 5), cp + Vector2(0, -9), cp + Vector2(8, 5)]), Color("e07a2a"))
+		_text(cp + Vector2(0, 16), "Feldlager", 12, Color("ffb070"))
 	var me := _p(ow.pos.x, ow.pos.y)
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 200.0)
 	draw_circle(me, a * (0.9 + 0.3 * pulse), Color(0.8, 0.1, 0.15, 0.35))

@@ -119,7 +119,7 @@ static func buy_price(id: String) -> int:
 	var rules: Dictionary = Data.traders.get("_preise", {})
 	for effect in rules:
 		var r: Dictionary = rules[effect]
-		if Game.has_effect(effect) and (not r.has("nur") or id in r.nur):
+		if (Game.check(effect) if effect.contains(":") else Game.has_effect(effect)) and (not r.has("nur") or id in r.nur):
 			p *= float(r.get("faktor", 1.0))
 	return maxi(1, roundi(p))
 

@@ -1,6 +1,7 @@
 {
-  "_hinweis": "Startbedingungen für ein neues Spiel. start_geld in Bronze (10 Bronze = 1 Silber, 100 Silber = 1 Gold).",
+  "_hinweis": "Startbedingungen für ein neues Spiel. start_geld in Bronze (10 Bronze = 1 Silber, 100 Silber = 1 Gold). kampfplaetze = wie viele in einen Kampf mitkommen (mit Seldanna); mehr = die Zahl steigt, sobald die Bedingung erfüllt ist.",
   "start_gruppe": ["seldanna", "ernst", "inira", "kert"],
+  "kampfplaetze": {"anfang": 4, "mehr": [{"bedingung": "goblins_besiegt", "anzahl": 5}]},
   "start_ort": "berm",
   "start_position": [25, 24],
   "start_geld": 350,

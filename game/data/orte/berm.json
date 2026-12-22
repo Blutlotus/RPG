@@ -1,6 +1,6 @@
 {
   "name": "Berm",
-  "_hinweis": "Stadt Berm, Hauptstadt der Grafschaft Jolore, mit Umland (eine gemeinsame Karte). karte: ein Zeichen pro Feld. gebaeude: begehbare Häuser (bereich [x1, y1, x2, y2] inkl. Wände, tueren auf dem Rand, moebel innen). deko: Gegenstände draußen. figuren: wandern = Bereich, in dem sie umherlaufen; route = Wegpunkte; spruch = kurze Sätze in einer Sprechblase; dialog = Gespräch aus dialoge.json. bezirke: Stadtviertel (Name erscheint beim Betreten; der erste passende gilt). ausloeser: Bereiche, die beim Betreten einen Dialog starten (bedingung: 'flag' oder '!flag'); mit wechsel: Ausgang in ein anderes Gebiet. Bedingungen wie in Gesprächen (dialoge.json). begegnungszonen: Bereiche mit zufälligen Begegnungen (ereignisse.json), nur dort kann man im Freien lagern.",
+  "_hinweis": "Stadt Berm, Hauptstadt der Grafschaft Jolore, mit Umland (eine gemeinsame Karte). karte: ein Zeichen pro Feld. gebaeude: begehbare Häuser (bereich [x1, y1, x2, y2] inkl. Wände, tueren auf dem Rand, moebel innen). deko: Gegenstände draußen. figuren: wandern = Bereich, in dem sie umherlaufen; route = Wegpunkte; spruch = kurze Sätze in einer Sprechblase; dialog = Gespräch aus dialoge.json. bezirke: Stadtviertel (Name erscheint beim Betreten; der erste passende gilt). ausloeser: Bereiche, die beim Betreten einen Dialog starten (bedingung: 'flag' oder '!flag'); mit wechsel: Ausgang in ein anderes Gebiet. Bedingungen wie in Gesprächen (dialoge.json). nicht_trinken: Seldanna kann von dieser Figur nicht trinken. begegnungszonen: Bereiche mit zufälligen Begegnungen (ereignisse.json), nur dort kann man im Freien lagern.",
   "stimmung": "#ece4dc",
   "tor_offen": true,
   "gelaende": {
@@ -1635,6 +1635,7 @@
     },
     {
       "id": "kind_1",
+      "nicht_trinken": true,
       "name": "Kind",
       "pos": [11, 59],
       "wandern": [10, 56, 14, 68],
@@ -1651,6 +1652,7 @@
     },
     {
       "id": "kind_2",
+      "nicht_trinken": true,
       "name": "Kind",
       "pos": [13, 63],
       "wandern": [10, 56, 14, 68],

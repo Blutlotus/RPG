@@ -22,6 +22,7 @@ func _ready() -> void:
 	_test_migration_names()
 	_test_time_and_food()
 	_test_quests()
+	_test_energy_and_camp()
 	_test_world_data()
 	_test_event_data()
 	_test_locations()
@@ -527,6 +528,86 @@ func _test_quests() -> void:
 	Game.active = false
 
 
+func _test_energy_and_camp() -> void:
+	var saved_state := Game.to_dict()
+	Game.new_game()
+	Game.add_item("proviant", 100)
+	eq(Game.squad_limit(), 4, "Am Anfang kommen vier mit in den Kampf")
+	Game.set_flag("goblins_besiegt")
+	eq(Game.squad_limit(), 5, "Mit der Story kommen mehr mit")
+	Game.flags.clear()
+	# Müdigkeit durch Kämpfe, nur für Beteiligte
+	Game.set_reserve(3, true)
+	eq(Game.fighters().size(), 3, "Wer in Reserve ist, kämpft nicht")
+	var team: Array = []
+	for i in 3:
+		var u := make(str(Game.roster[i].vorlage))
+		u.apply_saved(Game.roster[i])
+		team.append(u)
+	for i in 3:
+		Game.finish_battle(team, "")
+	check(Game.energy_of(Game.roster[1]) < 20.0 and Game.energy_of(Game.roster[3]) > 80.0, "Kämpfen macht müde, Reserve schont")
+	eq(Game.energy_of(Game.roster[0]), 100.0, "Seldanna wird nie müde")
+	eq(int(Game.penalty_for(Game.roster[1]).tempo), 3, "Erschöpfte kämpfen schlechter")
+	check(int(Game.roster[3].exp) == 0, "Wer pausiert, bekommt keine EXP")
+	# Feldlager
+	check(not Game.leave_behind(0, "lager"), "Seldanna bleibt nicht im Lager zurück")
+	Game.camp = {"ort": "berm", "pos": [20, 11]}
+	check(Game.leave_behind(1, "lager") and not Game.is_present(Game.roster[1]), "Ernst bleibt im Feldlager")
+	eq([Game.fighters().size(), Game.fighters(true).size()], [2, 3], "Beim Überfall aufs Lager kämpfen auch die dort Wartenden")
+	check(not Game.can_learn("veteran", 1, "axt"), "Wer im Lager wartet, kann nicht zum Lehrer")
+	Game.advance_time(10.0)
+	check(Game.energy_of(Game.roster[1]) > 60.0, "Warten im Lager erholt")
+	eq(Game.food_need(), 4, "Auch im Lager wird Proviant gegessen")
+	check(Game.save_game("test") and Game.load_game("test"), "Speichern mit Feldlager")
+	Game.delete_slot("test")
+	eq([Game.place_of(Game.roster[1]), int(Game.camp.pos[0])], ["lager", 20], "Feldlager nach dem Laden")
+	Game.break_camp()
+	Game.advance_time(8.0, true, true)
+	check(Game.energy_of(Game.roster[2]) >= 80.0, "Eine Nacht Schlaf macht auch Erschöpfte wieder frisch")
+	# Taverne
+	Game.geld = 30
+	Game.leave_behind(1, "taverne")
+	eq(Game.food_need(), 3, "In der Taverne ist das Essen dabei")
+	Game.advance_time(24.0)
+	eq([Game.geld, Game.place_of(Game.roster[1])], [10, "taverne"], "Die Taverne kostet jeden Tag Geld")
+	Game.advance_time(24.0)
+	eq([Game.geld, Game.place_of(Game.roster[1])], [10, "dabei"], "Ohne Geld kommt er zurück")
+	# Blutdurst und Verdacht
+	Game.blood = 21.0
+	Game.roster[1]["energie"] = 100.0
+	Game.advance_time(2.0)
+	check(int(Game.penalty_for(Game.roster[0]).tempo) == 3 and Game.penalty_for(Game.roster[1]).is_empty(), "Blutdurst schwächt nur Seldanna")
+	var price := Items.buy_price("heiltrank")
+	Game.add_suspicion(55.0)
+	check(Game.check("verdacht:50") and not Game.check("verdacht:75") and Items.buy_price("heiltrank") > price, "Verdacht macht Händler misstrauisch")
+	Game.advance_time(24.0 * 3)
+	check(not Game.check("verdacht:50"), "Verdacht legt sich mit der Zeit")
+	Game.weltzeit = 24.0 * 7 + 23.0
+	check(Game.check("nacht") and not Game.check("tag"), "Bedingung für Tag und Nacht")
+	# Mehr Kämpfer als Startfelder
+	for i in 2:
+		var extra := Game.unit_data_from_template("kert")
+		extra.id = "kert_%d" % i
+		Game.roster.append(extra)
+	Game.set_reserve(3, false)
+	Game.set_flag("goblins_besiegt")
+	for id in ["wegelagerer", "nachtlager", "haendlerwagen"]:
+		Game.pending_battle = id
+		var b: Node = load("res://scenes/battle.tscn").instantiate()
+		add_child(b)
+		var cells := {}
+		for u in b.units:
+			cells[u.cell] = true
+			check(b.passable(u.cell), "%s: Startfeld begehbar" % id)
+		var own: Array = b.units.filter(func(u: Unit) -> bool: return u.team == "spieler" and not u.guest)
+		eq([own.size(), cells.size()], [5, b.units.size()], "%s: Fünf Kämpfer, jeder auf eigenem Feld" % id)
+		b.free()
+	Game.pending_battle = ""
+	Game.from_dict(saved_state)
+	Game.active = false
+
+
 func _test_event_data() -> void:
 	for e in Data.events.begegnungen:
 		check(Data.dialogues.has(str(e.dialog)), "Begegnung '%s': Gespräch existiert" % e.id)
@@ -537,6 +618,8 @@ func _test_event_data() -> void:
 		for e in Data.quests[id].get("belohnung", {}).get("gegenstaende", []):
 			check(Items.exists(str(e.id)), "Quest '%s': Belohnung existiert" % id)
 	for effect in Data.traders._preise:
+		if effect.contains(":"):
+			continue
 		var known: bool = Data.events.welt.any(func(e: Dictionary) -> bool: return e.id == effect)
 		for id in Quests.ids():
 			known = known or Data.quests[id].get("scheitern", {}).get("wirkung", {}).get("id", "") == effect
@@ -569,9 +652,12 @@ func _test_overworld_events() -> void:
 	ow._on_option(1)
 	eq(Game.weltzeit, t + 3.0, "Ein Umweg kostet Zeit")
 	ow._start_dialog("wirt")
-	var room: int = ow.dialog_opts.find_custom(func(o: Dictionary) -> bool: return o.has("rasten"))
+	var room: int = ow.dialog_opts.find_custom(func(o: Dictionary) -> bool: return o.has("unterkunft"))
 	var money := Game.geld
 	ow._on_option(room)
+	eq(ow.hud.menu_kind, "lager", "Der Wirt öffnet das Fenster für Zimmer")
+	ow.hud.close_menu()
+	ow._rest(Game.hours_until_morning(), "taverne")
 	eq([Game.day(), Game.hour(), Game.geld, Game.count_item("proviant")], [2, 7, money - 80, 3], "Übernachten in der Taverne")
 	var has := func(id: String) -> bool: return ow.figures.any(func(f: Dictionary) -> bool: return f.data.id == id)
 	check(not has.call("kaufmann") and has.call("wegelagerer_2"), "Der Kaufmann ist noch nicht da")
@@ -583,6 +669,31 @@ func _test_overworld_events() -> void:
 	Game.advance_time(24.0 * 3)
 	ow._sync_figures()
 	check(not has.call("wegelagerer_2") and not has.call("kaufmann") and ow.passable(Vector2i(45, 11)), "Nach der Frist sind sie verschwunden")
+	# Feldlager auf der Karte
+	Game.add_item("proviant", 50)
+	Game.set_reserve(3, true)
+	ow._pitch_camp()
+	eq(Game.place_of(Game.roster[3]), "lager", "Wer in Reserve ist, bleibt im neuen Feldlager")
+	check(ow.figures.any(func(f: Dictionary) -> bool: return f.data.has("feldlager")) and ow.hud.menu_kind == "lager", "Das Feldlager steht auf der Karte")
+	ow.hud.close_menu()
+	Game.break_camp()
+	ow._sync_figures()
+	check(not ow.figures.any(func(f: Dictionary) -> bool: return f.data.has("feldlager")) and Game.is_present(Game.roster[3]), "Lager abgebaut, alle kommen mit")
+	# Trinken in der Stadt
+	var pick := func(id: String) -> Dictionary: return ow.figures[ow.figures.find_custom(func(f: Dictionary) -> bool: return f.data.id == id)]
+	check(not ow._can_drink_from(pick.call("kind_1")) and not ow._can_drink_from(pick.call("wirt")) and ow._can_drink_from(pick.call("buerger_1")), "Von Kindern und wichtigen Personen trinkt Seldanna nicht")
+	var saw := 0
+	for i in 40:
+		Game.blood = 10.0
+		Game.suspicion = 0.0
+		Game.effects.clear()
+		ow.drink_target = pick.call("buerger_1")
+		ow._drink()
+		if Game.suspicion > 20.0:
+			saw += 1
+	check(Game.blood > 55.0, "Trinken stillt den Durst")
+	check(saw > 5, "Auf dem Markt bleibt es selten unbemerkt")
+	check(not ow._can_drink_from(pick.call("buerger_1")), "Dieselbe Person braucht danach Ruhe")
 	ow.free()
 	Game.delete_slot("auto")
 	Game.from_dict(saved_state)
@@ -695,9 +806,9 @@ func _test_world_data() -> void:
 	for f in loc.figuren:
 		if not f.has("objekt"):
 			check(walk.call(int(f.pos[0]), int(f.pos[1])), "Figur '%s' steht auf begehbarem Feld" % f.id)
-	for m in ["hinterhalt", "wegelagerer", "haendlerwagen", "nachtlager", "begegnung_goblins", "begegnung_banditen"]:
+	for m in ["hinterhalt", "wegelagerer", "haendlerwagen", "nachtlager", "kopfgeldjaeger", "begegnung_goblins", "begegnung_banditen"]:
 		var md := Data.load_json("res://data/maps/%s.json" % m)
-		check(md.has("sieg_flag") or m.begins_with("begegnung") or m == "nachtlager", "Kampf '%s' setzt ein Sieg-Flag" % m)
+		check(md.has("sieg_flag") or m.begins_with("begegnung") or m == "kopfgeldjaeger" or m == "nachtlager", "Kampf '%s' setzt ein Sieg-Flag" % m)
 		var foes: Dictionary = md.get("gegner_zufall", {})
 		for cell in foes.get("felder", []):
 			check(bool(Data.terrain(str(md.karte[int(cell[1])])[int(cell[0])]).get("begehbar", false)), "Kampf '%s': Gegnerfeld %s begehbar" % [m, cell])
